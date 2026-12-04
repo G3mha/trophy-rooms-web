@@ -226,7 +226,7 @@ export function AdminFloatingToolbar() {
             open={isDeleteConfirmOpen}
             onOpenChange={setIsDeleteConfirmOpen}
             title={`Delete ${currentEntity.title}?`}
-            description="This will permanently remove the game and all associated data. This action cannot be undone."
+            description="This game and all its data will be permanently deleted."
             confirmLabel="Delete Game"
             loading={deleting}
             onConfirm={handleDelete}
