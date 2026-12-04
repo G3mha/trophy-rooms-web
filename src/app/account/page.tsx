@@ -376,7 +376,7 @@ export default function AccountPage() {
       <AdminConfirmDialog
         open={confirmingDelete}
         title="Delete your account?"
-        description="Your account and all of its data will be deleted, and you'll be signed out."
+        description="Your account and all of its data will be permanently deleted, and you'll be signed out."
         confirmLabel="Delete account"
         loading={deleting}
         onOpenChange={(open) => !deleting && setConfirmingDelete(open)}

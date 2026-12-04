@@ -2,7 +2,6 @@
 
 import {
   Dialog,
-  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -37,12 +36,6 @@ export function AdminConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-
-        <DialogBody className="pt-1">
-          <p className="rounded-[var(--border-radius)] border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-100">
-            This action cannot be undone.
-          </p>
-        </DialogBody>
 
         <DialogFooter>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
