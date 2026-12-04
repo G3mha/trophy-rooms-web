@@ -162,6 +162,11 @@ export const GET_GAME = gql`
   query GetGame($id: ID!) {
     game(id: $id) {
       ...GameWithAchievements
+      dlcs {
+        id
+        name
+        effectiveCoverUrl
+      }
       trophies {
         id
         createdAt

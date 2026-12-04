@@ -1,9 +1,10 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import { Gamepad2, Trophy, Star, Target, Calendar, Code2, Building2, ShieldAlert, ImageIcon, Info } from "lucide-react";
+import { Gamepad2, Puzzle, Trophy, Star, Target, Calendar, Code2, Building2, ShieldAlert, ImageIcon, Info } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import { GET_GAME, GET_ME } from "@/graphql/queries";
@@ -78,6 +79,7 @@ interface Game {
   achievementCount: number;
   trophyCount: number;
   achievementSets: AchievementSet[];
+  dlcs: { id: string; name: string; effectiveCoverUrl?: string | null }[];
   trophies: Trophy[];
 }
 
@@ -506,6 +508,31 @@ export default function GameDetailPage({
             title="No trophies yet"
             description="This game doesn't have a trophy list yet."
           />
+        </section>
+      )}
+
+      {game.dlcs.length > 0 && (
+        <section className={styles.sectionPanel}>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>DLC</h2>
+          </div>
+          <div className={styles.dlcList}>
+            {game.dlcs.map((dlc) => (
+              <Link key={dlc.id} href={`/dlcs/${dlc.id}`} className={styles.dlcCard}>
+                <AppImage
+                  src={dlc.effectiveCoverUrl}
+                  alt=""
+                  className={styles.dlcCover}
+                  fallback={
+                    <span className={styles.dlcCover}>
+                      <Puzzle size={20} />
+                    </span>
+                  }
+                />
+                <span className={styles.dlcName}>{dlc.name}</span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
 
