@@ -251,10 +251,6 @@ a.socialHandle:focus-visible {
   border-radius: 2px;
 }
 
-.platinum {
-  background: linear-gradient(90deg, #f2f2f0, #bcc4cf);
-}
-
 .gold {
   background: linear-gradient(90deg, #ffd700, #daa520);
 }

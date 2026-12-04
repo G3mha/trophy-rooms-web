@@ -8,7 +8,6 @@ import { Button } from "./Button";
 import styles from "./ProfileHeader.module.css";
 
 interface UserStats {
-  platinumCount?: number;
   goldCount: number;
   silverCount: number;
   bronzeCount: number;
@@ -88,7 +87,6 @@ export function ProfileHeader({
 
   const tiers = stats
     ? [
-        { key: "platinum", label: "Platinum", count: stats.platinumCount ?? 0 },
         { key: "gold", label: "Gold", count: stats.goldCount },
         { key: "silver", label: "Silver", count: stats.silverCount },
         { key: "bronze", label: "Bronze", count: stats.bronzeCount },
