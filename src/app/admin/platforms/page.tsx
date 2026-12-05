@@ -15,6 +15,7 @@ import {
 } from "@/graphql/admin_mutations";
 import { Trash2, Pencil, Plus, Search, Gamepad2 } from "lucide-react";
 import { generateSlug } from "@/lib/slug-utils";
+import { formatReleaseDate } from "@/lib/utils";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import { AppImage, Button, PageSkeleton } from "@/components";
 import { AdminConfirmDialog, CoverPreview } from "@/components/admin";
@@ -700,7 +701,7 @@ export default function AdminPlatformsPage() {
                           <div className={styles.releaseReadOnly}>
                             <span className={styles.releaseRegion}>{release.region}</span>
                             <span className={styles.releaseDate}>
-                              {new Date(release.releaseDate).toLocaleDateString()}
+                              {formatReleaseDate(release.releaseDate)}
                             </span>
                           </div>
                           <Button
