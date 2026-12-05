@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery, useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
+import { formatReleaseDate } from "@/lib/utils";
 import { Package, Gamepad2, Puzzle, Calendar, DollarSign, Check, Plus, Trophy } from "lucide-react";
 import { gql } from "@apollo/client";
 import { useAdminMode } from "@/contexts/AdminModeContext";
@@ -282,11 +283,7 @@ export default function BundleDetailPage({
                 <div>
                   <p className={styles.metaLabel}>Released</p>
                   <p className={styles.metaValue}>
-                    {new Date(bundle.releaseDate).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
+                    {formatReleaseDate(bundle.releaseDate)}
                   </p>
                 </div>
               </div>

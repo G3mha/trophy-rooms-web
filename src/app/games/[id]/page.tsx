@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
+import { formatReleaseDate } from "@/lib/utils";
 import { Gamepad2, Puzzle, Trophy, Star, Target, Calendar, Code2, Building2, ShieldAlert, ImageIcon, Info } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import { useAdminMode } from "@/contexts/AdminModeContext";
@@ -247,11 +248,7 @@ export default function GameDetailPage({
           {game.releaseDate && (
             <p className={styles.releaseDate}>
               <Calendar size={14} aria-label="Released" />
-              {new Date(game.releaseDate).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+              {formatReleaseDate(game.releaseDate)}
             </p>
           )}
           {game.description && (
