@@ -20,6 +20,7 @@ import {
   PageShell,
   PageSkeleton,
   EmptyState,
+  ErrorState,
   Button,
   FilterTabs,
   CatalogFilterPanel,
@@ -74,7 +75,7 @@ export default function LibraryPage() {
   const [activeFilter, setActiveFilter] = useState<FilterStatus>("ALL");
   const [gameToRemove, setGameToRemove] = useState<UserGameItem | null>(null);
 
-  const { data, loading, refetch } = useQuery(GET_MY_GAMES_BY_STATUS, {
+  const { data, loading, error, refetch } = useQuery(GET_MY_GAMES_BY_STATUS, {
     skip: !isSignedIn,
   });
 
@@ -119,7 +120,7 @@ export default function LibraryPage() {
     <PageShell className="py-10">
       <CatalogHero
         title="My Library"
-        titleMeta={games.length === 1 ? "1 game" : `${games.length} games`}
+        titleMeta={error ? undefined : games.length === 1 ? "1 game" : `${games.length} games`}
       />
 
       <CatalogFilterPanel>
@@ -132,7 +133,16 @@ export default function LibraryPage() {
         />
       </CatalogFilterPanel>
 
-      {shown.length > 0 ? (
+      {error ? (
+        <ErrorState
+          title="Couldn’t load your library"
+          action={
+            <Button onClick={() => refetch()} variant="secondary">
+              Try again
+            </Button>
+          }
+        />
+      ) : shown.length > 0 ? (
         <div className={coverGridClass}>
           {shown.map((item) => (
             <div key={item.id} className="min-w-0">
