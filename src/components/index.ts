@@ -33,6 +33,7 @@ export { GameStatusSelector } from "./GameStatusSelector";
 export { BuylistSelector } from "./BuylistSelector";
 export { CollectionSelector } from "./CollectionSelector";
 export { CollectionItemCard } from "./CollectionItemCard";
+export { BuylistItemCard, type BuylistCardItem } from "./BuylistItemCard";
 export { AddToCollectionModal } from "./AddToCollectionModal";
 export { BundleCard } from "./BundleCard";
 export { Pagination } from "./Pagination";
