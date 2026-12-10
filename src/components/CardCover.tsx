@@ -21,5 +21,5 @@ export function CardCover({ src, title }: { src?: string | null; title: string }
 export const cardLinkClass =
   "group block min-w-0 rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
 export const cardTitleClass =
-  "mt-2.5 line-clamp-2 text-sm font-medium text-fg-2 transition-colors duration-150 group-hover:text-fg";
+  "mt-2.5 line-clamp-2 text-sm font-medium text-fg decoration-line-strong underline-offset-4 group-hover:underline";
 export const cardSubClass = "truncate text-[13px] text-fg-3";
