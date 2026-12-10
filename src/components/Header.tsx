@@ -100,7 +100,7 @@ export function Header() {
 
   return (
     <header className="h-16 shrink-0 border-b border-line">
-      <PageShell className="flex h-full items-center gap-4 md:gap-10">
+      <PageShell className="flex h-full items-center gap-4 md:gap-6 lg:gap-10">
         <Link
           href="/"
           className="flex shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
@@ -115,12 +115,12 @@ export function Header() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-5 md:flex lg:gap-7">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`rounded-sm text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+              className={`whitespace-nowrap rounded-sm text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
                 pathname === link.href ? "text-fg" : "text-fg-2 hover:text-fg"
               }`}
             >
@@ -130,7 +130,7 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:gap-5">
-          <div className="hidden w-60 md:block">
+          <div className="hidden w-60 lg:block">
             <GlobalSearch variant="header" shortcut placeholder="Search games" />
           </div>
           {isLoaded && !isSignedIn && (

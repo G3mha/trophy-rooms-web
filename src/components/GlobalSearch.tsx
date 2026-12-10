@@ -191,7 +191,7 @@ export function GlobalSearch({
   const isHeader = variant === "header";
 
   return (
-    <div ref={containerRef} className={cn("relative w-full", className)}>
+    <div ref={containerRef} className={cn("relative w-full", !isHeader && "max-w-[600px]", className)}>
       <div className="relative">
         <Search
           className={cn(
