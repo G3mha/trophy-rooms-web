@@ -172,9 +172,9 @@ export function GameDetail({
   const [tab, setTab] = useState<Tab>("trophies");
   const [filter, setFilter] = useState<TrophyFilter>("all");
   const [revealAll, setRevealAll] = useState(false);
-  const [sort, setSort] = useState<TrophySort>("list");
+  const [sort, setSort] = useState<TrophySort>("tier");
 
-  const { sets: gatingSets, platinum, trophies } = gatingTrophies(game);
+  const { platinum, trophies } = gatingTrophies(game);
   const extraSets = game.achievementSets.filter((set) => !countsTowardTrophy(set));
   const total = trophies.length;
   const completed = trophies.filter((a) => a.isCompleted).length;
@@ -186,8 +186,6 @@ export function GameDetail({
   });
   const visibleTrophies = sortTrophies(trophies, sort).filter((a) => showsUnderFilter(filter, a));
   const hasDescriptions = game.achievementSets.some((set) => set.achievements.some((a) => a.description));
-  const sortLabel =
-    gatingSets.length > 0 && gatingSets.every((set) => set.type === "OFFICIAL") ? "Official order" : "List order";
   const showPlatinum = Boolean(platinum) || total > 0;
   const platinumArt = platinum?.iconUrl ?? game.coverUrl;
   // The frame stays dark until the player has earned something toward it
@@ -313,7 +311,8 @@ export function GameDetail({
                     onRevealAllChange={setRevealAll}
                     sort={sort}
                     onSortChange={setSort}
-                    sortLabel={sortLabel}
+                    // The API returns each list sorted by title; there's no stored list order
+                    sortLabel="A to Z"
                   />
                   {total > 0 && (
                     <>
