@@ -195,7 +195,7 @@ export default function LibraryPage() {
       <Dialog open={!!gameToRemove} onOpenChange={(open) => !open && setGameToRemove(null)}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Remove from Library?</DialogTitle>
+            <DialogTitle>Remove from library?</DialogTitle>
             <DialogDescription>
               Are you sure you want to remove <strong>{gameToRemove?.gameTitle}</strong> from your library? This action cannot be undone.
             </DialogDescription>

@@ -164,7 +164,7 @@ export default function GamesPage() {
             value={platformId}
             onChange={(e) => setPlatformId(e.target.value)}
           >
-            <option value="">All Platforms</option>
+            <option value="">All platforms</option>
             {platforms.map((platform) => (
               <option key={platform.id} value={platform.id}>
                 {platform.name}
@@ -178,15 +178,15 @@ export default function GamesPage() {
             }
           >
             <option value="all">All</option>
-            <option value="with">With Trophies</option>
-            <option value="without">Without Trophies</option>
+            <option value="with">With trophies</option>
+            <option value="without">Without trophies</option>
           </CatalogSelectField>
           <CatalogSelectField value={orderBy} onChange={(e) => setOrderBy(e.target.value)}>
             <option value="TITLE_ASC">Title (A → Z)</option>
             <option value="TITLE_DESC">Title (Z → A)</option>
             <option value="CREATED_AT_DESC">Newest</option>
             <option value="CREATED_AT_ASC">Oldest</option>
-            <option value="ACHIEVEMENT_COUNT_DESC">Most Trophies</option>
+            <option value="ACHIEVEMENT_COUNT_DESC">Most trophies</option>
             <option value="TROPHY_COUNT_DESC">Most Platinums</option>
           </CatalogSelectField>
         </CatalogFilterRow>
@@ -215,12 +215,12 @@ export default function GamesPage() {
             action={
               searchQuery ? (
                 <Button onClick={() => setSearchQuery("")} variant="secondary">
-                  Clear Search
+                  Clear search
                 </Button>
               ) : isSignedIn ? (
-                <Button href="/games/new">Add First Game</Button>
+                <Button href="/games/new">Add first game</Button>
               ) : (
-                <Button href="/sign-up">Sign Up to Add Games</Button>
+                <Button href="/sign-up">Sign up to add games</Button>
               )
             }
           />

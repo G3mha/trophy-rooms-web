@@ -16,9 +16,9 @@ export const SOCIAL_NETWORKS = [
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number]["network"];
 
 export const SHOWCASE_LISTS = [
-  { list: "ALL_TIME", key: "allTime", title: "Favorite Games of All Time" },
+  { list: "ALL_TIME", key: "allTime", title: "Favorite games of all time" },
   { list: "PLATINUMS", key: "platinums", title: "Top Platinums" },
-  { list: "COLLECTION", key: "collection", title: "Collection Favorites" },
+  { list: "COLLECTION", key: "collection", title: "Collection favorites" },
 ] as const;
 
 export type ShowcaseKey = (typeof SHOWCASE_LISTS)[number]["key"];
