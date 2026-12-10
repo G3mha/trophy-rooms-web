@@ -1,7 +1,8 @@
 "use client";
 
 import { type ComponentType } from "react";
-import styles from "./FilterTabs.module.css";
+
+import { cn } from "@/lib/utils";
 
 type IconComponent = ComponentType<{ size?: number; className?: string }>;
 
@@ -30,31 +31,32 @@ export function FilterTabs<T extends string>({
   className,
 }: FilterTabsProps<T>) {
   return (
-    <div className={`${styles.tabs} ${className || ""}`}>
-      {tabs.map((tab) => {
-        const TabIcon = tab.icon;
-        const isActive = value === tab.value;
+    <div className={cn("border-b border-line", className)}>
+      <div className="-mb-px flex gap-6 overflow-x-auto">
+        {tabs.map((tab) => {
+          const TabIcon = tab.icon;
+          const isActive = value === tab.value;
 
-        return (
-          <button
-            key={tab.value}
-            type="button"
-            className={`${styles.tab} ${isActive ? styles.tabActive : ""}`}
-            onClick={() => onChange(tab.value)}
-            aria-pressed={isActive}
-          >
-            {TabIcon && (
-              <span className={styles.tabIcon}>
-                <TabIcon size={iconSize} />
-              </span>
-            )}
-            <span className={styles.tabLabel}>{tab.label}</span>
-            {tab.count !== undefined && (
-              <span className={styles.tabCount}>{tab.count}</span>
-            )}
-          </button>
-        );
-      })}
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              className={cn(
+                "flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-transparent py-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                isActive ? "border-fg text-fg" : "text-fg-2 hover:text-fg",
+              )}
+              onClick={() => onChange(tab.value)}
+              aria-pressed={isActive}
+            >
+              {TabIcon && <TabIcon size={iconSize} />}
+              <span>{tab.label}</span>
+              {tab.count !== undefined && (
+                <span className="tabular-nums text-fg-3">{tab.count}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

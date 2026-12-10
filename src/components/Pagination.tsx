@@ -2,7 +2,8 @@
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { Button } from "./ui/button";
-import styles from "./Pagination.module.css";
+import { cn } from "@/lib/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 interface PaginationProps {
   currentPage: number;
@@ -25,9 +26,6 @@ export function Pagination({
   onPageSizeChange,
   loading = false,
 }: PaginationProps) {
-  const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, totalCount);
-
   const canGoPrevious = currentPage > 1;
   const canGoNext = currentPage < totalPages;
 
@@ -73,54 +71,58 @@ export function Pagination({
   }
 
   return (
-    <div className={styles.pagination}>
-      <div className={styles.info}>
-        <span className={styles.showing}>
-          Showing {startItem}-{endItem} of {totalCount}
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+      <div className="flex items-center gap-4 text-sm text-fg-3">
+        <span className="tabular-nums">
+          Page {currentPage} of {totalPages}
         </span>
         {onPageSizeChange && (
-          <div className={styles.pageSize}>
-            <span>per page:</span>
-            <select
-              value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className={styles.pageSizeSelect}
+          <div className="flex items-center gap-2">
+            <span>per page</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(v) => v && onPageSizeChange(Number(v))}
               disabled={loading}
             >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="min-h-9 w-20 px-3 py-1.5 text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
       </div>
 
-      <div className={styles.controls}>
+      <div className="flex items-center gap-1">
         <Button
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="First page"
           onClick={() => onPageChange(1)}
           disabled={!canGoPrevious || loading}
-          className={styles.navButton}
         >
           <ChevronsLeft size={16} />
         </Button>
         <Button
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Previous page"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={!canGoPrevious || loading}
-          className={styles.navButton}
         >
           <ChevronLeft size={16} />
         </Button>
 
-        <div className={styles.pages}>
+        <div className="flex items-center">
           {getPageNumbers().map((page, index) =>
             page === "ellipsis" ? (
-              <span key={`ellipsis-${index}`} className={styles.ellipsis}>
+              <span key={`ellipsis-${index}`} className="px-1 text-sm text-fg-3">
                 ...
               </span>
             ) : (
@@ -128,9 +130,11 @@ export function Pagination({
                 key={page}
                 onClick={() => onPageChange(page)}
                 disabled={loading}
-                className={`${styles.pageButton} ${
-                  page === currentPage ? styles.active : ""
-                }`}
+                aria-current={page === currentPage ? "page" : undefined}
+                className={cn(
+                  "h-7 min-w-7 rounded-md px-1.5 text-sm tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60",
+                  page === currentPage ? "text-fg" : "text-fg-2 hover:text-fg"
+                )}
               >
                 {page}
               </button>
@@ -139,20 +143,20 @@ export function Pagination({
         </div>
 
         <Button
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Next page"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={!canGoNext || loading}
-          className={styles.navButton}
         >
           <ChevronRight size={16} />
         </Button>
         <Button
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Last page"
           onClick={() => onPageChange(totalPages)}
           disabled={!canGoNext || loading}
-          className={styles.navButton}
         >
           <ChevronsRight size={16} />
         </Button>

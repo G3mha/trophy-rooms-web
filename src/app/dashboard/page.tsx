@@ -217,19 +217,16 @@ export default function Dashboard() {
           icon={<Trophy size={24} />}
           value={trophyCount}
           label="Platinums"
-          variant="gold"
         />
         <StatCard
           icon={<Star size={24} />}
           value={achievementCount}
           label="Trophies"
-          variant="red"
         />
         <StatCard
           icon={<Gamepad2 size={24} />}
           value={gamesTracked}
           label="Games Tracked"
-          variant="blue"
         />
       </section>
 

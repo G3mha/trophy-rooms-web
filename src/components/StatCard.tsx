@@ -1,18 +1,15 @@
-import styles from "./StatCard.module.css";
-
 interface StatCardProps {
   value: number | string;
   label: string;
   icon?: React.ReactNode;
-  variant?: "default" | "gold" | "red" | "blue";
 }
 
-export function StatCard({ value, label, icon, variant = "default" }: StatCardProps) {
+export function StatCard({ value, label, icon }: StatCardProps) {
   return (
-    <div className={`${styles.card} ${styles[variant]}`}>
-      {icon && <div className={styles.icon}>{icon}</div>}
-      <div className={styles.value}>{value}</div>
-      <div className={styles.label}>{label}</div>
+    <div className="flex flex-col gap-1">
+      {icon && <div className="text-fg-3 [&_svg]:size-4">{icon}</div>}
+      <div className="heading-display text-[28px] tabular-nums text-fg">{value}</div>
+      <div className="text-sm text-fg-2">{label}</div>
     </div>
   );
 }

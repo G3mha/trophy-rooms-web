@@ -4,7 +4,6 @@ import * as React from "react";
 import { ChevronDown, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import styles from "./CatalogFilterPanel.module.css";
 
 type CatalogFilterPanelProps = {
   children: React.ReactNode;
@@ -15,6 +14,9 @@ type CatalogFilterPanelProps = {
   showClear?: boolean;
 };
 
+const fieldBase =
+  "h-11 w-full rounded-md border border-line-strong bg-transparent text-[15px] text-fg transition-colors duration-150 outline-none focus:border-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+
 function CatalogFilterPanel({
   children,
   className,
@@ -24,10 +26,19 @@ function CatalogFilterPanel({
   showClear = false,
 }: CatalogFilterPanelProps) {
   return (
-    <section className={cn(styles.panel, className)} aria-label="Filters">
-      <div className={cn(styles.body, bodyClassName)}>{children}</div>
+    <section
+      className={cn("mb-6 flex items-center gap-4", className)}
+      aria-label="Filters"
+    >
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-4", bodyClassName)}>
+        {children}
+      </div>
       {showClear && onClear ? (
-        <button type="button" onClick={onClear} className={styles.clearButton}>
+        <button
+          type="button"
+          onClick={onClear}
+          className="shrink-0 rounded-md px-3 py-2 text-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        >
           {clearLabel}
         </button>
       ) : null}
@@ -38,7 +49,7 @@ function CatalogFilterPanel({
 type CatalogFilterRowProps = React.ComponentProps<"div">;
 
 function CatalogFilterRow({ className, ...props }: CatalogFilterRowProps) {
-  return <div className={cn(styles.row, className)} {...props} />;
+  return <div className={cn("flex flex-wrap gap-3", className)} {...props} />;
 }
 
 type CatalogSearchFieldProps = Omit<React.ComponentProps<"input">, "type"> & {
@@ -52,9 +63,13 @@ function CatalogSearchField({
   ...props
 }: CatalogSearchFieldProps) {
   return (
-    <label className={cn(styles.searchWrap, className)}>
-      <Search size={16} className={styles.searchIcon} />
-      <input type="text" className={cn(styles.searchInput, inputClassName)} {...props} />
+    <label className={cn("relative flex min-w-60 flex-1 items-center", className)}>
+      <Search size={16} className="pointer-events-none absolute left-3.5 text-fg-3" />
+      <input
+        type="text"
+        className={cn(fieldBase, "pr-4 pl-10 placeholder:text-fg-3", inputClassName)}
+        {...props}
+      />
     </label>
   );
 }
@@ -71,11 +86,17 @@ function CatalogSelectField({
   ...props
 }: CatalogSelectFieldProps) {
   return (
-    <div className={cn(styles.selectWrap, className)}>
-      <select className={cn(styles.select, selectClassName)} {...props}>
+    <div className={cn("relative flex min-w-44 items-center max-md:min-w-full", className)}>
+      <select
+        className={cn(fieldBase, "cursor-pointer appearance-none pr-10 pl-4", selectClassName)}
+        {...props}
+      >
         {children}
       </select>
-      <ChevronDown className={styles.selectIcon} size={16} />
+      <ChevronDown
+        size={16}
+        className="pointer-events-none absolute right-3.5 text-fg-3"
+      />
     </div>
   );
 }

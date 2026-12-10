@@ -7,52 +7,45 @@ type CatalogHeroStat = {
   label: React.ReactNode;
 };
 
+// Legacy: callers still pass these, but the hero styles itself now.
 type CatalogHeroClasses = {
-  root: string;
+  root?: string;
   top?: string;
-  lead: string;
-  title: string;
-  stats: string;
-  stat: string;
+  lead?: string;
+  title?: string;
+  stats?: string;
+  stat?: string;
   titleRow?: string;
   titleMeta?: string;
 };
 
 type CatalogHeroProps = {
-  classes: CatalogHeroClasses;
+  classes?: CatalogHeroClasses;
   title: React.ReactNode;
   titleMeta?: React.ReactNode;
   action?: React.ReactNode;
   stats?: CatalogHeroStat[];
 };
 
-function CatalogHero({
-  classes,
-  title,
-  titleMeta,
-  action,
-  stats = [],
-}: CatalogHeroProps) {
+function CatalogHero({ title, titleMeta, action, stats = [] }: CatalogHeroProps) {
   return (
-    <header className={classes.root}>
-      <div className={classes.top}>
-        <div className={classes.lead}>
+    <header className="mb-6 border-b border-line pb-6">
+      <div className="flex items-baseline justify-between gap-4">
+        <div className="flex min-w-0 items-baseline gap-3">
+          <h1 className="heading-display min-w-0 truncate text-[32px] text-fg sm:text-[40px]">
+            {title}
+          </h1>
           {titleMeta ? (
-            <div className={classes.titleRow}>
-              <h1 className={classes.title}>{title}</h1>
-              <span className={classes.titleMeta}>{titleMeta}</span>
-            </div>
-          ) : (
-            <h1 className={classes.title}>{title}</h1>
-          )}
+            <span className="shrink-0 whitespace-nowrap text-sm text-fg-3">{titleMeta}</span>
+          ) : null}
         </div>
-        {action ? <div>{action}</div> : null}
+        {action ? <div className="shrink-0 self-center">{action}</div> : null}
       </div>
       {stats.length > 0 ? (
-        <div className={classes.stats}>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
           {stats.map((stat, index) => (
-            <div key={index} className={classes.stat}>
-              {stat.icon}
+            <div key={index} className="flex items-center gap-2 text-sm text-fg-2">
+              <span className="flex shrink-0 text-fg-3 [&_svg]:size-4">{stat.icon}</span>
               <span>{stat.label}</span>
             </div>
           ))}

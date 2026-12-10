@@ -3,7 +3,6 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import styles from "./SummaryStats.module.css";
 
 type SummaryStatItem = {
   label: React.ReactNode;
@@ -17,11 +16,13 @@ type SummaryStatsProps = {
 
 function SummaryStats({ items, className }: SummaryStatsProps) {
   return (
-    <section className={cn(styles.grid, className)}>
+    <section className={cn("mb-6 flex flex-wrap gap-x-10 gap-y-4", className)}>
       {items.map((item, index) => (
-        <div key={index} className={styles.card}>
-          <span className={styles.label}>{item.label}</span>
-          <strong className={styles.value}>{item.value}</strong>
+        <div key={index} className="flex flex-col gap-1">
+          <strong className="heading-display text-[28px] tabular-nums text-fg">
+            {item.value}
+          </strong>
+          <span className="text-sm text-fg-2">{item.label}</span>
         </div>
       ))}
     </section>
