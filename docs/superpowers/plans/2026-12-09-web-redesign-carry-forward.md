@@ -46,7 +46,7 @@ These were triaged as safe to wait. Pick each up when its page or component is r
 
 ## Left by Plan 3 (home and game page, landed 2026-12-10)
 
-- The trophy list sorts "By tier" by default, with "A to Z" as the other option. The backend has no stored list position and returns each list sorted by title, so real official order needs a position column and importer changes first.
+- The trophy list sorts "By tier" by default, with "A to Z" as the other option. The backend has no stored list position and returns each list sorted by title. On 2026-12-10 the owner chose to keep "By tier" as the default, so don't add official list order (a position column plus importer changes) unless they ask.
 - `useTrophyTick` writes the browser's clock as `earnedAt` after a successful tick instead of the server's value, and "Your copy" shows a stale "Last trophy" until reload.
 - Recent platinums on home show dates with no year. Use the relative format `ActivityFeedEntry` uses.
 - The DLC page still selects no `earnedAt`, so its earned rows say "Earned" with no date. Add it when the DLC page is rebuilt.
