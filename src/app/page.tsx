@@ -81,7 +81,7 @@ export default function HomePage() {
         <div>
           <h1 className="heading-display text-[36px] sm:text-[60px]">Every game you own, in one place.</h1>
           <p className="mt-5 text-sm text-fg-2">PlayStation · Xbox · Steam · Nintendo · RetroAchievements</p>
-          <GlobalSearch className="mt-8" />
+          <GlobalSearch className="mt-8" shortcut />
           <div className="mt-[18px] flex flex-wrap gap-2.5">
             <Button href="/games">Browse games</Button>
             {isSignedIn ? (
@@ -95,8 +95,9 @@ export default function HomePage() {
             )}
           </div>
         </div>
-        {loading ? (
-          <div className="grid grid-cols-4 gap-3 md:pb-7" aria-busy aria-label="Loading games">
+        {/* cache-and-network keeps loading true while cached covers show, so only skeleton when there are none */}
+        {loading && covers.length === 0 ? (
+          <div className="grid grid-cols-4 gap-3 md:pb-7" role="status" aria-label="Loading games">
             {Array.from({ length: WALL_SIZE }, (_, index) => (
               <Skeleton
                 key={index}
