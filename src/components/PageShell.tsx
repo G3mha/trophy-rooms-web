@@ -12,7 +12,7 @@ export function PageShell({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 sm:px-10",
+        "mx-auto w-full px-[clamp(16px,3vw,40px)]",
         width === "reading" ? "max-w-[720px]" : "max-w-[1240px]",
         className
       )}

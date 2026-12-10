@@ -60,7 +60,7 @@ function UserMenu({ isAdmin }: { isAdmin: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account"
-        className="flex size-[30px] items-center justify-center overflow-hidden rounded-full bg-[#2a2a2e] text-sm font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        className="flex size-[30px] items-center justify-center overflow-hidden rounded-full bg-surface ring-1 ring-line-strong text-sm font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
       >
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
