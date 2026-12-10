@@ -140,7 +140,7 @@ export default function GamesPage() {
     <PageShell className="py-10">
       <CatalogHero
         title="Games"
-        titleMeta={`${totalGames} games`}
+        titleMeta={totalGames === 1 ? "1 game" : `${totalGames} games`}
         action={isSignedIn && isAdmin ? <Button href="/games/new" size="sm">Add game</Button> : undefined}
       />
 
