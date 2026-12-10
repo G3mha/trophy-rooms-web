@@ -286,6 +286,7 @@
 
 .removeButton:hover {
   background: var(--nintendo-red);
+  color: var(--bg);
   transform: scale(1.06);
 }
 

@@ -5,84 +5,74 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Cabinet accent (crimson) */
-  --nintendo-red: #C92C3C;
-  --nintendo-red-dark: #A32330;
-  --nintendo-red-light: #E04B58;
+  /* Redesign tokens */
+  --bg: #0b0b0c;
+  --surface: #121214;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --text: #edebe7;
+  --text-2: #a19f9a;
+  --text-3: #858380;
+  --bronze: #c08552;
+  --silver: #a9adb3;
+  --gold: #d9b25f;
+  --platinum: #c6dcea;
+  --destructive: #e5534b;
 
-  /* Switch UI Colors */
-  --switch-dark: #2A2117;
-  --switch-darker: #1D1710;
-  --switch-darkest: #141009;
-  --switch-gray: #4A3B2A;
-  --switch-light-gray: #82755F;
-  --switch-lighter-gray: #B3A48D;
-
-  /* Accent Colors */
-  --switch-blue: #C9A45C;
-  --switch-neon-blue: #E8C87C;
-  --switch-neon-red: #C92C3C;
-  --switch-neon-green: #80B37E;
-  --switch-gold: #C9A45C;
-
-  /* Background */
-  --bg-primary: #141009;
-  --bg-secondary: #1D1710;
-  --bg-card: #2A2117;
-  --bg-card-hover: #382C1D;
-
-  /* Text */
-  --text-primary: #F4EDE0;
-  --text-secondary: #B3A48D;
-  --text-muted: #82755F;
-
-  /* Borders */
-  --border-color: #3A2E1F;
-  --border-radius: 12px;
-  --border-radius-lg: 16px;
-  --border-radius-xl: 24px;
-
-  /* Trophy cabinet identity (see .claude/skills/trophy-cabinet-design) */
-  --cabinet-walnut: #2b1b10;
-  --cabinet-walnut-deep: #241509;
-  --cabinet-ink: #0d0805;
-  --cabinet-bone: #efe7d2;
-  --cabinet-brass: #c9a45c;
-  --cabinet-brass-deep: #8a6a33;
-  --cabinet-crimson: #c92c3c;
-  --cabinet-brass-light: #d9b98a;
-  --cabinet-shadow-red: rgba(122, 26, 34, 0.85);
-
-  /* Semantic tints - the single source for every categorical colour.
-     Mirrors Cabinet.Tint in the iOS app exactly, so a status is the same
-     colour on both platforms. Each keeps its hue identity (blue still reads
-     as blue) but is desaturated and warmed so it sits inside the cabinet
-     instead of glowing neon against the walnut. Never add a new hue here -
-     use the nearest existing tint. */
-  --tint-neutral: #c9a45c;  /* brass - default, editions */
-  --tint-info: #769dba;     /* muted steel - games, base content, backlog */
-  --tint-violet: #a383b3;   /* muted plum - DLC, completed */
-  --tint-amber: #d9a25a;    /* warm amber - bundles, prices */
-  --tint-positive: #80b37e; /* muted sage - playing, owned, complete */
-  --tint-alert: #c92c3c;    /* crimson - high priority, poor condition */
-  --tint-warm: #da854a;     /* burnt orange - paused, in progress */
-  --tint-muted: #8b7e6d;    /* warm gray - dropped, inactive, unknown */
-
-  /* Text-safe variants. Crimson (2.94:1) and warm gray (3.99:1) are legible
-     as fills and borders but fall under the 4.5:1 that small text needs on
-     --bg-card. Use these for `color:` only; fills keep the base tint. */
-  --tint-alert-text: #d76470;
-  --tint-muted-text: #938777;
-
-  /* Deeper ends of the ramp, for gradients that need two stops of one hue */
-  --tint-positive-deep: #5c8a5a;
-  --tint-muted-deep: #6b6153;
+  /* Old variables, mapped to the new tokens until the cleanup removes them */
+  --bg-primary: var(--bg);
+  --switch-darkest: var(--bg);
+  --cabinet-walnut: var(--bg);
+  --cabinet-walnut-deep: var(--bg);
+  --cabinet-ink: var(--bg);
+  --bg-secondary: var(--surface);
+  --bg-card: var(--surface);
+  --switch-dark: var(--surface);
+  --switch-darker: var(--surface);
+  --bg-card-hover: #1a1a1d;
+  --text-primary: var(--text);
+  --cabinet-bone: var(--text);
+  --switch-neon-blue: var(--text);
+  --text-secondary: var(--text-2);
+  --switch-lighter-gray: var(--text-2);
+  --switch-blue: var(--text-2);
+  --cabinet-brass: var(--text-2);
+  --cabinet-brass-light: var(--text-2);
+  --cabinet-brass-deep: var(--text-2);
+  --switch-neon-green: var(--text-2);
+  --text-muted: var(--text-3);
+  --switch-light-gray: var(--text-3);
+  --border-color: var(--line);
+  --switch-gray: var(--line);
+  --nintendo-red: var(--text);
+  --nintendo-red-dark: var(--text);
+  --nintendo-red-light: var(--text);
+  --cabinet-crimson: var(--text);
+  --switch-neon-red: var(--destructive);
+  --tint-alert: var(--destructive);
+  --tint-alert-text: var(--destructive);
+  --switch-gold: var(--gold);
+  --tint-neutral: var(--text-2);
+  --tint-info: var(--text-2);
+  --tint-violet: var(--text-2);
+  --tint-amber: var(--text-2);
+  --tint-positive: var(--text-2);
+  --tint-warm: var(--text-2);
+  --tint-muted: var(--text-2);
+  --tint-muted-text: var(--text-2);
+  --tint-positive-deep: var(--text-3);
+  --tint-muted-deep: var(--text-3);
+  --cabinet-shadow-red: transparent;
+  --border-radius: 6px;
+  --border-radius-lg: 8px;
+  --border-radius-xl: 8px;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
 
   /* Shared page shell */
-  --page-shell-max-full: 1440px;
-  --page-shell-max-standard: 1280px;
+  --page-shell-max-full: 1240px;
+  --page-shell-max-standard: 1240px;
   --page-shell-max-reading: 800px;
-  --page-shell-gutter: clamp(16px, 2vw, 24px);
+  --page-shell-gutter: clamp(16px, 3vw, 40px);
   --page-shell-padding-top-full: 36px;
   --page-shell-padding-top-standard: 32px;
   --page-shell-padding-top-reading: 60px;
@@ -91,26 +81,25 @@
   --page-block-gap: 24px;
   --page-block-gap-lg: 32px;
 
-  /* shadcn/ui variables - Trophy Rooms Dark Theme */
-  --background: #141009;
-  --foreground: #F4EDE0;
-  --card: #2A2117;
-  --card-foreground: #F4EDE0;
-  --popover: #2A2117;
-  --popover-foreground: #F4EDE0;
-  --primary: #C92C3C;
-  --primary-foreground: #F4EDE0;
-  --secondary: #2A2117;
-  --secondary-foreground: #F4EDE0;
-  --muted: #1D1710;
-  --muted-foreground: #B3A48D;
-  --accent: #3A2E1F;
-  --accent-foreground: #F4EDE0;
-  --destructive: #C92C3C;
-  --border: #3A2E1F;
-  --input: #3A2E1F;
-  --ring: #C92C3C;
-  --radius: 0.75rem;
+  /* shadcn/ui variables */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--bg);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--text);
+  --primary-foreground: var(--bg);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface);
+  --muted-foreground: var(--text-2);
+  --accent: rgba(255, 255, 255, 0.06);
+  --accent-foreground: var(--text);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--text);
+  --radius: 0.375rem;
 }
 
 /* Note: Tailwind Preflight handles most resets. Only add box-sizing here. */
@@ -124,22 +113,17 @@ body {
 }
 
 body {
-  background:
-    radial-gradient(ellipse 60% 28% at 50% 0%, rgba(255, 208, 138, 0.10), transparent 70%),
-    radial-gradient(circle at 85% 15%, rgba(201, 44, 60, 0.10), transparent 22%),
-    linear-gradient(180deg, rgba(255, 236, 205, 0.02), transparent 24%),
-    var(--bg-primary);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-hanken), system-ui, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(201, 44, 60, 0.45);
-  color: #f4ede0;
+  background: rgba(237, 235, 231, 0.25);
+  color: var(--text);
 }
 
 ::-webkit-scrollbar {
@@ -160,402 +144,9 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Nintendo Switch Button Styles */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 24px;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: var(--border-radius);
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.btn-primary {
-  background: var(--nintendo-red);
-  color: white;
-}
-
-.btn-primary:hover {
-  background: var(--nintendo-red-dark);
-  transform: scale(1.02);
-}
-
-.btn-primary:active {
-  transform: scale(0.98);
-}
-
-.btn-secondary {
-  background: var(--bg-card);
-  color: var(--text-primary);
-  border: 2px solid var(--border-color);
-}
-
-.btn-secondary:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--switch-light-gray);
-}
-
-.btn-neon-blue {
-  background: var(--switch-neon-blue);
-  color: var(--switch-darkest);
-}
-
-.btn-neon-blue:hover {
-  box-shadow: 0 0 20px rgba(232, 200, 124, 0.5);
-}
-
-.btn-outline {
-  background: transparent;
-  color: var(--text-primary);
-  border: 2px solid var(--border-color);
-}
-
-.btn-outline:hover {
-  border-color: var(--nintendo-red);
-  color: var(--nintendo-red);
-}
-
-.btn-sm {
-  padding: 8px 16px;
-  font-size: 14px;
-}
-
-.btn-lg {
-  padding: 16px 32px;
-  font-size: 18px;
-}
-
-/* Card Styles */
-.card {
-  background: var(--bg-card);
-  border-radius: var(--border-radius-lg);
-  border: 1px solid var(--border-color);
-  overflow: hidden;
-  transition: all 0.2s ease;
-}
-
-.card:hover {
-  background: var(--bg-card-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-}
-
-.card-body {
-  padding: 20px;
-}
-
-/* Game Card */
-.game-card {
-  background: var(--bg-card);
-  border-radius: var(--border-radius-lg);
-  border: 1px solid var(--border-color);
-  overflow: hidden;
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.game-card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 0 30px rgba(201, 44, 60, 0.2);
-  border-color: var(--nintendo-red);
-}
-
-.game-card-image {
-  width: 100%;
-  aspect-ratio: 16/9;
-  background: var(--bg-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  font-size: 48px;
-}
-
-.game-card-content {
-  padding: 16px;
-}
-
-.game-card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-}
-
-.game-card-stats {
-  display: flex;
-  gap: 16px;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-/* Achievement Card */
-.achievement-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  background: var(--bg-card);
-  border-radius: var(--border-radius);
-  border: 1px solid var(--border-color);
-  transition: all 0.2s ease;
-}
-
-.achievement-card:hover {
-  background: var(--bg-card-hover);
-}
-
-.achievement-card.completed {
-  border-color: var(--switch-gold);
-  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(201, 164, 92, 0.1) 100%);
-}
-
-.achievement-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--bg-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.achievement-icon.completed {
-  background: var(--switch-gold);
-  color: var(--switch-darkest);
-}
-
-.achievement-info {
-  flex: 1;
-}
-
-.achievement-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.achievement-description {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-top: 4px;
-}
-
-/* Stat Card */
-.stat-card {
-  background: var(--bg-card);
-  border-radius: var(--border-radius-lg);
-  border: 1px solid var(--border-color);
-  padding: 24px;
-  text-align: center;
-}
-
-.stat-value {
-  font-size: 48px;
-  font-weight: 700;
-  color: var(--nintendo-red);
-  line-height: 1;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-top: 8px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-/* Input Styles */
-.input {
-  width: 100%;
-  padding: 14px 18px;
-  font-size: 16px;
-  background: var(--bg-secondary);
-  border: 2px solid var(--border-color);
-  border-radius: var(--border-radius);
-  color: var(--text-primary);
-  transition: all 0.2s ease;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--nintendo-red);
-  box-shadow: 0 0 0 3px rgba(201, 44, 60, 0.2);
-}
-
-.input::placeholder {
-  color: var(--text-muted);
-}
-
-.textarea {
-  min-height: 120px;
-  resize: vertical;
-}
-
-.label {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Container */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-/* Section */
-.section {
-  padding: 60px 0;
-}
-
-/* Progress Bar */
-.progress-bar {
-  height: 8px;
-  background: var(--bg-secondary);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--nintendo-red) 0%, var(--nintendo-red-light) 100%);
-  border-radius: 4px;
-  transition: width 0.3s ease;
-}
-
-/* Badge */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.badge-gold {
-  background: var(--switch-gold);
-  color: var(--switch-darkest);
-}
-
-.badge-red {
-  background: var(--nintendo-red);
-  color: white;
-}
-
-.badge-blue {
-  background: var(--switch-neon-blue);
-  color: var(--switch-darkest);
-}
-
-/* Loading Spinner */
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--border-color);
-  border-top-color: var(--nintendo-red);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Empty State */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--text-secondary);
-}
-
-.empty-state-icon {
-  font-size: 64px;
-  margin-bottom: 16px;
-  opacity: 0.5;
-}
-
-.empty-state-title {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-}
-
-.empty-state-description {
-  font-size: 16px;
-  margin-bottom: 24px;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--switch-gray);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--switch-light-gray);
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.fade-in {
-  animation: fadeIn 0.3s ease forwards;
-}
-
-/* Trophy Glow Effect */
-.trophy-glow {
-  animation: glow 2s ease-in-out infinite alternate;
-}
-
-@keyframes glow {
-  from {
-    box-shadow: 0 0 10px rgba(201, 164, 92, 0.3);
-  }
-  to {
-    box-shadow: 0 0 30px rgba(201, 164, 92, 0.6);
-  }
-}
-
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -574,11 +165,22 @@ body {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-fg-3: var(--text-3);
+  --color-bronze: var(--bronze);
+  --color-silver: var(--silver);
+  --color-gold: var(--gold);
+  --color-platinum: var(--platinum);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
 }
 
 @layer base {
@@ -587,22 +189,10 @@ body {
   }
 }
 
-/* Dialog Content Padding */
-[data-slot="dialog-content"] {
-  padding: 24px 28px !important;
-}
-
-/* Input Focus - no outer glow */
-[data-slot="input"]:focus,
-[data-slot="select-trigger"]:focus {
-  outline: none !important;
-  box-shadow: inset 0 0 0 1px var(--nintendo-red) !important;
-}
-
-/* Ensure no focus rings leak outside in dialogs */
-[data-slot="dialog-content"] input:focus,
-[data-slot="dialog-content"] button:focus,
-[data-slot="dialog-content"] [data-slot="select-trigger"]:focus {
-  outline: none !important;
-  ring: none !important;
+@utility heading-display {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
 }

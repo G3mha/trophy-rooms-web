@@ -140,7 +140,7 @@
 .componentButton.active {
   background: var(--nintendo-red);
   border-color: var(--nintendo-red);
-  color: white;
+  color: var(--bg);
 }
 
 .sealedButton {
@@ -265,7 +265,7 @@
   border: none;
   border-radius: 8px;
   background: var(--nintendo-red);
-  color: white;
+  color: var(--bg);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

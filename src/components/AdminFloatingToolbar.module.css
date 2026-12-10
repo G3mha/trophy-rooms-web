@@ -129,7 +129,7 @@
   background: var(--nintendo-red);
   border: none;
   border-radius: 12px;
-  color: white;
+  color: var(--bg);
   cursor: pointer;
   display: flex;
   align-items: center;

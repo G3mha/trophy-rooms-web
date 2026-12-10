@@ -136,7 +136,7 @@
 
 .hasComponent {
   background: var(--nintendo-red);
-  color: white;
+  color: var(--bg);
 }
 
 .completeLabel {

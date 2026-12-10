@@ -143,7 +143,7 @@
 }
 
 .dangerRow .dangerButton:hover {
-  color: var(--text-primary);
+  color: var(--bg);
   background: var(--nintendo-red);
   border-color: var(--nintendo-red);
 }

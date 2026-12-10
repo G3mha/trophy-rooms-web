@@ -85,7 +85,7 @@
 
 .pageButton.active {
   background: var(--nintendo-red);
-  color: white;
+  color: var(--bg);
   border-color: var(--nintendo-red);
 }
 

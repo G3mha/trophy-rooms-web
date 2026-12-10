@@ -28,13 +28,13 @@
 .tabActive {
   background: var(--nintendo-red);
   border-color: var(--nintendo-red);
-  color: white;
+  color: var(--bg);
 }
 
 .tabActive:hover {
   background: var(--nintendo-red-dark, #a32330);
   border-color: var(--nintendo-red-dark, #a32330);
-  color: white;
+  color: var(--bg);
 }
 
 .tabIcon {

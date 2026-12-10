@@ -91,7 +91,7 @@
 }
 
 .chipActive {
-  color: #fff;
+  color: var(--bg);
   background: var(--nintendo-red, var(--tint-alert));
   border-color: var(--nintendo-red, var(--tint-alert));
   font-weight: 600;
