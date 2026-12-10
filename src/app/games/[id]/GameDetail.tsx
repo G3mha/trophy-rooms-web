@@ -249,10 +249,13 @@ export function GameDetail({
   return (
     <>
       <PageShell className="pb-7 pt-10">
-        <header className="grid grid-cols-[120px_1fr] items-end gap-x-5 gap-y-5 md:grid-cols-[200px_1fr_auto] md:gap-x-9">
-          <CardCover src={game.coverUrl} title={game.title} />
-          <div className="min-w-0">
-            <h1 className="heading-display text-[32px] sm:text-[50px]">{game.title}</h1>
+        {/* The actions sit under the title, not beside it: three signed-in pickers would squeeze the title column */}
+        <header className="grid grid-cols-[120px_1fr] gap-x-5 gap-y-5 md:grid-cols-[200px_1fr] md:grid-rows-[1fr_auto] md:gap-x-9">
+          <div className="md:row-span-2">
+            <CardCover src={game.coverUrl} title={game.title} />
+          </div>
+          <div className="min-w-0 self-end">
+            <h1 className="heading-display break-words text-[32px] sm:text-[50px]">{game.title}</h1>
             {meta.length > 0 && (
               <p className="mt-3.5 text-sm text-fg-2">
                 {meta.map((part, index) => (
@@ -264,7 +267,7 @@ export function GameDetail({
               </p>
             )}
           </div>
-          <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1">
+          <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
             <GameStatusSelector gameId={game.id} />
             <BuylistSelector gameId={game.id} />
             <CollectionSelector game={{ id: game.id, title: game.title, coverUrl: game.coverUrl }} />
