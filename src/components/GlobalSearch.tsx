@@ -201,6 +201,8 @@ export function GlobalSearch({
 
   const isHeader = variant === "header";
   const open = isOpen && debouncedQuery.length >= 2;
+  // "Searching..." and "No results" are not a listbox, so the combobox stays collapsed
+  const listboxShown = open && !loading && results.length > 0;
 
   return (
     <div ref={containerRef} className={cn("relative w-full", !isHeader && "max-w-[600px]", className)}>
@@ -216,9 +218,9 @@ export function GlobalSearch({
           type="text"
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={listboxId}
-          aria-activedescendant={selectedIndex >= 0 ? optionId(selectedIndex) : undefined}
+          aria-expanded={listboxShown}
+          aria-controls={listboxShown ? listboxId : undefined}
+          aria-activedescendant={listboxShown && selectedIndex >= 0 ? optionId(selectedIndex) : undefined}
           aria-label="Search games, DLCs and bundles"
           className={cn(
             "w-full border bg-transparent text-fg outline-none transition-colors duration-150 placeholder:text-fg-3 focus:border-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
@@ -263,7 +265,7 @@ export function GlobalSearch({
             </div>
           )}
 
-          {!loading && results.length > 0 && (
+          {listboxShown && (
             <ul id={listboxId} role="listbox" className="divide-y divide-line">
               {results.map((item, index) => (
                 <li
