@@ -23,7 +23,7 @@ export function EmptyState({
         className
       )}
     >
-      <div className="mb-4 text-fg-3">{icon}</div>
+      <div className="mb-4 text-fg-3 [&_svg]:size-8">{icon}</div>
       <h3 className="text-base font-medium text-fg">{title}</h3>
       {description && (
         <p className="mt-1 max-w-[420px] text-sm text-fg-2">{description}</p>

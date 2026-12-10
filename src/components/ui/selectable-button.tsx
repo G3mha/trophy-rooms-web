@@ -18,6 +18,7 @@ const SelectableButton = React.forwardRef<
     <button
       ref={ref}
       type="button"
+      aria-pressed={selected}
       className={cn(
         "flex items-center gap-2 px-3 py-2 text-sm text-left rounded-md cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         selected

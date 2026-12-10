@@ -1,5 +1,4 @@
 import { Skeleton } from "./Skeleton";
-import { cn } from "@/lib/utils";
 
 type PageSkeletonProps = {
   // covers: game cover grid; cards: covers with two text lines under each;
@@ -65,7 +64,7 @@ export function PageSkeleton({
       )}
 
       {variant === "covers" && (
-        <div className={cn(COVERS_GRID, gridClassName)}>
+        <div className={gridClassName ?? COVERS_GRID}>
           {items.map((i) => (
             <Skeleton key={i} className="aspect-[3/4] w-full" />
           ))}
@@ -73,7 +72,7 @@ export function PageSkeleton({
       )}
 
       {variant === "cards" && (
-        <div className={cn(CARDS_GRID, gridClassName)}>
+        <div className={gridClassName ?? CARDS_GRID}>
           {items.map((i) => (
             <div key={i} className="flex flex-col gap-2">
               <Skeleton className="aspect-[3/4] w-full" />

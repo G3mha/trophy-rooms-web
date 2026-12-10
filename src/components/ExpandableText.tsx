@@ -70,6 +70,7 @@ export function ExpandableText({
       {needsExpansion && (
         <Button
           type="button"
+          aria-expanded={isExpanded}
           variant="link"
           className="mt-2 h-auto p-0 text-[13px] font-medium text-fg-2"
           onClick={() => setIsExpanded(!isExpanded)}

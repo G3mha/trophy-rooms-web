@@ -131,6 +131,9 @@ export function GlobalSearch({
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      // Header input hidden at this width, or a dialog is open: leave "/" alone
+      if (inputRef.current?.offsetParent === null) return;
+      if (target?.closest('[role="dialog"]') || document.activeElement?.closest('[role="dialog"]')) return;
       event.preventDefault();
       inputRef.current?.focus();
     }
