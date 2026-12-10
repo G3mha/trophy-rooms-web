@@ -107,11 +107,6 @@ export default function PublicBuylistPage({
           icon={<ShoppingCart size={48} />}
           title="Buylist is empty"
           description="This user hasn't added any items to their buylist yet."
-          action={
-            <Button href={`/users/${id}`} variant="secondary">
-              View profile
-            </Button>
-          }
         />
       )}
     </PageShell>
