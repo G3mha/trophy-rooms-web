@@ -156,6 +156,8 @@ function InfoBlock({ label, rows }: { label: string; rows: [string, string][] })
   );
 }
 
+const earnedLine = (date?: string | null) => (date ? `Earned ${shortDate(date)}` : "Earned");
+
 type Tab = "trophies" | "editions" | "dlc";
 
 export function GameDetail({
@@ -192,8 +194,8 @@ export function GameDetail({
   const platinumDim = isSignedIn && completed === 0;
   const platinumLine = !isSignedIn
     ? total > 0 && "Earn every trophy"
-    : myTrophy && left === 0
-      ? `Earned ${shortDate(myTrophy.createdAt)}`
+    : total > 0 && left === 0
+      ? earnedLine(myTrophy?.createdAt ?? platinum?.earnedAt)
       : total > 0 && (left === 1 ? "1 trophy to go" : `${left} trophies to go`);
 
   const tabs: FilterTab<Tab>[] = [
