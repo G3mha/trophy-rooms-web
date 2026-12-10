@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trophy Rooms mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Bodoni+Moda:opsz,wght@6..96,400..800&family=Familjen+Grotesk:wght@400..700&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --surface: #121214;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #edebe7;
+    --text-2: #a19f9a;
+    --text-3: #858380;
+
+    --bronze: #c08552;
+    --silver: #a9adb3;
+    --gold: #d9b25f;
+    --platinum: #c6dcea;
+
+    --body: "Hanken Grotesk", system-ui, sans-serif;
+  }
+  /* Heading font options */
+  body.font-a { --display: "Bodoni Moda", serif; --d-weight: 500; --d-stretch: 100%; --d-track: -0.01em; --d-size: 64px; --d-size-sm: 30px; }
+  body.font-b { --display: "Archivo", sans-serif; --d-weight: 560; --d-stretch: 125%; --d-track: -0.015em; --d-size: 50px; --d-size-sm: 24px; }
+  body.font-c { --display: "Familjen Grotesk", sans-serif; --d-weight: 600; --d-stretch: 100%; --d-track: -0.03em; --d-size: 60px; --d-size-sm: 28px; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  img { display: block; }
+  a { color: inherit; text-decoration: none; }
+  .display { font-family: var(--display); font-weight: var(--d-weight); font-stretch: var(--d-stretch); letter-spacing: var(--d-track); line-height: 1.02; }
+
+  /* Mockup controls (not part of the design) */
+  .controls { position: sticky; top: 0; z-index: 50; display: flex; gap: 28px; align-items: center; padding: 10px 32px; background: #1b1b1e; border-bottom: 1px solid #2a2a2e; font: 13px system-ui, sans-serif; color: #b9b9bd; }
+  .controls .group { display: flex; gap: 6px; align-items: center; }
+  .controls .group > span { margin-right: 6px; color: #7d7d82; }
+  .controls button { font: inherit; color: #d8d8dc; background: transparent; border: 1px solid #3a3a3f; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  .controls button.on { background: #ececef; color: #111; border-color: #ececef; }
+
+  /* Site header */
+  .site-header { display: flex; align-items: center; gap: 40px; padding: 0 40px; height: 64px; border-bottom: 1px solid var(--line); }
+  .site-header .logo { height: 26px; }
+  .site-header nav { display: flex; gap: 28px; font-size: 14px; color: var(--text-2); }
+  .site-header nav a.active { color: var(--text); }
+  .site-header .right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+  .search-mini { display: flex; align-items: center; gap: 8px; width: 240px; height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--text-3); font-size: 13px; }
+  .search-mini kbd { margin-left: auto; font: 11px var(--body); color: var(--text-3); border: 1px solid var(--line-strong); border-radius: 3px; padding: 0 5px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #2a2a2e url("https://images.igdb.com/igdb/image/upload/t_thumb/co1mxf.jpg") center/cover; }
+
+  .view { display: none; }
+  .view.on { display: block; }
+
+  /* ---------- Game page ---------- */
+  .hero { position: relative; height: 360px; overflow: hidden; }
+  .hero .art { position: absolute; inset: 0; background: url("https://images.igdb.com/igdb/image/upload/t_1080p/ar76sb.jpg") center 38%/cover; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,12,0) 0%, rgba(11,11,12,0.4) 55%, var(--bg) 100%); }
+
+  .game-head { position: relative; z-index: 2; max-width: 1240px; margin: -190px auto 0; padding: 0 40px; display: grid; grid-template-columns: 200px 1fr auto; gap: 36px; align-items: end; }
+  .cover { width: 200px; aspect-ratio: 3/4; border-radius: 4px; background-size: cover; background-position: center; box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+  .game-head h1 { font-size: var(--d-size); }
+  .meta { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+  .meta .sep { color: var(--text-3); }
+
+  .actions { display: flex; gap: 10px; padding-bottom: 4px; }
+  .btn { height: 38px; padding: 0 16px; border-radius: 6px; font: 500 14px var(--body); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: 1px solid var(--line-strong); background: transparent; color: var(--text); }
+  .btn.primary { background: var(--text); color: #0b0b0c; border-color: var(--text); }
+
+  .progress-block { max-width: 1240px; margin: 36px auto 0; padding: 0 40px 28px; display: grid; grid-template-columns: 200px 1fr; gap: 36px; border-bottom: 1px solid var(--line); }
+  .progress-count { font-size: 14px; color: var(--text-2); }
+  .progress-count strong { display: block; font-family: var(--display); font-stretch: var(--d-stretch); font-weight: var(--d-weight); font-size: 34px; color: var(--text); letter-spacing: var(--d-track); line-height: 1.1; }
+  .tierbar { display: flex; gap: 3px; height: 4px; margin-top: 12px; }
+  .tierbar > div { position: relative; background: rgba(255,255,255,0.08); border-radius: 1px; overflow: hidden; }
+  .tierbar > div > i { position: absolute; inset: 0 auto 0 0; }
+  .tiers { display: flex; gap: 32px; margin-top: 14px; font-size: 13px; color: var(--text-2); }
+  .tiers span b { color: var(--text); font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+
+  .game-body { max-width: 1240px; margin: 0 auto; padding: 0 40px 80px; display: grid; grid-template-columns: 1fr 300px; gap: 56px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+  .tabs a { padding: 18px 0 14px; border-bottom: 1px solid transparent; margin-bottom: -1px; }
+  .tabs a.active { color: var(--text); border-color: var(--text); }
+  .tabs a em { font-style: normal; color: var(--text-3); margin-left: 6px; }
+  .list-tools { display: flex; align-items: center; gap: 18px; padding: 16px 0; font-size: 13px; color: var(--text-2); }
+  .list-tools .seg a { padding: 4px 0; margin-right: 16px; }
+  .list-tools .seg a.on { color: var(--text); }
+  .list-tools .right { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .eye { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  .row { display: grid; grid-template-columns: 52px 1fr 90px 110px; gap: 18px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .icon { width: 52px; height: 52px; border-radius: 4px; padding: 2px; box-shadow: inset 0 0 0 1px var(--ring); }
+  .icon img { width: 100%; height: 100%; border-radius: 3px; object-fit: cover; }
+  .row.locked .icon img { filter: grayscale(1) brightness(0.55); }
+  .row .title { font-size: 15px; font-weight: 500; }
+  .row.locked .title { color: var(--text-2); }
+  .row .desc { display: none; font-size: 13px; color: var(--text-3); margin-top: 2px; }
+  body.show-desc .row .desc { display: block; }
+  .tier { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+  .when { font-size: 13px; color: var(--text-2); text-align: right; }
+  .row.locked .when { color: var(--text-3); }
+
+  .side h3 { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); font-weight: 600; padding: 20px 0 14px; }
+  .plat { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .plat .frame { width: 96px; height: 96px; border-radius: 6px; padding: 3px; box-shadow: inset 0 0 0 1px var(--platinum); }
+  .plat .frame img { width: 100%; height: 100%; border-radius: 4px; filter: grayscale(1) brightness(0.6); }
+  .plat strong { display: block; font-family: var(--display); font-stretch: var(--d-stretch); font-weight: var(--d-weight); font-size: var(--d-size-sm); letter-spacing: var(--d-track); line-height: 1.1; }
+  .plat span { font-size: 13px; color: var(--text-2); }
+  .kv { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; font-size: 14px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .kv dt { color: var(--text-2); }
+  .editions { display: flex; flex-direction: column; }
+  .edition { display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .edition span { color: var(--text-3); }
+
+  /* ---------- Home ---------- */
+  .home-hero { max-width: 1240px; margin: 0 auto; padding: 72px 40px 64px; display: grid; grid-template-columns: 1fr 520px; gap: 64px; align-items: center; }
+  .home-hero h1 { font-size: calc(var(--d-size) * 1.2); }
+  .platforms { margin-top: 20px; font-size: 14px; color: var(--text-2); }
+  .big-search { margin-top: 32px; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--text-3); font-size: 15px; max-width: 520px; }
+  .home-hero .actions { margin-top: 18px; }
+  .wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .wall .c { aspect-ratio: 3/4; border-radius: 4px; background-size: cover; background-position: center; box-shadow: 0 0 0 1px rgba(255,255,255,0.06); position: relative; }
+  .wall .c:nth-child(4n+2), .wall .c:nth-child(4n+4) { transform: translateY(28px); }
+  .wall .c .pm { position: absolute; left: 8px; bottom: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--platinum); box-shadow: 0 0 0 3px rgba(11,11,12,0.8); }
+
+  .section { max-width: 1240px; margin: 0 auto; padding: 48px 40px 0; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .section-head h2 { font-size: var(--d-size-sm); }
+  .section-head a { font-size: 13px; color: var(--text-2); }
+  .shelf { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; padding-top: 20px; }
+  .shelf .c { aspect-ratio: 3/4; border-radius: 4px; background-size: cover; background-position: center; box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+  .shelf .name { margin-top: 10px; font-size: 14px; font-weight: 500; }
+  .shelf .sub { font-size: 13px; color: var(--text-3); }
+  .feed .item { display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .feed .item .ico { width: 40px; height: 40px; border-radius: 4px; padding: 2px; box-shadow: inset 0 0 0 1px var(--platinum); }
+  .feed .item .ico img { width: 100%; height: 100%; border-radius: 3px; object-fit: cover; }
+  .feed .item b { font-weight: 600; }
+  .feed .item span { color: var(--text-2); }
+  .feed .item time { font-size: 13px; color: var(--text-3); }
+  .site-footer { max-width: 1240px; margin: 72px auto 0; padding: 24px 40px 40px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 13px; color: var(--text-3); }
+  .site-footer nav { display: flex; gap: 20px; }
+</style>
+</head>
+<body class="font-b">
+
+<div class="controls">
+  <div class="group"><span>Page</span>
+    <button data-choice="view-game" class="on" onclick="setView('game', this)">Game page</button>
+    <button data-choice="view-home" onclick="setView('home', this)">Home</button>
+  </div>
+  <div class="group"><span>Heading font</span>
+    <button data-choice="font-a" onclick="setFont('a', this)">A · Bodoni Moda</button>
+    <button data-choice="font-b" class="on" onclick="setFont('b', this)">B · Archivo Expanded</button>
+    <button data-choice="font-c" onclick="setFont('c', this)">C · Familjen Grotesk</button>
+  </div>
+</div>
+
+<header class="site-header">
+  <img class="logo" src="https://trophyrooms.org/logo.png" alt="Trophy Rooms">
+  <nav><a class="active" href="#">Games</a><a href="#">Bundles</a><a href="#">Leaderboards</a><a href="#">Activity</a></nav>
+  <div class="right">
+    <div class="search-mini">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Search games <kbd>/</kbd>
+    </div>
+    <div class="avatar"></div>
+  </div>
+</header>
+
+<!-- ================= GAME PAGE ================= -->
+<main class="view on" id="view-game">
+  <div class="hero"><div class="art"></div></div>
+
+  <div class="game-head">
+    <div class="cover" style="background-image:url('https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg')"></div>
+    <div>
+      <h1 class="display">Elden Ring</h1>
+      <div class="meta">
+        <span>FromSoftware</span><span class="sep">·</span><span>2022</span><span class="sep">·</span>
+        <span>PS5, PS4, Xbox Series, Xbox One, Steam</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn">Playing</button>
+      <button class="btn primary">In your library</button>
+    </div>
+  </div>
+
+  <div class="progress-block">
+    <div class="progress-count"><strong>31 / 42</strong>trophies earned</div>
+    <div>
+      <div class="tierbar">
+        <div style="flex:1"><i style="width:0%;background:var(--platinum)"></i></div>
+        <div style="flex:3"><i style="width:66%;background:var(--gold)"></i></div>
+        <div style="flex:14"><i style="width:64%;background:var(--silver)"></i></div>
+        <div style="flex:24"><i style="width:83%;background:var(--bronze)"></i></div>
+      </div>
+      <div class="tiers">
+        <span><i class="dot" style="background:var(--platinum)"></i><b>0</b> / 1 Platinum</span>
+        <span><i class="dot" style="background:var(--gold)"></i><b>2</b> / 3 Gold</span>
+        <span><i class="dot" style="background:var(--silver)"></i><b>9</b> / 14 Silver</span>
+        <span><i class="dot" style="background:var(--bronze)"></i><b>20</b> / 24 Bronze</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-body">
+    <div>
+      <div class="tabs"><a class="active" href="#">Trophies<em>42</em></a><a href="#">Editions<em>2</em></a><a href="#">DLC<em>1</em></a></div>
+      <div class="list-tools">
+        <div class="seg"><a class="on" href="#">All</a><a href="#">Earned</a><a href="#">Not earned</a></div>
+        <div class="right">
+          <span class="eye" onclick="document.body.classList.toggle('show-desc')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            Descriptions
+          </span>
+          <span>PSN order</span>
+        </div>
+      </div>
+
+      <div id="rows"></div>
+    </div>
+
+    <aside class="side">
+      <h3>Platinum</h3>
+      <div class="plat">
+        <div class="frame"><img src="https://assets.trophyrooms.org/achievements/elden-ring/elden-ring-29835fea.webp" alt=""></div>
+        <div><strong>Elden Ring</strong><span>11 trophies to go</span></div>
+      </div>
+      <h3>Your copy</h3>
+      <dl class="kv">
+        <dt>Platform</dt><dd>PS5</dd>
+        <dt>Format</dt><dd>Physical</dd>
+        <dt>Started</dt><dd>Feb 25, 2022</dd>
+        <dt>Last trophy</dt><dd>Mar 4, 2025</dd>
+      </dl>
+      <h3>Editions</h3>
+      <div class="editions">
+        <div class="edition">Standard <span>2022</span></div>
+        <div class="edition">Shadow of the Erdtree Edition <span>2024</span></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ================= HOME ================= -->
+<main class="view" id="view-home">
+  <div class="home-hero">
+    <div>
+      <h1 class="display">Every game you own, in one place.</h1>
+      <p class="platforms">PlayStation · Xbox · Steam · Nintendo · RetroAchievements</p>
+      <div class="big-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Search games, DLC and bundles
+      </div>
+      <div class="actions"><button class="btn primary">Browse games</button><button class="btn">Your library</button></div>
+    </div>
+    <div class="wall" id="wall"></div>
+  </div>
+
+  <section class="section">
+    <div class="section-head"><h2 class="display">Popular this week</h2><a href="#">All games</a></div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2 class="display">Recent platinums</h2><a href="#">Activity</a></div>
+    <div class="feed">
+      <div class="item"><div class="ico"><img src="https://assets.trophyrooms.org/achievements/elden-ring/elden-ring-29835fea.webp" alt=""></div><div><b>marika</b> <span>earned the platinum in</span> <b>Elden Ring</b></div><time>2h ago</time></div>
+      <div class="item"><div class="ico"><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/coba9g.jpg" alt=""></div><div><b>samus_fan</b> <span>earned the platinum in</span> <b>Metroid Dread</b></div><time>5h ago</time></div>
+      <div class="item"><div class="ico"><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co1mxf.jpg" alt=""></div><div><b>cappy</b> <span>earned the platinum in</span> <b>Super Mario Odyssey</b></div><time>Yesterday</time></div>
+    </div>
+  </section>
+
+  <footer class="site-footer"><span>© 2026 Trophy Rooms</span><nav><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Accessibility</a></nav></footer>
+</main>
+
+<script>
+  const ICON = "https://assets.trophyrooms.org/achievements/elden-ring/";
+  const TIER = { G: ["Gold", "--gold"], S: ["Silver", "--silver"], B: ["Bronze", "--bronze"] };
+  const rows = [
+    ["Elden Lord", "Achieved the \"Elden Lord\" ending", "G", "elden-lord-2b39839d", "Mar 4, 2025"],
+    ["Age of the Stars", "Achieved the \"Age of the Stars\" ending", "G", "age-of-the-stars-0e0c608e", null],
+    ["Lord of Frenzied Flame", "Achieved the \"Lord of Frenzied Flame\" ending", "G", "lord-of-frenzied-flame-c39321ce", "Jan 12, 2025"],
+    ["Shardbearer Godrick", "Defeated Shardbearer Godrick", "S", "shardbearer-godrick-3871f1db", "Feb 27, 2022"],
+    ["Shardbearer Radahn", "Defeated Shardbearer Radahn", "S", "shardbearer-radahn-8ecfe288", "Mar 9, 2022"],
+    ["Shardbearer Malenia", "Defeated Shardbearer Malenia", "S", "shardbearer-malenia-8f98971c", null],
+    ["Maliketh the Black Blade", "Defeated Maliketh the Black Blade", "S", "maliketh-the-black-blade-62c24af5", "Apr 2, 2022"],
+    ["Legendary Armaments", "Acquired all legendary armaments", "S", "legendary-armaments-51158586", null],
+    ["Rennala, Queen of the Full Moon", "Defeated Rennala, Queen of the Full Moon", "B", "rennala-queen-of-the-full-moon-cc1d1fc9", "Mar 5, 2022"],
+    ["Margit, the Fell Omen", "Defeated Margit, the Fell Omen", "B", "margit-the-fell-omen-eb1ff78c", "Feb 26, 2022"],
+    ["Mimic Tear", "Defeated Mimic Tear", "B", "mimic-tear-75eba2b7", "Mar 21, 2022"],
+    ["Fire Giant", "Defeated Fire Giant", "B", "fire-giant-e457f2cb", null],
+  ];
+  document.getElementById("rows").innerHTML = rows.map(([t, d, k, f, when]) => `
+    <div class="row ${when ? "" : "locked"}">
+      <div class="icon" style="--ring:var(${TIER[k][1]})"><img src="${ICON}${f}.webp" alt=""></div>
+      <div><div class="title">${t}</div><div class="desc">${d}</div></div>
+      <div class="tier" style="color:var(${TIER[k][1]})">${TIER[k][0]}</div>
+      <div class="when">${when ?? "Not earned"}</div>
+    </div>`).join("");
+
+  const cover = (id) => `https://images.igdb.com/igdb/image/upload/t_cover_big/${id}.jpg`;
+  const wall = ["co4jni", "co1mxf", "coba9g", "co5vmg", "cobfzp", "co3p2d", "cob9dh", "coba3k"];
+  const platted = new Set(["co4jni", "coba9g", "cob9dh"]);
+  document.getElementById("wall").innerHTML = wall.map((id) => `<div class="c" style="background-image:url('${cover(id)}')">${platted.has(id) ? '<i class="pm"></i>' : ""}</div>`).join("");
+
+  const shelf = [
+    ["co5vmg", "Tears of the Kingdom", "Switch, Switch 2"],
+    ["co9f4g", "Balatro", "Steam, PS5, Switch"],
+    ["coba3k", "Astro Bot", "PS5"],
+    ["cobfzp", "Hollow Knight", "Steam, Switch, PS4, Xbox One"],
+    ["co6bo0", "Resident Evil 4", "PS5, Xbox Series, Steam"],
+    ["co2p3j", "Watch Dogs 2", "PS4, Xbox One, Steam"],
+  ];
+  document.getElementById("shelf").innerHTML = shelf.map(([id, n, p]) => `<div><div class="c" style="background-image:url('${cover(id)}')"></div><div class="name">${n}</div><div class="sub">${p}</div></div>`).join("");
+
+  function pick(btn) { btn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn)); }
+  function setView(v, btn) { pick(btn); document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "view-" + v)); window.scrollTo(0, 0); }
+  function setFont(f, btn) { pick(btn); document.body.className = document.body.className.replace(/font-\w/, "font-" + f); }
+</script>
+</body>
+</html>
