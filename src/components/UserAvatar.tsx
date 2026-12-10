@@ -21,7 +21,7 @@ export function UserAvatar({
         className
       )}
     >
-      <AppImage src={avatarUrl} alt="" className="size-full object-cover" fallback={getInitials(name, userId)} />
+      <AppImage src={avatarUrl} alt="" className="size-full object-cover" fallback={<span aria-hidden>{getInitials(name, userId)}</span>} />
     </span>
   );
 }
