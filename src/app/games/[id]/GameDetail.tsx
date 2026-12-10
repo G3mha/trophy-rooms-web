@@ -39,6 +39,7 @@ interface Achievement {
   iconUrl?: string | null;
   tier?: AchievementTier;
   isCompleted?: boolean;
+  earnedAt?: string | null;
   earnedPercent: number | null;
   achievementSetId: string;
 }
@@ -84,6 +85,14 @@ export interface GameDetailData {
     releaseDateFor?: string | null;
   }[];
   gameFamily: { platforms: Platform[] };
+  // The signed-in player's copy. Null when signed out or not in their library.
+  myCopy?: {
+    platform?: Platform | null;
+    isDigital?: boolean | null;
+    // A calendar date at 00:00 UTC
+    firstPlayedOn?: string | null;
+    lastTrophyAt?: string | null;
+  } | null;
 }
 
 // Sets that count towards the game's trophy, the rule the backend awards it
@@ -127,6 +136,22 @@ function Thumb({ src, title }: { src?: string | null; title: string }) {
         }
       />
     </span>
+  );
+}
+
+function InfoBlock({ label, rows }: { label: string; rows: [string, string][] }) {
+  return (
+    <section className="border-b border-line pb-6">
+      <h2 className={blockLabel}>{label}</h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
+        {rows.map(([term, value]) => (
+          <div key={term} className="contents">
+            <dt className="text-fg-2">{term}</dt>
+            <dd className="text-right text-fg">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -189,6 +214,20 @@ export function GameDetail({
     ["Genre", game.genre],
     ["Age rating", game.esrbRating],
   ].filter((row): row is [string, string] => Boolean(row[1]));
+  const copy = isSignedIn ? game.myCopy : null;
+  const copyRows = copy
+    ? [
+        // Details already names this release's platform; only say it again when they play elsewhere
+        ["Platform", copy.platform?.id !== game.platform?.id ? copy.platform?.name : null],
+        ["Format", copy.isDigital == null ? null : copy.isDigital ? "Digital" : "Physical"],
+        [
+          "First played",
+          copy.firstPlayedOn &&
+            new Date(copy.firstPlayedOn).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+        ],
+        ["Last trophy", copy.lastTrophyAt && shortDate(copy.lastTrophyAt)],
+      ].filter((row): row is [string, string] => Boolean(row[1]))
+    : [];
 
   const renderAchievement = (achievement: Achievement) => (
     <AchievementCard
@@ -199,6 +238,7 @@ export function GameDetail({
       iconUrl={achievement.iconUrl}
       tier={achievement.tier}
       isCompleted={isSignedIn ? achievement.isCompleted : undefined}
+      earnedAt={isSignedIn ? achievement.earnedAt : undefined}
       earnedPercent={achievement.earnedPercent}
       revealDescription={revealAll}
       // The backend awards the Platinum, so an extra list shows it without a tick
@@ -403,19 +443,8 @@ export function GameDetail({
             </section>
           )}
 
-          {details.length > 0 && (
-            <section className="border-b border-line pb-6">
-              <h2 className={blockLabel}>Details</h2>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-                {details.map(([term, value]) => (
-                  <div key={term} className="contents">
-                    <dt className="text-fg-2">{term}</dt>
-                    <dd className="text-right text-fg">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          {copyRows.length > 0 && <InfoBlock label="Your copy" rows={copyRows} />}
+          {details.length > 0 && <InfoBlock label="Details" rows={details} />}
         </aside>
       </PageShell>
     </>

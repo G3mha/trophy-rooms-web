@@ -79,6 +79,7 @@ export const GAME_WITH_ACHIEVEMENTS_FRAGMENT = gql`
         iconUrl
         tier
         isCompleted
+        earnedAt
         earnedPercent
         achievementSetId
       }
@@ -177,6 +178,16 @@ export const GET_GAME = gql`
           name
           slug
         }
+      }
+      myCopy {
+        platform {
+          id
+          name
+          slug
+        }
+        isDigital
+        firstPlayedOn
+        lastTrophyAt
       }
       dlcs {
         id

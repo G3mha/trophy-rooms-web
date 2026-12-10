@@ -17,7 +17,7 @@ interface MarkCompleteData {
     userAchievement: {
       id: string;
       createdAt: string;
-      achievement: { id: string; title: string; isCompleted: boolean; earnedPercent: number | null };
+      achievement: { id: string; title: string; isCompleted: boolean; earnedAt: string | null; earnedPercent: number | null };
     } | null;
   };
 }
@@ -39,7 +39,10 @@ export function useTrophyTick() {
       if (!succeeded) return;
       cache.modify({
         id: cache.identify({ __typename: "Achievement", id: achievementId }),
-        fields: { isCompleted: () => earned },
+        fields: {
+          isCompleted: () => earned,
+          earnedAt: () => (earned ? new Date().toISOString() : null),
+        },
       });
     };
     const settle = (result: TickResult) => {

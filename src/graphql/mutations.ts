@@ -183,6 +183,7 @@ export const MARK_ACHIEVEMENT_COMPLETE = gql`
           id
           title
           isCompleted
+          earnedAt
           earnedPercent
         }
       }
