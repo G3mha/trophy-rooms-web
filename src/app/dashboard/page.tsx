@@ -2,13 +2,8 @@
 
 import { useQuery } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
-import {
-  Trophy,
-  Star,
-  Gamepad2,
-  ArrowRight,
-  Clock3,
-} from "lucide-react";
+import Link from "next/link";
+import { Trophy, Star } from "lucide-react";
 import {
   GET_ME,
   GET_MY_ACHIEVEMENTS,
@@ -16,7 +11,8 @@ import {
 } from "@/graphql/queries";
 import {
   AppImage,
-  StatCard,
+  PageShell,
+  SummaryStats,
   AchievementCard,
   PageSkeleton,
   Skeleton,
@@ -24,7 +20,6 @@ import {
   Button,
 } from "@/components";
 import type { AchievementTier } from "@/components/AchievementCard";
-import styles from "./page.module.css";
 
 interface UserAchievementNode {
   id: string;
@@ -75,38 +70,43 @@ interface TrophyNode {
   };
 }
 
-// Loading placeholder built from the dashboard's own layout classes, so the
-// hero, stats and list columns sit exactly where the real ones will
+const headingRowClass = "flex items-baseline justify-between gap-4 border-b border-line pb-4";
+const linkClass =
+  "rounded-sm text-[13px] text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+
+// Loading placeholder in the page's own layout, so the heading, stats and
+// columns sit where the real ones will
 function DashboardSkeleton() {
   return (
-    <div className={styles.container} role="status" aria-label="Loading your dashboard">
-      <div className={styles.hero}>
-        <div className={styles.heroLead}>
-          <Skeleton className={styles.skeletonTitle} />
-          <div className={styles.heroActions}>
-            <Skeleton className={styles.skeletonButton} />
-            <Skeleton className={styles.skeletonButton} />
+    <PageShell className="py-10">
+      <div role="status" aria-label="Loading your dashboard">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Skeleton className="h-[38px] w-[min(420px,100%)] sm:h-12" />
+          <div className="flex gap-3">
+            <Skeleton className="h-8 w-36" />
+            <Skeleton className="h-8 w-40" />
           </div>
         </div>
-        <div className={styles.heroPanel}>
-          <Skeleton className={styles.skeletonLabel} />
-          <Skeleton className={styles.skeletonMilestone} />
+        <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-b border-line pb-8">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex flex-col gap-1">
+              <Skeleton className="h-[34px] w-16" />
+              <Skeleton className="h-5 w-24" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-10 grid gap-12 lg:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i}>
+              <div className={headingRowClass}>
+                <Skeleton className="h-[29px] w-40" />
+              </div>
+              <PageSkeleton variant="rows" header={false} count={5} />
+            </div>
+          ))}
         </div>
       </div>
-      <div className={styles.stats}>
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className={styles.skeletonStat} />
-        ))}
-      </div>
-      <div className={styles.columns}>
-        {[0, 1].map((i) => (
-          <div key={i} className={styles.section}>
-            <Skeleton className={styles.skeletonLabel} />
-            <PageSkeleton variant="rows" header={false} count={3} />
-          </div>
-        ))}
-      </div>
-    </div>
+    </PageShell>
   );
 }
 
@@ -154,8 +154,6 @@ export default function Dashboard() {
     (edge: { node?: TrophyNode | null } | null) => Boolean(edge?.node)
   );
   const firstName = user?.name?.split(" ")[0] || "Player";
-  const latestAchievement = achievements[0]?.node;
-  const latestTrophy = trophies[0]?.node;
   const gamesTracked = user?.gamesWithAchievementsCount || 0;
   const achievementCount = user?.achievementCount || 0;
   const trophyCount = user?.trophyCount || 0;
@@ -165,82 +163,39 @@ export default function Dashboard() {
   }
 
   return (
-    <div className={styles.container}>
-      <header className={styles.hero}>
-        <div className={styles.heroLead}>
-          <h1 className={styles.title}>Welcome back, {firstName}.</h1>
-          <div className={styles.heroActions}>
-            <Button href="/trophy-room">Open Trophy Room</Button>
-            <Button href="/activity" variant="outline">
-              Community Activity
-            </Button>
-          </div>
+    <PageShell className="py-10">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="heading-display text-[32px] sm:text-[40px]">Welcome back, {firstName}.</h1>
+        <div className="flex flex-wrap gap-3">
+          <Button href="/trophy-room" size="sm">
+            Open trophy room
+          </Button>
+          <Button href="/activity" variant="secondary" size="sm">
+            Community activity
+          </Button>
         </div>
-
-        <aside className={styles.heroPanel}>
-          <div className={styles.heroPanelHeader}>
-            <span className={styles.heroPanelLabel}>Latest Milestone</span>
-            <Clock3 size={16} />
-          </div>
-          {latestTrophy ? (
-            <div className={styles.milestoneCard}>
-              <span className={styles.milestoneBadge}>New Platinum</span>
-              <h2 className={styles.milestoneTitle}>{latestTrophy.game.title}</h2>
-              <p className={styles.milestoneText}>
-                Earned {new Date(latestTrophy.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          ) : latestAchievement ? (
-            <div className={styles.milestoneCard}>
-              <span className={styles.milestoneBadge}>Fresh Unlock</span>
-              <h2 className={styles.milestoneTitle}>
-                {latestAchievement.achievement.title}
-              </h2>
-              <p className={styles.milestoneText}>
-                From {latestAchievement.achievement.achievementSet.gameFamily.title}
-              </p>
-            </div>
-          ) : (
-            <div className={styles.milestoneCard}>
-              <span className={styles.milestoneBadge}>Getting Started</span>
-              <h2 className={styles.milestoneTitle}>Your room is waiting</h2>
-              <p className={styles.milestoneText}>
-                Browse games and mark your first trophy to start building momentum.
-              </p>
-            </div>
-          )}
-        </aside>
       </header>
 
-      <section className={styles.stats}>
-        <StatCard
-          icon={<Trophy size={24} />}
-          value={trophyCount}
-          label="Platinums"
-        />
-        <StatCard
-          icon={<Star size={24} />}
-          value={achievementCount}
-          label="Trophies"
-        />
-        <StatCard
-          icon={<Gamepad2 size={24} />}
-          value={gamesTracked}
-          label="Games Tracked"
-        />
-      </section>
+      <SummaryStats
+        className="mb-0 mt-8 border-b border-line pb-8"
+        items={[
+          { label: "Platinums", value: trophyCount },
+          { label: "Trophies", value: achievementCount },
+          { label: "Games tracked", value: gamesTracked },
+        ]}
+      />
 
-      <div className={styles.columns}>
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Trophies</h2>
-            <Button href="/activity" variant="ghost" className={styles.sectionLink}>
-              View feed <ArrowRight size={14} />
-            </Button>
+      <div className="mt-10 grid gap-12 lg:grid-cols-2">
+        <section>
+          <div className={headingRowClass}>
+            <h2 className="heading-display text-[24px]">Trophies</h2>
+            <Link href="/activity" className={linkClass}>
+              View feed
+            </Link>
           </div>
 
           {achievements.length > 0 ? (
-            <div className={styles.achievementList}>
+            <div className="divide-y divide-line">
               {achievements.map(({ node }) => (
                 <AchievementCard
                   key={node.id}
@@ -258,44 +213,54 @@ export default function Dashboard() {
               icon={<Star size={48} />}
               title="No trophies yet"
               description="Start playing games and mark your trophies!"
-              action={<Button href="/games">Browse Games</Button>}
+              action={<Button href="/games">Browse games</Button>}
             />
           )}
         </section>
 
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Your Platinums</h2>
-            <Button href="/trophy-room" variant="ghost" className={styles.sectionLink}>
-              Open room <ArrowRight size={14} />
-            </Button>
+        <section>
+          <div className={headingRowClass}>
+            <h2 className="heading-display text-[24px]">Your Platinums</h2>
+            <Link href="/trophy-room" className={linkClass}>
+              Open room
+            </Link>
           </div>
 
           {trophies.length > 0 ? (
-            <div className={styles.trophyList}>
+            <ul className="divide-y divide-line">
               {trophies.map(({ node }: { node: TrophyNode }) => (
-                <div key={node.id} className={styles.trophyCard}>
-                  <div className={styles.trophyMedia}>
-                    <AppImage
-                      src={node.game.coverUrl}
-                      alt={node.game.title}
-                      className={styles.trophyCover}
-                      fallback={
-                        <div className={styles.trophyIcon}>
-                          <Trophy size={24} />
-                        </div>
-                      }
-                    />
-                  </div>
-                  <div className={styles.trophyInfo}>
-                    <h4 className={styles.trophyGame}>{node.game.title}</h4>
-                    <p className={styles.trophyDate}>
-                      Earned {new Date(node.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
+                <li key={node.id}>
+                  <Link
+                    href={`/games/${node.game.id}`}
+                    className="flex items-center gap-4 rounded-sm py-3 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                  >
+                    <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden rounded-sm ring-1 ring-white/[0.06]">
+                      <AppImage
+                        src={node.game.coverUrl}
+                        alt=""
+                        className="size-full object-cover"
+                        fallback={
+                          <span className="flex size-full items-center justify-center bg-surface text-platinum">
+                            <Trophy size={18} />
+                          </span>
+                        }
+                      />
+                    </div>
+                    <span className="min-w-0 flex-1 text-[15px] font-medium">{node.game.title}</span>
+                    <time
+                      dateTime={node.createdAt}
+                      className="shrink-0 text-[13px] tabular-nums text-fg-3"
+                    >
+                      {new Date(node.createdAt).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </time>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
             <EmptyState
               icon={<Trophy size={48} />}
@@ -305,6 +270,6 @@ export default function Dashboard() {
           )}
         </section>
       </div>
-    </div>
+    </PageShell>
   );
 }
