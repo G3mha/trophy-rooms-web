@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useLazyQuery } from "@apollo/client";
 import { Search, Gamepad2, Package, Puzzle, X } from "lucide-react";
@@ -79,6 +79,8 @@ export function GlobalSearch({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
+  const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   const [search, { data, loading }] = useLazyQuery<{
     globalSearch: GlobalSearchResults;
@@ -132,7 +134,7 @@ export function GlobalSearch({
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
       // Header input hidden at this width, or a dialog is open: leave "/" alone
-      if (inputRef.current?.offsetParent === null) return;
+      if (!inputRef.current || inputRef.current.offsetParent === null) return;
       if (target?.closest('[role="dialog"]') || document.activeElement?.closest('[role="dialog"]')) return;
       event.preventDefault();
       inputRef.current?.focus();
@@ -192,6 +194,7 @@ export function GlobalSearch({
   };
 
   const isHeader = variant === "header";
+  const open = isOpen && debouncedQuery.length >= 2;
 
   return (
     <div ref={containerRef} className={cn("relative w-full", !isHeader && "max-w-[600px]", className)}>
@@ -205,6 +208,12 @@ export function GlobalSearch({
         <input
           ref={inputRef}
           type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          aria-activedescendant={selectedIndex >= 0 ? optionId(selectedIndex) : undefined}
+          aria-label="Search games, DLCs and bundles"
           className={cn(
             "w-full border bg-transparent text-fg outline-none transition-colors duration-150 placeholder:text-fg-3 focus:border-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
             isHeader
@@ -236,56 +245,58 @@ export function GlobalSearch({
         )}
       </div>
 
-      {isOpen && debouncedQuery.length >= 2 && (
+      {open && (
         <div className="absolute left-0 top-full z-50 mt-2 max-h-[420px] w-full min-w-[280px] overflow-y-auto rounded-lg border border-line bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
           {loading && (
-            <div className="px-4 py-3 text-sm text-fg-3">Searching...</div>
+            <div role="status" className="px-4 py-3 text-sm text-fg-3">Searching...</div>
           )}
 
           {!loading && results.length === 0 && (
-            <div className="px-4 py-3 text-sm text-fg-3">
+            <div role="status" className="px-4 py-3 text-sm text-fg-3">
               No results found for &ldquo;{debouncedQuery}&rdquo;
             </div>
           )}
 
           {!loading && results.length > 0 && (
-            <ul className="divide-y divide-line">
+            <ul id={listboxId} role="listbox" className="divide-y divide-line">
               {results.map((item, index) => (
-                <li key={`${item.type}-${item.id}`}>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg",
-                      index === selectedIndex && "bg-white/5"
-                    )}
-                    onClick={() => handleSelect(item)}
-                    onMouseEnter={() => setSelectedIndex(index)}
-                  >
-                    <div className="size-8 shrink-0 overflow-hidden rounded-sm bg-bg">
-                      <AppImage
-                        src={item.coverUrl}
-                        alt=""
-                        fallback={
-                          <div className="flex size-8 items-center justify-center text-fg-3">
-                            {getResultIcon(item.type)}
-                          </div>
-                        }
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-fg">{item.title}</span>
-                      {item.subtitle && (
-                        <span className="block truncate text-xs text-fg-3">
-                          {item.subtitle}
-                        </span>
-                      )}
-                    </div>
-                    {item.type !== "GAME" && (
-                      <span className="shrink-0 text-xs text-fg-3">
-                        {getTypeLabel(item.type)}
+                <li
+                  key={`${item.type}-${item.id}`}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === selectedIndex}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors duration-150",
+                    index === selectedIndex && "bg-white/5"
+                  )}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleSelect(item)}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                >
+                  <div className="size-8 shrink-0 overflow-hidden rounded-sm bg-bg">
+                    <AppImage
+                      src={item.coverUrl}
+                      alt=""
+                      fallback={
+                        <div className="flex size-8 items-center justify-center text-fg-3">
+                          {getResultIcon(item.type)}
+                        </div>
+                      }
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-fg">{item.title}</span>
+                    {item.subtitle && (
+                      <span className="block truncate text-xs text-fg-3">
+                        {item.subtitle}
                       </span>
                     )}
-                  </button>
+                  </div>
+                  {item.type !== "GAME" && (
+                    <span className="shrink-0 text-xs text-fg-3">
+                      {getTypeLabel(item.type)}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
