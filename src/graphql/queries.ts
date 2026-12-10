@@ -162,6 +162,22 @@ export const GET_GAME = gql`
   query GetGame($id: ID!) {
     game(id: $id) {
       ...GameWithAchievements
+      versions {
+        id
+        name
+        slug
+        coverUrl
+        isDefault
+        digitalOnly
+        releaseDateFor(gameId: $id)
+      }
+      gameFamily {
+        platforms {
+          id
+          name
+          slug
+        }
+      }
       dlcs {
         id
         name

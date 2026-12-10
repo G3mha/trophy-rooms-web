@@ -72,7 +72,7 @@ export function ExpandableText({
           type="button"
           aria-expanded={isExpanded}
           variant="link"
-          className="mt-2 h-auto p-0 text-[13px] font-medium text-fg-2"
+          className="mt-2 h-auto p-0 text-[13px] font-medium text-fg-2 underline decoration-line-strong underline-offset-4"
           onClick={() => setIsExpanded(!isExpanded)}
         >
           {isExpanded ? "Show less" : "Read more"}
