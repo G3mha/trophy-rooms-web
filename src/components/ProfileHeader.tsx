@@ -3,9 +3,10 @@
 import { Trophy, Share2, Pencil } from "lucide-react";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { SOCIAL_NETWORKS, socialLabel, type SocialLink } from "@/lib/profile";
-import { AppImage } from "./AppImage";
+import { cn } from "@/lib/utils";
+import { TIER_STYLES, type AchievementTier } from "./AchievementCard";
 import { Button } from "./Button";
-import styles from "./ProfileHeader.module.css";
+import { UserAvatar } from "./UserAvatar";
 
 interface UserStats {
   goldCount: number;
@@ -29,37 +30,8 @@ interface ProfileHeaderProps {
   socialLinks?: SocialLink[];
 }
 
-function getInitials(name: string | null | undefined, userId: string): string {
-  if (name) {
-    const parts = name.trim().split(" ");
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  }
-  return userId.slice(-2).toUpperCase();
-}
-
-export function getAvatarColor(name: string | null | undefined, userId: string): string {
-  const str = name || userId;
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  // Cabinet tints only. Crimson is deliberately absent: every colour here
-  // carries dark ink initials, and crimson is the one tint that needs light
-  // text instead.
-  const colors = [
-    "#c9a45c", // brass
-    "#769dba", // steel
-    "#a383b3", // plum
-    "#d9a25a", // amber
-    "#80b37e", // sage
-    "#da854a", // burnt orange
-    "#8b7e6d", // warm gray
-  ];
-  return colors[Math.abs(hash) % colors.length];
-}
+const linkClass =
+  "rounded-sm text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 export function ProfileHeader({
   name,
@@ -79,131 +51,120 @@ export function ProfileHeader({
   const sortedLinks = [...socialLinks].sort(
     (a, b) => networkOrder.indexOf(a.network) - networkOrder.indexOf(b.network)
   );
-  const displayName = getDisplayName(name, userId);
   const formattedDate = new Date(memberSince).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
   });
 
-  const tiers = stats
+  const tiers: { tier: AchievementTier; bar: string; count: number }[] = stats
     ? [
-        { key: "gold", label: "Gold", count: stats.goldCount },
-        { key: "silver", label: "Silver", count: stats.silverCount },
-        { key: "bronze", label: "Bronze", count: stats.bronzeCount },
+        { tier: "GOLD", bar: "bg-gold", count: stats.goldCount },
+        { tier: "SILVER", bar: "bg-silver", count: stats.silverCount },
+        { tier: "BRONZE", bar: "bg-bronze", count: stats.bronzeCount },
       ]
     : [];
-  const tierTotal = tiers.reduce((sum, tier) => sum + tier.count, 0);
+  const tierTotal = tiers.reduce((sum, t) => sum + t.count, 0);
+
+  const statItems = [
+    { label: "Platinums", value: trophyCount },
+    { label: "Trophies", value: achievementCount },
+    { label: "Games", value: gamesPlayed },
+    ...(stats ? [{ label: "Completion", value: `${stats.completionRate}%` }] : []),
+  ];
 
   return (
-    <section className={styles.plate} aria-label="Profile">
-      {isOwnProfile && (
-        <div className={styles.actions}>
-          <Button variant="secondary" size="sm" href="/profile">
-            <Pencil size={15} aria-hidden /> Edit profile
-          </Button>
-          {onShare && (
-            <Button variant="secondary" size="icon" aria-label="Share profile" onClick={onShare}>
-              <Share2 size={16} aria-hidden />
-            </Button>
-          )}
-        </div>
-      )}
-
-      <div className={styles.identity}>
-        <div className={styles.avatar} style={{ backgroundColor: getAvatarColor(name, userId) }}>
-          <AppImage
-            src={avatarUrl}
-            alt=""
-            className={styles.avatarImage}
-            fallback={<span className={styles.initials}>{getInitials(name, userId)}</span>}
+    <section aria-label="Profile" className="border-b border-line pb-8">
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="relative shrink-0">
+          <UserAvatar
+            name={name}
+            userId={userId}
+            avatarUrl={avatarUrl}
+            className="size-16 text-2xl sm:size-[88px]"
           />
           {trophyCount >= 10 && (
-            <span className={styles.badge} title="Platinum Master">
-              <Trophy size={14} aria-label="Platinum Master" />
+            <span
+              role="img"
+              aria-label="Platinum Master"
+              title="Platinum Master"
+              className="absolute -right-0.5 -bottom-0.5 flex size-[22px] items-center justify-center rounded-full bg-bg text-platinum ring-1 ring-platinum"
+            >
+              <Trophy size={12} aria-hidden />
             </span>
           )}
         </div>
-        <div className={styles.nameBlock}>
-          <h1 className={styles.name}>{displayName}</h1>
-          <p className={styles.memberSince}>Member since {formattedDate}</p>
-        </div>
-      </div>
-
-      {(bio || sortedLinks.length > 0) && (
-        <div className={styles.about}>
-          {bio && <p className={styles.bio}>{bio}</p>}
-          {sortedLinks.length > 0 && (
-            <ul className={styles.socialLinks}>
-              {sortedLinks.map((link) => (
-                <li key={link.id} className={styles.social}>
-                  <span className={styles.socialNetwork}>{socialLabel(link.network)}</span>
-                  {link.url ? (
-                    <a
-                      className={styles.socialHandle}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                    >
-                      {link.handle}
-                    </a>
-                  ) : (
-                    <span className={styles.socialHandle}>{link.handle}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
-      <div className={styles.ledger}>
-        <dl className={styles.stats}>
-          <div className={styles.stat}>
-            <dt>Platinums</dt>
-            <dd>{trophyCount}</dd>
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div className="min-w-0">
+            <h1 className="heading-display text-[32px] break-words sm:text-[40px]">
+              {getDisplayName(name, userId)}
+            </h1>
+            <p className="mt-1 text-[13px] text-fg-3">Member since {formattedDate}</p>
           </div>
-          <div className={styles.stat}>
-            <dt>Trophies</dt>
-            <dd>{achievementCount}</dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>Games</dt>
-            <dd>{gamesPlayed}</dd>
-          </div>
-          {stats && (
-            <div className={styles.stat}>
-              <dt>Completion</dt>
-              <dd>{stats.completionRate}%</dd>
-            </div>
-          )}
-        </dl>
-
-        {tierTotal > 0 && (
-          <div className={styles.tiers}>
-            <div className={styles.tierBar} aria-hidden>
-              {tiers.map(
-                (tier) =>
-                  tier.count > 0 && (
-                    <span
-                      key={tier.key}
-                      className={styles[tier.key]}
-                      style={{ flexGrow: tier.count }}
-                    />
-                  )
+          {isOwnProfile && (
+            <div className="flex shrink-0 gap-2">
+              <Button variant="secondary" size="sm" href="/profile">
+                <Pencil size={15} aria-hidden /> Edit profile
+              </Button>
+              {onShare && (
+                <Button variant="secondary" size="icon" aria-label="Share profile" onClick={onShare}>
+                  <Share2 size={16} aria-hidden />
+                </Button>
               )}
             </div>
-            <ul className={styles.tierLegend} aria-label="Trophies by tier">
-              {tiers.map((tier) => (
-                <li key={tier.key}>
-                  <span className={`${styles.tierDot} ${styles[tier.key]}`} aria-hidden />
-                  {tier.label}
-                  <strong>{tier.count}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          )}
+        </div>
       </div>
+
+      {bio && <p className="mt-6 max-w-[64ch] text-fg-2">{bio}</p>}
+
+      {sortedLinks.length > 0 && (
+        <ul className={cn("flex flex-wrap gap-x-6 gap-y-2 text-sm", bio ? "mt-3" : "mt-6")}>
+          {sortedLinks.map((link) => (
+            <li key={link.id} className="flex min-w-0 items-baseline gap-2">
+              <span className="text-fg-3">{socialLabel(link.network)}</span>
+              {link.url ? (
+                <a className={linkClass} href={link.url} target="_blank" rel="noopener noreferrer nofollow">
+                  {link.handle}
+                </a>
+              ) : (
+                <span className="text-fg">{link.handle}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+        {statItems.map((item) => (
+          <div key={item.label} className="flex flex-col-reverse gap-1">
+            <dt className="text-sm text-fg-2">{item.label}</dt>
+            <dd className="heading-display text-[28px] tabular-nums">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {tierTotal > 0 && (
+        <div className="mt-6 max-w-md">
+          <div aria-hidden className="flex h-1.5 gap-0.5">
+            {tiers.map(
+              (t) =>
+                t.count > 0 && (
+                  <span key={t.tier} className={cn("rounded-sm", t.bar)} style={{ flexGrow: t.count }} />
+                )
+            )}
+          </div>
+          <ul aria-label="Trophies by tier" className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            {tiers.map((t) => (
+              <li key={t.tier} className="flex items-baseline gap-2">
+                <span className={cn("text-[11px] font-semibold tracking-[0.1em] uppercase", TIER_STYLES[t.tier].text)}>
+                  {TIER_STYLES[t.tier].label}
+                </span>
+                <span className="text-sm text-fg tabular-nums">{t.count}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

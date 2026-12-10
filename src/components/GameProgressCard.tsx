@@ -43,7 +43,7 @@ export function GameProgressCard({
       </div>
       {hasTrophy && (
         <p className={`${cardSubClass} mt-1 flex items-center gap-1.5 tabular-nums`}>
-          <Trophy size={13} aria-hidden className="shrink-0" />
+          <Trophy size={13} aria-hidden className="shrink-0 text-platinum" />
           <span className="truncate">
             {trophyEarnedAt
               ? `Platinum ${new Date(trophyEarnedAt).toLocaleDateString()}`

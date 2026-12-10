@@ -7,8 +7,6 @@ import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import { getInitials } from "@/lib/avatar-utils";
-// The profile page's own cabinet palette, so the editor matches it
-import { getAvatarColor } from "@/components/ProfileHeader";
 import {
   BIO_MAX_LENGTH,
   NAME_MAX_LENGTH,
@@ -251,10 +249,7 @@ export default function EditProfilePage() {
           </h2>
           <div className={styles.profileGrid}>
             <div className={styles.avatarColumn}>
-              <span
-                className={styles.avatar}
-                style={{ backgroundColor: getAvatarColor(profile.name, profile.id) }}
-              >
+              <span className={styles.avatar}>
                 <AppImage
                   src={profile.avatarUrl}
                   alt="Your profile picture"
