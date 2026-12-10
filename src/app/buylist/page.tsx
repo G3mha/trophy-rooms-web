@@ -4,37 +4,21 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
-import Link from "next/link";
-import {
-  ShoppingCart,
-  Gamepad2,
-  Package,
-  Box,
-  ArrowUp,
-  ArrowRight,
-  ArrowDown,
-  X,
-  Check,
-  Share2,
-  DollarSign,
-  StickyNote,
-  Gift,
-} from "lucide-react";
+import { ShoppingCart, Check, Share2, DollarSign } from "lucide-react";
 import { GET_MY_BUYLIST, GET_BUYLIST_STATS, GET_ME } from "@/graphql/queries";
 import { REMOVE_FROM_BUYLIST } from "@/graphql/mutations";
 import {
+  PageShell,
   PageSkeleton,
   EmptyState,
-  AppImage,
   Button,
+  BuylistItemCard,
   FilterTabs,
-  CatalogFilterPanel,
   CatalogHero,
-  SummaryStats,
   type FilterTab,
 } from "@/components";
 import { MarkAsPurchasedModal } from "@/components/MarkAsPurchasedModal";
-import styles from "./page.module.css";
+import { coverGridClass } from "@/components/CardCover";
 
 interface BuylistItem {
   id: string;
@@ -65,33 +49,6 @@ interface BuylistStats {
 
 type PriorityFilter = "HIGH" | "MEDIUM" | "LOW" | "ALL";
 type ItemTypeFilter = "GAME" | "DLC" | "BUNDLE" | "ALL";
-type IconComponent = React.ComponentType<{ size?: number; className?: string }>;
-
-const PRIORITY_TABS: FilterTab<PriorityFilter>[] = [
-  { label: "All Priorities", icon: ShoppingCart, value: "ALL" },
-  { label: "High", icon: ArrowUp, value: "HIGH" },
-  { label: "Medium", icon: ArrowRight, value: "MEDIUM" },
-  { label: "Low", icon: ArrowDown, value: "LOW" },
-];
-
-const ITEM_TYPE_TABS: FilterTab<ItemTypeFilter>[] = [
-  { label: "All Types", icon: ShoppingCart, value: "ALL" },
-  { label: "Games", icon: Gamepad2, value: "GAME" },
-  { label: "DLCs", icon: Package, value: "DLC" },
-  { label: "Bundles", icon: Box, value: "BUNDLE" },
-];
-
-const PRIORITY_COLORS: Record<string, string> = {
-  HIGH: "var(--tint-alert)",
-  MEDIUM: "var(--tint-warm)",
-  LOW: "var(--tint-positive)",
-};
-
-const ITEM_TYPE_COLORS: Record<string, string> = {
-  GAME: "var(--tint-info)",
-  DLC: "var(--tint-violet)",
-  BUNDLE: "var(--tint-violet)",
-};
 
 export default function BuylistPage() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -110,7 +67,7 @@ export default function BuylistPage() {
     orderBy: "ADDED_AT_DESC",
   };
 
-  const { data, loading, refetch } = useQuery(GET_MY_BUYLIST, {
+  const { data, previousData, loading, refetch } = useQuery(GET_MY_BUYLIST, {
     variables: queryVariables,
     skip: !isSignedIn,
   });
@@ -134,27 +91,36 @@ export default function BuylistPage() {
     }
   );
 
-  if (!isLoaded) {
-    return <div className={styles.container}><PageSkeleton variant="cards" label="Loading your buylist" gridClassName={styles.itemsGrid} /></div>;
+  // A filter change refetches: keep the page and grid up so focus stays on the tab
+  const shown = data ?? previousData;
+
+  if (!isLoaded || (isSignedIn && loading && !shown)) {
+    return (
+      <PageShell className="py-10">
+        <PageSkeleton variant="covers" label="Loading your buylist" gridClassName={coverGridClass} />
+      </PageShell>
+    );
   }
 
   if (!isSignedIn) {
     return <RedirectToSignIn />;
   }
 
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <PageSkeleton variant="cards" label="Loading your buylist" gridClassName={styles.itemsGrid} />
-      </div>
-    );
-  }
-
-  const items: BuylistItem[] = data?.myBuylist || [];
+  const items: BuylistItem[] = shown?.myBuylist || [];
   const stats: BuylistStats | null = statsData?.buylistStats || null;
-  const totalGames = stats?.gameCount || 0;
-  const totalDlcs = stats?.dlcCount || 0;
-  const totalBundles = stats?.bundleCount || 0;
+
+  const priorityTabs: FilterTab<PriorityFilter>[] = [
+    { label: "All", value: "ALL" },
+    { label: "High", value: "HIGH", count: stats?.highPriorityCount ?? 0 },
+    { label: "Medium", value: "MEDIUM", count: stats?.mediumPriorityCount ?? 0 },
+    { label: "Low", value: "LOW", count: stats?.lowPriorityCount ?? 0 },
+  ];
+  const typeTabs: FilterTab<ItemTypeFilter>[] = [
+    { label: "All", value: "ALL" },
+    { label: "Games", value: "GAME", count: stats?.gameCount ?? 0 },
+    { label: "DLCs", value: "DLC", count: stats?.dlcCount ?? 0 },
+    { label: "Bundles", value: "BUNDLE", count: stats?.bundleCount ?? 0 },
+  ];
 
   const handleRemove = async (id: string) => {
     await removeFromBuylist({ variables: { id } });
@@ -182,226 +148,59 @@ export default function BuylistPage() {
     }
   };
 
-  const getPriorityLabel = (priority: string): string =>
-    priority.charAt(0) + priority.slice(1).toLowerCase();
-
-  const getPriorityIcon = (priority: string): IconComponent => {
-    switch (priority) {
-      case "HIGH":
-        return ArrowUp;
-      case "MEDIUM":
-        return ArrowRight;
-      case "LOW":
-        return ArrowDown;
-      default:
-        return ArrowRight;
-    }
-  };
-
-  const getItemTypeLabel = (type: string): string => {
-    switch (type) {
-      case "GAME":
-        return "Game";
-      case "DLC":
-        return "DLC";
-      case "BUNDLE":
-        return "Bundle";
-      default:
-        return type;
-    }
-  };
-
-  const getItemTypeIcon = (type: string): IconComponent => {
-    switch (type) {
-      case "GAME":
-        return Gamepad2;
-      case "DLC":
-        return Package;
-      case "BUNDLE":
-        return Box;
-      default:
-        return Gamepad2;
-    }
-  };
-
-  const getItemLink = (item: BuylistItem): string => {
-    if (item.gameId) return `/games/${item.gameId}`;
-    if (item.dlcId) return `/dlcs/${item.dlcId}`;
-    if (item.bundleId) return `/bundles/${item.bundleId}`;
-    return "#";
-  };
-
-  const formatPrice = (price: number | null): string =>
-    price === null ? "—" : `$${price.toFixed(2)}`;
-
   return (
-    <div className={styles.container}>
+    <PageShell className="py-10">
       <CatalogHero
-        classes={{
-          root: styles.hero,
-          top: styles.heroTop,
-          lead: styles.heroLead,
-          title: styles.title,
-          stats: styles.heroStats,
-          stat: styles.heroStat,
-        }}
         title="My Buylist"
+        titleMeta={
+          stats ? (stats.totalItems === 1 ? "1 item" : `${stats.totalItems} items`) : undefined
+        }
         action={
-          <button
-            className={styles.shareButton}
-            onClick={handleShare}
-            title="Share your buylist"
-          >
-            {copiedLink ? <Check size={16} /> : <Share2 size={16} />}
-            <span>{copiedLink ? "Copied!" : "Share List"}</span>
-          </button>
+          <Button variant="secondary" size="sm" onClick={handleShare}>
+            {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
+            {copiedLink ? "Copied" : "Share list"}
+          </Button>
         }
         stats={
-          stats && stats.totalItems > 0
+          stats && stats.totalEstimatedCost > 0
             ? [
-                {
-                  icon: <ShoppingCart size={16} />,
-                  label: `${stats.totalItems} total wants`,
-                },
                 {
                   icon: <DollarSign size={16} />,
                   label: `$${stats.totalEstimatedCost.toFixed(2)} estimated total`,
-                },
-                {
-                  icon: <Gift size={16} />,
-                  label: `${stats.highPriorityCount} high priority`,
                 },
               ]
             : []
         }
       />
 
-      <SummaryStats
-        items={[
-          {
-            label: "Games",
-            value: totalGames,
-          },
-          {
-            label: "DLCs",
-            value: totalDlcs,
-          },
-          {
-            label: "Bundles",
-            value: totalBundles,
-          },
-        ]}
-      />
-
-      <CatalogFilterPanel
-        bodyClassName={styles.filters}
-      >
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Priority</span>
-            <FilterTabs
-              tabs={PRIORITY_TABS}
-              value={priorityFilter}
-              onChange={setPriorityFilter}
-              iconSize={14}
-              className={styles.tabs}
-            />
-          </div>
-
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Type</span>
-            <FilterTabs
-              tabs={ITEM_TYPE_TABS}
-              value={itemTypeFilter}
-              onChange={setItemTypeFilter}
-              iconSize={14}
-              className={styles.tabs}
-            />
-          </div>
-      </CatalogFilterPanel>
+      <div className="mb-6 flex flex-wrap gap-x-8 border-b border-line">
+        <FilterTabs
+          tabs={priorityTabs}
+          value={priorityFilter}
+          onChange={setPriorityFilter}
+          label="Priority"
+          className="border-b-0"
+        />
+        <FilterTabs
+          tabs={typeTabs}
+          value={itemTypeFilter}
+          onChange={setItemTypeFilter}
+          label="Type"
+          className="border-b-0"
+        />
+      </div>
 
       {items.length > 0 ? (
-        <div className={styles.itemsGrid}>
-          {items.map((item) => {
-            const PriorityIcon = getPriorityIcon(item.priority);
-            const ItemTypeIcon = getItemTypeIcon(item.itemType);
-            return (
-              <div key={item.id} className={styles.itemCard}>
-                <Link href={getItemLink(item)} className={styles.itemLink}>
-                  <div className={styles.coverContainer}>
-                    <AppImage
-                      src={item.displayCoverUrl}
-                      alt={item.displayTitle}
-                      className={styles.cover}
-                      fallback={
-                        <div className={styles.coverPlaceholder}>
-                          <ItemTypeIcon size={32} />
-                        </div>
-                      }
-                    />
-                    <div
-                      className={styles.priorityBadge}
-                      style={{ "--badge-color": PRIORITY_COLORS[item.priority] } as React.CSSProperties}
-                    >
-                      <span className={styles.badgeIcon}>
-                        <PriorityIcon size={12} />
-                      </span>
-                      <span className={styles.badgeLabel}>
-                        {getPriorityLabel(item.priority)}
-                      </span>
-                    </div>
-                    <div
-                      className={styles.typeBadge}
-                      style={{ "--badge-color": ITEM_TYPE_COLORS[item.itemType] } as React.CSSProperties}
-                    >
-                      <span className={styles.badgeIcon}>
-                        <ItemTypeIcon size={12} />
-                      </span>
-                      <span className={styles.badgeLabel}>
-                        {getItemTypeLabel(item.itemType)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className={styles.cardContent}>
-                    <h3 className={styles.itemTitle}>{item.displayTitle}</h3>
-                    {item.estimatedPrice !== null && (
-                      <div className={styles.priceBadge}>
-                        <DollarSign size={12} />
-                        <span>{formatPrice(item.estimatedPrice)}</span>
-                      </div>
-                    )}
-                    {item.notes && (
-                      <div className={styles.notes}>
-                        <StickyNote size={12} />
-                        <span>{item.notes}</span>
-                      </div>
-                    )}
-                    <div className={styles.itemMeta}>
-                      <span className={styles.addedDate}>
-                        Added {new Date(item.addedAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-                <div className={styles.cardActions}>
-                  <button
-                    className={styles.purchasedButton}
-                    onClick={() => handleMarkPurchased(item)}
-                    title="Mark as purchased"
-                  >
-                    <Check size={16} />
-                  </button>
-                  <button
-                    className={styles.removeButton}
-                    onClick={() => handleRemove(item.id)}
-                    disabled={removing}
-                    title="Remove from buylist"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+        <div className={coverGridClass}>
+          {items.map((item) => (
+            <BuylistItemCard
+              key={item.id}
+              item={item}
+              onPurchased={() => handleMarkPurchased(item)}
+              onRemove={() => handleRemove(item.id)}
+              removing={removing}
+            />
+          ))}
         </div>
       ) : (
         <EmptyState
@@ -418,7 +217,7 @@ export default function BuylistPage() {
           }
           action={
             priorityFilter === "ALL" && itemTypeFilter === "ALL" ? (
-              <Button href="/games">Browse Games</Button>
+              <Button href="/games">Browse games</Button>
             ) : (
               <Button
                 onClick={() => {
@@ -427,7 +226,7 @@ export default function BuylistPage() {
                 }}
                 variant="secondary"
               >
-                Clear Filters
+                Clear filters
               </Button>
             )
           }
@@ -444,6 +243,6 @@ export default function BuylistPage() {
           item={selectedItemForPurchase}
         />
       )}
-    </div>
+    </PageShell>
   );
 }

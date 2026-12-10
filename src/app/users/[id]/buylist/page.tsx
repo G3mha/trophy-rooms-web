@@ -2,53 +2,21 @@
 
 import { use } from "react";
 import { useQuery } from "@apollo/client";
-import Link from "next/link";
-import {
-  ShoppingCart,
-  Gamepad2,
-  Package,
-  Box,
-  ArrowUp,
-  ArrowRight,
-  ArrowDown,
-  User,
-  DollarSign,
-  StickyNote,
-} from "lucide-react";
+import { ShoppingCart, User, DollarSign, ArrowUp } from "lucide-react";
 import { GET_USER_BUYLIST, GET_USER } from "@/graphql/queries";
-import { PageSkeleton, EmptyState, AppImage, Button } from "@/components";
+import {
+  PageShell,
+  PageSkeleton,
+  EmptyState,
+  Button,
+  BuylistItemCard,
+  CatalogHero,
+  type BuylistCardItem,
+} from "@/components";
+import { coverGridClass } from "@/components/CardCover";
 import { getDisplayName } from "@/lib/avatar-utils";
-import styles from "./page.module.css";
 
-interface BuylistItem {
-  id: string;
-  userId: string;
-  gameId: string | null;
-  dlcId: string | null;
-  bundleId: string | null;
-  priority: "HIGH" | "MEDIUM" | "LOW";
-  notes: string | null;
-  estimatedPrice: number | null;
-  itemType: "GAME" | "DLC" | "BUNDLE";
-  displayTitle: string;
-  displayCoverUrl: string | null;
-  addedAt: string;
-  updatedAt: string;
-}
-
-type IconComponent = React.ComponentType<{ size?: number; className?: string }>;
-
-const PRIORITY_COLORS: Record<string, string> = {
-  HIGH: "var(--tint-alert)",
-  MEDIUM: "var(--tint-warm)",
-  LOW: "var(--tint-positive)",
-};
-
-const ITEM_TYPE_COLORS: Record<string, string> = {
-  GAME: "var(--tint-info)",
-  DLC: "var(--tint-violet)",
-  BUNDLE: "var(--tint-violet)",
-};
+type BuylistItem = BuylistCardItem & { id: string };
 
 export default function PublicBuylistPage({
   params,
@@ -76,7 +44,6 @@ export default function PublicBuylistPage({
   const user = userData?.user;
   const items: BuylistItem[] = buylistData?.userBuylist || [];
 
-  // Calculate totals
   const totalItems = items.length;
   const totalEstimatedCost = items.reduce(
     (sum, item) => sum + (item.estimatedPrice || 0),
@@ -84,213 +51,69 @@ export default function PublicBuylistPage({
   );
   const highPriorityCount = items.filter((i) => i.priority === "HIGH").length;
 
-  const getPriorityLabel = (priority: string): string => {
-    return priority.charAt(0) + priority.slice(1).toLowerCase();
-  };
-
-  const getPriorityIcon = (priority: string): IconComponent => {
-    switch (priority) {
-      case "HIGH":
-        return ArrowUp;
-      case "MEDIUM":
-        return ArrowRight;
-      case "LOW":
-        return ArrowDown;
-      default:
-        return ArrowRight;
-    }
-  };
-
-  const getItemTypeLabel = (type: string): string => {
-    switch (type) {
-      case "GAME":
-        return "Game";
-      case "DLC":
-        return "DLC";
-      case "BUNDLE":
-        return "Bundle";
-      default:
-        return type;
-    }
-  };
-
-  const getItemTypeIcon = (type: string): IconComponent => {
-    switch (type) {
-      case "GAME":
-        return Gamepad2;
-      case "DLC":
-        return Package;
-      case "BUNDLE":
-        return Box;
-      default:
-        return Gamepad2;
-    }
-  };
-
-  const getItemLink = (item: BuylistItem): string => {
-    if (item.gameId) return `/games/${item.gameId}`;
-    if (item.dlcId) return `/dlcs/${item.dlcId}`;
-    if (item.bundleId) return `/bundles/${item.bundleId}`;
-    return "#";
-  };
-
-  const formatPrice = (price: number | null): string => {
-    if (price === null) return "—";
-    return `$${price.toFixed(2)}`;
-  };
-
   if (loading) {
     return (
-      <div className={styles.container}>
-        <PageSkeleton variant="cards" label="Loading buylist" gridClassName={styles.itemsGrid} />
-      </div>
+      <PageShell className="py-10">
+        <PageSkeleton variant="covers" label="Loading buylist" gridClassName={coverGridClass} />
+      </PageShell>
     );
   }
 
   if (userError || !user) {
     return (
-      <div className={styles.container}>
+      <PageShell className="py-10">
         <EmptyState
           icon={<User size={48} />}
           title="User not found"
           description="This user doesn't exist or their profile is not available."
-          action={<Button href="/games">Browse Games</Button>}
+          action={<Button href="/games">Browse games</Button>}
         />
-      </div>
+      </PageShell>
     );
   }
 
-  return (
-    <div className={styles.container}>
-      <header className={styles.hero}>
-        <div className={styles.heroContent}>
-          <h1 className={styles.title}>
-            {getDisplayName(user.name, id)}&apos;s Buylist
-          </h1>
+  const stats = [
+    totalEstimatedCost > 0 && {
+      icon: <DollarSign size={16} />,
+      label: `$${totalEstimatedCost.toFixed(2)} estimated total`,
+    },
+    highPriorityCount > 0 && {
+      icon: <ArrowUp size={16} />,
+      label: `${highPriorityCount} high priority`,
+    },
+  ].filter((s) => s !== false);
 
-          <div className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{totalItems}</span>
-              <span className={styles.statLabel}>Items</span>
-            </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>${totalEstimatedCost.toFixed(2)}</span>
-              <span className={styles.statLabel}>Estimated Total</span>
-            </div>
-            <div className={styles.statCard}>
-              <span
-                className={styles.statValue}
-                style={{ color: PRIORITY_COLORS.HIGH }}
-              >
-                {highPriorityCount}
-              </span>
-              <span className={styles.statLabel}>High Priority</span>
-            </div>
-          </div>
-        </div>
-        <div className={styles.heroSidebar}>
-          <Link href={`/users/${id}`} className={styles.profileLink}>
-            <User size={16} />
-            <span>View Profile</span>
-          </Link>
-        </div>
-      </header>
+  return (
+    <PageShell className="py-10">
+      <CatalogHero
+        title={`${getDisplayName(user.name, id)}'s Buylist`}
+        titleMeta={totalItems === 1 ? "1 item" : `${totalItems} items`}
+        action={
+          <Button variant="ghost" size="sm" href={`/users/${id}`}>
+            View profile
+          </Button>
+        }
+        stats={stats}
+      />
 
       {items.length > 0 ? (
-        <section className={styles.sectionPanel}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Wanted Items</h2>
-            <span className={styles.countPill}>{items.length}</span>
-          </div>
-          <div className={styles.itemsGrid}>
-          {items.map((item) => {
-            const PriorityIcon = getPriorityIcon(item.priority);
-            const ItemTypeIcon = getItemTypeIcon(item.itemType);
-            return (
-              <div key={item.id} className={styles.itemCard}>
-                <Link href={getItemLink(item)} className={styles.itemLink}>
-                  <div className={styles.coverContainer}>
-                    <AppImage
-                      src={item.displayCoverUrl}
-                      alt={item.displayTitle}
-                      className={styles.cover}
-                      fallback={
-                        <div className={styles.coverPlaceholder}>
-                          <ItemTypeIcon size={32} />
-                        </div>
-                      }
-                    />
-                    <div
-                      className={styles.priorityBadge}
-                      style={
-                        {
-                          "--badge-color": PRIORITY_COLORS[item.priority],
-                        } as React.CSSProperties
-                      }
-                    >
-                      <span className={styles.badgeIcon}>
-                        <PriorityIcon size={12} />
-                      </span>
-                      <span className={styles.badgeLabel}>
-                        {getPriorityLabel(item.priority)}
-                      </span>
-                    </div>
-                    <div
-                      className={styles.typeBadge}
-                      style={
-                        {
-                          "--badge-color": ITEM_TYPE_COLORS[item.itemType],
-                        } as React.CSSProperties
-                      }
-                    >
-                      <span className={styles.badgeIcon}>
-                        <ItemTypeIcon size={12} />
-                      </span>
-                      <span className={styles.badgeLabel}>
-                        {getItemTypeLabel(item.itemType)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className={styles.cardContent}>
-                    <h3 className={styles.itemTitle}>{item.displayTitle}</h3>
-                    {item.estimatedPrice !== null && (
-                      <div className={styles.priceBadge}>
-                        <DollarSign size={12} />
-                        <span>{formatPrice(item.estimatedPrice)}</span>
-                      </div>
-                    )}
-                    {item.notes && (
-                      <div className={styles.notes}>
-                        <StickyNote size={12} />
-                        <span>{item.notes}</span>
-                      </div>
-                    )}
-                    <div className={styles.itemMeta}>
-                      <span className={styles.addedDate}>
-                        Added {new Date(item.addedAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            );
-          })}
-          </div>
-        </section>
+        <div className={coverGridClass}>
+          {items.map((item) => (
+            <BuylistItemCard key={item.id} item={item} />
+          ))}
+        </div>
       ) : (
-        <section className={styles.sectionPanel}>
-          <EmptyState
-            icon={<ShoppingCart size={48} />}
-            title="Buylist is empty"
-            description="This user hasn't added any items to their buylist yet."
-            action={
-              <Button href={`/users/${id}`} variant="secondary">
-                View Profile
-              </Button>
-            }
-          />
-        </section>
+        <EmptyState
+          icon={<ShoppingCart size={48} />}
+          title="Buylist is empty"
+          description="This user hasn't added any items to their buylist yet."
+          action={
+            <Button href={`/users/${id}`} variant="secondary">
+              View profile
+            </Button>
+          }
+        />
       )}
-    </div>
+    </PageShell>
   );
 }
