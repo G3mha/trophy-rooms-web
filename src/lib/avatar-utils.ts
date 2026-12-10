@@ -1,20 +1,10 @@
 /**
- * Avatar utility functions for generating user initials and colors.
+ * Avatar utility functions for generating user initials and display names.
  *
  * Public feeds only carry a user's name and id - never their email - so the id
  * is the fallback seed for unnamed players. It is stable, so a user keeps the
- * same initials and color across renders.
+ * same initials across renders.
  */
-
-const AVATAR_COLORS = [
-  "#e60012", // Nintendo red
-  "#00a651", // Green
-  "#0066b3", // Blue
-  "#f5a623", // Orange
-  "#9b59b6", // Purple
-  "#e91e63", // Pink
-  "#00bcd4", // Cyan
-];
 
 /**
  * Generate initials from a user's name, falling back to their id.
@@ -38,24 +28,6 @@ export function getInitials(
     return name.slice(0, 2).toUpperCase();
   }
   return userId.slice(-2).toUpperCase();
-}
-
-/**
- * Generate a consistent avatar background color based on name or user id.
- *
- * Uses a hash function to deterministically select from a predefined color palette,
- * ensuring the same user always gets the same color.
- */
-export function getAvatarColor(
-  name: string | null | undefined,
-  userId: string
-): string {
-  const str = name || userId;
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
 /**
