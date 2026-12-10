@@ -37,7 +37,7 @@ interface CollectionItemCardProps {
 }
 
 const actionClass =
-  "rounded-sm p-1 text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
+  "rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 export function CollectionItemCard({
   title,
