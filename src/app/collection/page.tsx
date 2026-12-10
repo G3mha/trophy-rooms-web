@@ -122,7 +122,7 @@ export default function CollectionPage() {
     queryVariables.isComplete = true;
   }
 
-  const { data, loading } = useQuery(GET_MY_COLLECTION, {
+  const { data, previousData, loading } = useQuery(GET_MY_COLLECTION, {
     variables: queryVariables,
     skip: !isSignedIn,
   });
@@ -143,7 +143,9 @@ export default function CollectionPage() {
     }
   );
 
-  const items: CollectionItem[] = data?.myCollection || [];
+  // A filter change refetches: keep the page and filters up so focus stays on the tab
+  const shown = data ?? previousData;
+  const items: CollectionItem[] = shown?.myCollection || [];
   const stats: CollectionStats = useMemo(
     () =>
       statsData?.collectionStats || {
@@ -169,7 +171,7 @@ export default function CollectionPage() {
     { label: "Complete", value: "COMPLETE", count: stats.completeCount },
   ];
 
-  if (!isLoaded || (isSignedIn && loading)) {
+  if (!isLoaded || (isSignedIn && loading && !shown)) {
     return (
       <PageShell className="py-10">
         <PageSkeleton variant="covers" label="Loading your collection" gridClassName={coverGridClass} />
