@@ -134,10 +134,8 @@ export default function CollectionPage() {
   const [removeFromCollection] = useMutation(
     REMOVE_FROM_COLLECTION,
     {
-      refetchQueries: [
-        { query: GET_MY_COLLECTION },
-        { query: GET_COLLECTION_STATS },
-      ],
+      // By name, so Apollo refetches the visible list with its current filter
+      refetchQueries: ["GetMyCollection", "GetCollectionStats"],
       onCompleted: () => toast.success("Item removed from collection."),
       onError: (error) => toast.error(error.message || "Failed to remove item."),
     }
