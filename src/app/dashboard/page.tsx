@@ -250,7 +250,6 @@ export default function Dashboard() {
                   iconUrl={node.achievement.iconUrl}
                   tier={node.achievement.tier}
                   gameName={node.achievement.achievementSet.gameFamily.title}
-                  isCompleted={true}
                 />
               ))}
             </div>
