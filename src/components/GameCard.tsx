@@ -25,8 +25,8 @@ export function GameCard({ id, title, coverUrl, achievementCount, platform }: Ga
     <Link href={`/games/${id}`} className={cardLinkClass}>
       <CardCover src={coverUrl} title={title} />
       <h3 className={cardTitleClass}>{title}</h3>
-      <p className={`${cardSubClass} tabular-nums`}>
-        {platform ? platform.name : `${achievementCount} trophies`}
+      <p className={platform ? cardSubClass : `${cardSubClass} tabular-nums`}>
+        {platform ? platform.name : `${achievementCount} ${achievementCount === 1 ? "trophy" : "trophies"}`}
       </p>
     </Link>
   );

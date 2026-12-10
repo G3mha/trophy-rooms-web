@@ -29,11 +29,13 @@ export function GroupedGameCard({
     <Link href={`/games/title/${slug}`} className={cardLinkClass}>
       <CardCover src={coverUrl} title={title} />
       <h3 className={cardTitleClass}>{title}</h3>
-      <p className={`${cardSubClass} tabular-nums`}>
-        {platforms.length > 0
-          ? platforms.map((p) => p.name).join(", ")
-          : `${totalAchievementCount} trophies`}
-      </p>
+      {platforms.length > 0 ? (
+        <p className="line-clamp-2 text-[13px] text-fg-3">{platforms.map((p) => p.name).join(", ")}</p>
+      ) : (
+        <p className={`${cardSubClass} tabular-nums`}>
+          {totalAchievementCount} {totalAchievementCount === 1 ? "trophy" : "trophies"}
+        </p>
+      )}
     </Link>
   );
 }
