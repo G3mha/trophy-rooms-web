@@ -51,4 +51,3 @@ export {
 export { TierProgress, type TierCount } from "./TierProgress";
 export { GlobalSearch } from "./GlobalSearch";
 export { ExpandableText } from "./ExpandableText";
-export { TrophyCase, TrophyShelf } from "./TrophyShelf";

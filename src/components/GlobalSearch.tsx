@@ -206,10 +206,10 @@ export function GlobalSearch({
           ref={inputRef}
           type="text"
           className={cn(
-            "w-full border bg-transparent text-fg outline-none transition-colors duration-150 placeholder:text-fg-3 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+            "w-full border bg-transparent text-fg outline-none transition-colors duration-150 placeholder:text-fg-3 focus:border-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
             isHeader
               ? "h-[34px] rounded-md border-line-strong pl-9 pr-9 text-[13px]"
-              : "h-[52px] rounded-lg border-line-strong pl-12 pr-12 text-base"
+              : "h-[52px] rounded-md border-line-strong pl-12 pr-12 text-base"
           )}
           placeholder={placeholder}
           value={query}

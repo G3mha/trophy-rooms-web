@@ -130,9 +130,12 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:gap-5">
-          <div className="hidden w-60 lg:block">
-            <GlobalSearch variant="header" shortcut placeholder="Search games" />
-          </div>
+          {/* Home has its own search in the hero */}
+          {pathname !== "/" && (
+            <div className="hidden w-60 lg:block">
+              <GlobalSearch variant="header" shortcut placeholder="Search games" />
+            </div>
+          )}
           {isLoaded && !isSignedIn && (
             <div className="flex items-center gap-2">
               <Button href="/sign-in" variant="ghost" size="sm" className="whitespace-nowrap">
