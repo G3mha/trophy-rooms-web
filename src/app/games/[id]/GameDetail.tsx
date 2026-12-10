@@ -210,7 +210,6 @@ export function GameDetail({
   ].filter(Boolean);
   const details = [
     ["Platform", game.platform?.name],
-    ["Released", game.releaseDate && formatReleaseDate(game.releaseDate)],
     ["Publisher", game.publisher],
     ["Genre", game.genre],
     ["Age rating", game.esrbRating],
