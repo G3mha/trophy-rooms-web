@@ -44,6 +44,13 @@ These were triaged as safe to wait. Pick each up when its page or component is r
 - Removing a buylist item or a collection copy still has no confirmation. That's existing product behavior, so ask the owner before changing it.
 - The `GlobalSearch` `/` guard (`inputRef.current?.offsetParent === null`) misses a null ref. It can't be reached in the current layout.
 
+## Left by Plan 3 (home and game page, landed 2026-12-10)
+
+- The trophy list sorts "By tier" by default, with "A to Z" as the other option. The backend has no stored list position and returns each list sorted by title, so real official order needs a position column and importer changes first.
+- `useTrophyTick` writes the browser's clock as `earnedAt` after a successful tick instead of the server's value, and "Your copy" shows a stale "Last trophy" until reload.
+- Recent platinums on home show dates with no year. Use the relative format `ActivityFeedEntry` uses.
+- The DLC page still selects no `earnedAt`, so its earned rows say "Earned" with no date. Add it when the DLC page is rebuilt.
+
 ## Process notes for the next plans
 
 - Check keyboard focus by tabbing in a real browser, not by reading class names. In Tailwind 4, `outline-none` together with `focus-visible:outline-*` gives no outline, and Plan 1 shipped that once. Grep for the pair before committing.
