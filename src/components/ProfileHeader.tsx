@@ -31,7 +31,7 @@ interface ProfileHeaderProps {
 }
 
 const linkClass =
-  "rounded-sm text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+  "rounded-sm text-fg [overflow-wrap:anywhere] decoration-line-strong underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 export function ProfileHeader({
   name,
@@ -115,7 +115,7 @@ export function ProfileHeader({
         </div>
       </div>
 
-      {bio && <p className="mt-6 max-w-[64ch] text-fg-2">{bio}</p>}
+      {bio && <p className="mt-6 max-w-[64ch] whitespace-pre-line break-words text-fg-2">{bio}</p>}
 
       {sortedLinks.length > 0 && (
         <ul className={cn("flex flex-wrap gap-x-6 gap-y-2 text-sm", bio ? "mt-3" : "mt-6")}>
@@ -127,7 +127,7 @@ export function ProfileHeader({
                   {link.handle}
                 </a>
               ) : (
-                <span className="text-fg">{link.handle}</span>
+                <span className="text-fg [overflow-wrap:anywhere]">{link.handle}</span>
               )}
             </li>
           ))}
