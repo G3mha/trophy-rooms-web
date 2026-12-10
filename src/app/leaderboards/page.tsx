@@ -82,7 +82,7 @@ function labelFor(label: ReactNode, count?: number): ReactNode {
 
 export default function LeaderboardsPage() {
   const [activeTab, setActiveTab] = useState<LeaderboardTab>("trophies");
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
   // Leaderboard entries carry the database user id, so match against me.id
   const { data: meData } = useQuery(GET_ME, { skip: !isSignedIn });
 
@@ -197,7 +197,7 @@ export default function LeaderboardsPage() {
         </ul>
       )}
 
-      {!isSignedIn && (
+      {isLoaded && !isSignedIn && (
         <p className="mt-6 text-sm text-fg-2">
           <Link
             href="/sign-in"
