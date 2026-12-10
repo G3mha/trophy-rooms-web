@@ -1,17 +1,16 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import {
-  BookMarked,
+  Bookmark,
   Gamepad2,
   Pause,
-  Trophy,
-  XCircle,
+  CheckCircle2,
+  X,
   Plus,
-  ChevronUp,
   ChevronDown,
   Check,
   Trash2,
@@ -20,7 +19,19 @@ import {
 import { SET_GAME_STATUS, CLEAR_GAME_STATUS } from "@/graphql/mutations";
 import { GET_GAME_STATUS, GET_MY_GAMES_BY_STATUS } from "@/graphql/queries";
 import { GET_PLATFORMS } from "@/graphql/admin_queries";
-import styles from "./GameStatusSelector.module.css";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from "@/components/ui/dropdown-menu";
 
 export type GameStatus =
   | "BACKLOG"
@@ -32,15 +43,14 @@ export type GameStatus =
 interface StatusConfig {
   label: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  color: string;
 }
 
 const STATUS_CONFIG: Record<GameStatus, StatusConfig> = {
-  BACKLOG: { label: "Backlog", icon: BookMarked, color: "var(--tint-info)" },
-  PLAYING: { label: "Playing", icon: Gamepad2, color: "var(--tint-positive)" },
-  PAUSED: { label: "Paused", icon: Pause, color: "var(--tint-warm)" },
-  COMPLETED: { label: "Completed", icon: Trophy, color: "var(--tint-violet)" },
-  DROPPED: { label: "Dropped", icon: XCircle, color: "var(--tint-muted)" },
+  BACKLOG: { label: "Backlog", icon: Bookmark },
+  PLAYING: { label: "Playing", icon: Gamepad2 },
+  PAUSED: { label: "Paused", icon: Pause },
+  COMPLETED: { label: "Completed", icon: CheckCircle2 },
+  DROPPED: { label: "Dropped", icon: X },
 };
 
 interface Platform {
@@ -66,7 +76,6 @@ export function GameStatusSelector({
   const [selectedPlatformId, setSelectedPlatformId] = useState<string | null>(
     null
   );
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { data, loading: queryLoading } = useQuery(GET_GAME_STATUS, {
     variables: { gameId },
@@ -131,21 +140,6 @@ export function GameStatusSelector({
     }
   }, [data]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   const handleStatusSelect = async (status: GameStatus) => {
     if (settingStatus || clearingStatus) return;
     await setGameStatus({
@@ -168,106 +162,90 @@ export function GameStatusSelector({
 
   const loading = queryLoading || settingStatus || clearingStatus;
   const statusConfig = currentStatus ? STATUS_CONFIG[currentStatus] : null;
+  const selectedPlatform = platforms.find((p) => p.id === selectedPlatformId);
+  const TriggerIcon = statusConfig ? statusConfig.icon : Plus;
 
   return (
-    <div
-      ref={dropdownRef}
-      className={`${styles.container} ${styles[variant]} ${className}`}
-    >
-      <button
-        className={`${styles.trigger} ${currentStatus ? styles.hasStatus : ""} ${loading ? styles.loading : ""}`}
-        onClick={() => setIsOpen(!isOpen)}
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+      <DropdownMenuTrigger
         disabled={loading}
-        style={
-          statusConfig
-            ? ({ "--status-color": statusConfig.color } as React.CSSProperties)
-            : undefined
+        render={
+          <Button
+            variant="secondary"
+            size={variant === "compact" ? "sm" : "md"}
+            className={className}
+          />
         }
       >
-        <span className={styles.icon}>
-          {statusConfig ? <statusConfig.icon size={16} /> : <Plus size={16} />}
-        </span>
-        <span className={styles.label}>
-          {statusConfig ? statusConfig.label : "Add to Library"}
-        </span>
-        <span className={styles.chevron}>
-          {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </span>
-      </button>
+        <TriggerIcon size={16} />
+        <span>{statusConfig ? statusConfig.label : "Add to Library"}</span>
+        <ChevronDown size={14} className="text-fg-3" />
+      </DropdownMenuTrigger>
 
-      {isOpen && (
-        <div className={styles.dropdown}>
-          {/* Platform Picker */}
-          <div className={styles.platformSection}>
-            <label className={styles.platformLabel}>
-              <Monitor size={14} />
-              <span>Platform (optional)</span>
-            </label>
-            <select
-              className={styles.platformSelect}
-              value={selectedPlatformId || ""}
-              onChange={(e) =>
-                handlePlatformChange(e.target.value || null)
+      <DropdownMenuContent className="min-w-56">
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger disabled={loading}>
+            <Monitor />
+            <span>Platform</span>
+            <span className="ml-auto mr-1 text-fg-3">
+              {selectedPlatform ? selectedPlatform.name : "None"}
+            </span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+            <DropdownMenuRadioGroup
+              value={selectedPlatformId ?? ""}
+              onValueChange={(value) =>
+                handlePlatformChange((value as string) || null)
               }
-              disabled={loading}
             >
-              <option value="">No platform</option>
+              <DropdownMenuRadioItem value="" closeOnClick={false}>
+                No platform
+              </DropdownMenuRadioItem>
               {platforms.map((platform) => (
-                <option key={platform.id} value={platform.id}>
+                <DropdownMenuRadioItem
+                  key={platform.id}
+                  value={platform.id}
+                  closeOnClick={false}
+                >
                   {platform.name}
-                </option>
+                </DropdownMenuRadioItem>
               ))}
-            </select>
-          </div>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
 
-          <div className={styles.divider} />
+        <DropdownMenuSeparator />
 
-          {/* Status Options */}
-          {(Object.keys(STATUS_CONFIG) as GameStatus[]).map((status) => {
-            const config = STATUS_CONFIG[status];
-            const isSelected = currentStatus === status;
-            const IconComponent = config.icon;
+        {(Object.keys(STATUS_CONFIG) as GameStatus[]).map((status) => {
+          const config = STATUS_CONFIG[status];
+          const IconComponent = config.icon;
+          return (
+            <DropdownMenuItem
+              key={status}
+              disabled={loading}
+              onClick={() => handleStatusSelect(status)}
+            >
+              <IconComponent />
+              <span>{config.label}</span>
+              {currentStatus === status && <Check className="ml-auto" />}
+            </DropdownMenuItem>
+          );
+        })}
 
-            return (
-              <button
-                key={status}
-                className={`${styles.option} ${isSelected ? styles.selected : ""}`}
-                onClick={() => handleStatusSelect(status)}
-                disabled={loading}
-                style={
-                  { "--option-color": config.color } as React.CSSProperties
-                }
-              >
-                <span className={styles.optionIcon}>
-                  <IconComponent size={16} />
-                </span>
-                <span className={styles.optionLabel}>{config.label}</span>
-                {isSelected && (
-                  <span className={styles.checkmark}>
-                    <Check size={14} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          {currentStatus && (
-            <>
-              <div className={styles.divider} />
-              <button
-                className={`${styles.option} ${styles.removeOption}`}
-                onClick={handleRemove}
-                disabled={loading}
-              >
-                <span className={styles.optionIcon}>
-                  <Trash2 size={16} />
-                </span>
-                <span className={styles.optionLabel}>Remove from Library</span>
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </div>
+        {currentStatus && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={loading}
+              onClick={handleRemove}
+            >
+              <Trash2 />
+              <span>Remove from Library</span>
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

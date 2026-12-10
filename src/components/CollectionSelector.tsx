@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import { Popover } from "@base-ui/react/popover";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import {
   Package,
   Plus,
-  ChevronUp,
   ChevronDown,
   Check,
   Trash2,
@@ -15,14 +15,22 @@ import {
   BookOpen,
   Gift,
   Lock,
-  Globe,
-  StickyNote,
-  Monitor,
 } from "lucide-react";
 import { ADD_TO_COLLECTION, REMOVE_FROM_COLLECTION } from "@/graphql/mutations";
 import { GET_MY_COLLECTION_FOR_GAME, GET_MY_COLLECTION, GET_COLLECTION_STATS } from "@/graphql/queries";
 import { GET_PLATFORMS } from "@/graphql/admin_queries";
-import styles from "./CollectionSelector.module.css";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/form-field";
+import { SelectableButton } from "@/components/ui/selectable-button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+
+const NO_PLATFORM = "__none__";
 
 export type GameRegion = "NTSC_U" | "PAL" | "NTSC_J" | "OTHER";
 
@@ -72,7 +80,6 @@ export function CollectionSelector({
 }: CollectionSelectorProps) {
   const { isSignedIn } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Form state
   const [platformId, setPlatformId] = useState<string>("");
@@ -139,21 +146,6 @@ export function CollectionSelector({
     setNotes("");
   };
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   const handleAdd = async () => {
     if (adding || removing) return;
 
@@ -182,220 +174,190 @@ export function CollectionSelector({
   }
 
   const loading = queryLoading || adding || removing;
+  const selectedPlatformName = platforms.find((p) => p.id === platformId)?.name;
 
   return (
-    <div
-      ref={dropdownRef}
-      className={`${styles.container} ${styles[variant]} ${className}`}
-    >
-      <button
-        className={`${styles.trigger} ${isInCollection ? styles.hasStatus : ""} ${loading ? styles.loading : ""}`}
-        onClick={() => setIsOpen(!isOpen)}
+    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Trigger
         disabled={loading}
-        style={
-          isInCollection
-            ? ({ "--status-color": "var(--tint-positive)" } as React.CSSProperties)
-            : undefined
+        render={
+          <Button
+            variant="secondary"
+            size={variant === "compact" ? "sm" : "md"}
+            className={className}
+          />
         }
       >
-        <span className={styles.icon}>
-          <Package size={16} />
-        </span>
-        <span className={styles.label}>
+        <Package size={16} />
+        <span>
           {isInCollection
             ? `In Collection (${collectionItems.length})`
             : "Add to Collection"}
         </span>
-        <span className={styles.chevron}>
-          {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </span>
-      </button>
+        <ChevronDown size={14} className="text-fg-3" />
+      </Popover.Trigger>
 
-      {isOpen && (
-        <div className={styles.dropdown}>
-          {isInCollection ? (
-            <>
-              <div className={styles.inCollectionMessage}>
-                <Check size={16} />
-                <span>
-                  {collectionItems.length === 1
-                    ? "1 copy in collection"
-                    : `${collectionItems.length} copies in collection`}
-                </span>
-              </div>
-
-              <div className={styles.divider} />
-
-              {/* List existing copies */}
-              {collectionItems.map((item, index) => (
-                <div key={item.id} className={styles.collectionItemRow}>
-                  <span className={styles.collectionItemInfo}>
-                    <Package size={14} />
-                    <span>{item.platform?.name || `Copy ${index + 1}`}</span>
-                    {item.region && (
-                      <span className={styles.regionBadge}>{item.region.replace("_", "-")}</span>
-                    )}
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          className="isolate z-50 outline-none"
+        >
+          <Popover.Popup className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--available-height)] overflow-y-auto rounded-lg border border-line bg-surface p-4 text-fg shadow-[0_12px_32px_rgba(0,0,0,0.5)] outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0">
+            {isInCollection && (
+              <div className="mb-4 flex flex-col border-b border-line pb-2">
+                <p className="mb-1 flex items-center gap-2 text-sm text-fg-2">
+                  <Check size={16} />
+                  <span>
+                    {collectionItems.length === 1
+                      ? "1 copy in collection"
+                      : `${collectionItems.length} copies in collection`}
                   </span>
-                  <button
-                    className={styles.removeButton}
-                    onClick={() => handleRemove(item.id)}
-                    disabled={loading}
-                    title="Remove from collection"
+                </p>
+                {collectionItems.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 py-1.5 text-sm"
                   >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))}
-
-              <div className={styles.divider} />
-
-              {/* Add another copy form */}
-              <div className={styles.formHeader}>
-                <Plus size={14} />
-                <span>Add another copy</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Package size={14} className="shrink-0 text-fg-3" />
+                      <span className="truncate">
+                        {item.platform?.name || `Copy ${index + 1}`}
+                      </span>
+                      {item.region && (
+                        <span className="text-fg-3">
+                          {item.region.replace("_", "-")}
+                        </span>
+                      )}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="text-fg-2 hover:text-destructive"
+                      onClick={() => handleRemove(item.id)}
+                      disabled={loading}
+                      title="Remove from collection"
+                      aria-label="Remove from collection"
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                ))}
               </div>
-            </>
-          ) : null}
+            )}
 
-          {/* Form Section */}
-          <div className={styles.section}>
-            <label className={styles.sectionLabel}>
-              <Monitor size={14} />
-              <span>Platform</span>
-            </label>
-            <select
-              className={styles.select}
-              value={platformId}
-              onChange={(e) => setPlatformId(e.target.value)}
-              disabled={loading}
-            >
-              <option value="">Select platform...</option>
-              {platforms.map((platform) => (
-                <option key={platform.id} value={platform.id}>
-                  {platform.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="flex flex-col gap-4">
+              {isInCollection && (
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <Plus size={14} />
+                  <span>Add another copy</span>
+                </p>
+              )}
 
-          <div className={styles.divider} />
-
-          {/* Components */}
-          <div className={styles.section}>
-            <label className={styles.sectionLabel}>
-              <Package size={14} />
-              <span>Components</span>
-            </label>
-            <div className={styles.componentGrid}>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasDisc ? styles.active : ""}`}
-                onClick={() => setHasDisc(!hasDisc)}
-                disabled={loading}
-              >
-                <Disc size={14} />
-                <span>Disc</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasBox ? styles.active : ""}`}
-                onClick={() => setHasBox(!hasBox)}
-                disabled={loading}
-              >
-                <Package size={14} />
-                <span>Box</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasManual ? styles.active : ""}`}
-                onClick={() => setHasManual(!hasManual)}
-                disabled={loading}
-              >
-                <BookOpen size={14} />
-                <span>Manual</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasExtras ? styles.active : ""}`}
-                onClick={() => setHasExtras(!hasExtras)}
-                disabled={loading}
-              >
-                <Gift size={14} />
-                <span>Extras</span>
-              </button>
-            </div>
-          </div>
-
-          <div className={styles.divider} />
-
-          {/* Sealed toggle */}
-          <div className={styles.section}>
-            <button
-              type="button"
-              className={`${styles.sealedButton} ${isSealed ? styles.active : ""}`}
-              onClick={() => setIsSealed(!isSealed)}
-              disabled={loading}
-            >
-              <Lock size={14} />
-              <span>Factory Sealed</span>
-              {isSealed && <Check size={14} />}
-            </button>
-          </div>
-
-          <div className={styles.divider} />
-
-          {/* Region */}
-          <div className={styles.section}>
-            <label className={styles.sectionLabel}>
-              <Globe size={14} />
-              <span>Region</span>
-            </label>
-            <div className={styles.regionOptions}>
-              {REGION_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={`${styles.regionOption} ${region === option.value ? styles.selected : ""}`}
-                  onClick={() => setRegion(option.value)}
+              <FormField label="Platform">
+                <Select
+                  value={platformId || NO_PLATFORM}
+                  onValueChange={(value) =>
+                    setPlatformId(!value || value === NO_PLATFORM ? "" : value)
+                  }
                   disabled={loading}
                 >
-                  {option.label}
-                </button>
-              ))}
+                  <SelectTrigger>
+                    <span className="flex-1 truncate">
+                      {selectedPlatformName ?? "Select platform..."}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false}>
+                    <SelectItem value={NO_PLATFORM}>Select platform...</SelectItem>
+                    {platforms.map((platform) => (
+                      <SelectItem key={platform.id} value={platform.id}>
+                        {platform.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <FormField label="Components">
+                <div className="grid grid-cols-2 gap-2">
+                  <SelectableButton
+                    selected={hasDisc}
+                    onClick={() => setHasDisc(!hasDisc)}
+                    disabled={loading}
+                    icon={<Disc size={14} />}
+                  >
+                    Disc
+                  </SelectableButton>
+                  <SelectableButton
+                    selected={hasBox}
+                    onClick={() => setHasBox(!hasBox)}
+                    disabled={loading}
+                    icon={<Package size={14} />}
+                  >
+                    Box
+                  </SelectableButton>
+                  <SelectableButton
+                    selected={hasManual}
+                    onClick={() => setHasManual(!hasManual)}
+                    disabled={loading}
+                    icon={<BookOpen size={14} />}
+                  >
+                    Manual
+                  </SelectableButton>
+                  <SelectableButton
+                    selected={hasExtras}
+                    onClick={() => setHasExtras(!hasExtras)}
+                    disabled={loading}
+                    icon={<Gift size={14} />}
+                  >
+                    Extras
+                  </SelectableButton>
+                </div>
+                <SelectableButton
+                  selected={isSealed}
+                  onClick={() => setIsSealed(!isSealed)}
+                  disabled={loading}
+                  icon={<Lock size={14} />}
+                >
+                  Factory Sealed
+                </SelectableButton>
+              </FormField>
+
+              <FormField label="Region">
+                <div className="grid grid-cols-2 gap-2">
+                  {REGION_OPTIONS.map((option) => (
+                    <SelectableButton
+                      key={option.value}
+                      selected={region === option.value}
+                      onClick={() => setRegion(option.value)}
+                      disabled={loading}
+                    >
+                      {option.label}
+                    </SelectableButton>
+                  ))}
+                </div>
+              </FormField>
+
+              <FormField label="Notes (optional)">
+                <Textarea
+                  className="min-h-0"
+                  placeholder="Condition, purchase info, etc."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={2}
+                  disabled={loading}
+                />
+              </FormField>
+
+              <Button onClick={handleAdd} disabled={loading}>
+                <Plus size={16} />
+                <span>{isInCollection ? "Add Copy" : "Add to Collection"}</span>
+              </Button>
             </div>
-          </div>
-
-          <div className={styles.divider} />
-
-          {/* Notes */}
-          <div className={styles.section}>
-            <label className={styles.sectionLabel}>
-              <StickyNote size={14} />
-              <span>Notes (optional)</span>
-            </label>
-            <textarea
-              className={styles.textarea}
-              placeholder="Condition, purchase info, etc."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-              disabled={loading}
-            />
-          </div>
-
-          <div className={styles.divider} />
-
-          {/* Add Button */}
-          <button
-            className={styles.addButton}
-            onClick={handleAdd}
-            disabled={loading}
-          >
-            <Plus size={16} />
-            <span>{isInCollection ? "Add Copy" : "Add to Collection"}</span>
-          </button>
-        </div>
-      )}
-    </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

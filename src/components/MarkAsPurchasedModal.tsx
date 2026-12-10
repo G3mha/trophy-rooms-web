@@ -3,12 +3,29 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
-import { X, DollarSign, Calendar } from "lucide-react";
 import { MARK_AS_PURCHASED } from "@/graphql/mutations";
 import { GET_MY_BUYLIST, GET_BUYLIST_STATS } from "@/graphql/queries";
 import { GET_PLATFORMS } from "@/graphql/admin_queries";
 import { AppImage } from "./AppImage";
-import styles from "./MarkAsPurchasedModal.module.css";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+
+const NO_PLATFORM = "__none__";
 
 interface Platform {
   id: string;
@@ -97,94 +114,85 @@ export function MarkAsPurchasedModal({
     });
   };
 
-  if (!isOpen) return null;
+  const selectedPlatformName = platforms.find((p) => p.id === platformId)?.name;
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>Mark as Purchased</h2>
-          <button className={styles.closeButton} onClick={onClose}>
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className={styles.itemInfo}>
-          <AppImage
-            src={item.displayCoverUrl}
-            alt={item.displayTitle}
-            className={styles.itemCover}
-          />
-          <h3 className={styles.itemTitle}>{item.displayTitle}</h3>
-        </div>
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.field}>
-            <label className={styles.label}>
-              <DollarSign size={14} />
-              Purchase Price
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              className={styles.input}
-              value={purchasePrice}
-              onChange={(e) => setPurchasePrice(e.target.value)}
-              placeholder="0.00"
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label className={styles.label}>
-              <Calendar size={14} />
-              Purchase Date
-            </label>
-            <input
-              type="date"
-              className={styles.input}
-              value={purchasedAt}
-              onChange={(e) => setPurchasedAt(e.target.value)}
-            />
-          </div>
-
-          {item.itemType === "GAME" && (
-            <div className={styles.field}>
-              <label className={styles.label}>Platform (optional)</label>
-              <select
-                className={styles.select}
-                value={platformId}
-                onChange={(e) => setPlatformId(e.target.value)}
-              >
-                <option value="">Select platform...</option>
-                {platforms.map((platform) => (
-                  <option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </option>
-                ))}
-              </select>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-[440px]">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <DialogHeader>
+            <DialogTitle>Mark as Purchased</DialogTitle>
+            <div className="mt-3 flex items-center gap-3">
+              <AppImage
+                src={item.displayCoverUrl}
+                alt={item.displayTitle}
+                className="h-16 w-12 shrink-0 rounded-sm object-cover"
+              />
+              <p className="text-sm font-semibold text-fg">{item.displayTitle}</p>
             </div>
-          )}
+          </DialogHeader>
 
-          <div className={styles.actions}>
-            <button
+          <DialogBody className="flex flex-col gap-5">
+            <FormField label="Purchase Price">
+              <Input
+                type="number"
+                step="0.01"
+                min="0"
+                value={purchasePrice}
+                onChange={(e) => setPurchasePrice(e.target.value)}
+                placeholder="0.00"
+              />
+            </FormField>
+
+            <FormField label="Purchase Date">
+              <Input
+                type="date"
+                value={purchasedAt}
+                onChange={(e) => setPurchasedAt(e.target.value)}
+              />
+            </FormField>
+
+            {item.itemType === "GAME" && (
+              <FormField label="Platform (optional)">
+                <Select
+                  value={platformId || NO_PLATFORM}
+                  onValueChange={(value) =>
+                    setPlatformId(!value || value === NO_PLATFORM ? "" : value)
+                  }
+                >
+                  <SelectTrigger>
+                    <span className="flex-1 truncate">
+                      {selectedPlatformName ?? "Select platform..."}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false}>
+                    <SelectItem value={NO_PLATFORM}>Select platform...</SelectItem>
+                    {platforms.map((platform) => (
+                      <SelectItem key={platform.id} value={platform.id}>
+                        {platform.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            )}
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
               type="button"
-              className={styles.cancelButton}
+              variant="ghost"
               onClick={onClose}
               disabled={loading}
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={loading}
-            >
+            </Button>
+            <Button type="submit" disabled={loading}>
               {loading ? "Saving..." : "Mark as Purchased"}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

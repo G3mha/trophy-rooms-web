@@ -3,12 +3,31 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
-import { X, Disc, Package, BookOpen, Gift, Lock, Cloud } from "lucide-react";
+import { Disc, Package, BookOpen, Gift, Lock, Cloud } from "lucide-react";
 import { ADD_TO_COLLECTION, UPDATE_COLLECTION_ITEM } from "@/graphql/mutations";
 import { GET_MY_COLLECTION, GET_COLLECTION_STATS } from "@/graphql/queries";
 import { GET_PLATFORMS } from "@/graphql/admin_queries";
 import { AppImage } from "./AppImage";
-import styles from "./AddToCollectionModal.module.css";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/form-field";
+import { SelectableButton } from "@/components/ui/selectable-button";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+
+const NO_PLATFORM = "__none__";
 
 export type GameRegion = "NTSC_U" | "PAL" | "NTSC_J" | "OTHER";
 
@@ -212,196 +231,201 @@ export function AddToCollectionModal({
     }
   };
 
-  if (!isOpen) return null;
+  const selectedPlatformName = platforms.find((p) => p.id === platformId)?.name;
+  const versionLabel = (version: GameVersion) =>
+    `${version.name}${version.isDefault ? " (Default)" : ""}${version.digitalOnly ? " - Digital Only" : ""}`;
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>
-            {editingItem ? "Edit Collection Item" : "Add to Collection"}
-          </h2>
-          <button className={styles.closeButton} onClick={onClose}>
-            <X size={20} />
-          </button>
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-[520px]">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <DialogHeader>
+            <DialogTitle>
+              {editingItem ? "Edit Collection Item" : "Add to Collection"}
+            </DialogTitle>
+            <div className="mt-3 flex items-center gap-3">
+              <AppImage
+                src={game.coverUrl}
+                alt={game.title}
+                className="h-16 w-12 shrink-0 rounded-sm object-cover"
+              />
+              <p className="text-sm font-semibold text-fg">{game.title}</p>
+            </div>
+          </DialogHeader>
 
-        <div className={styles.gameInfo}>
-          <AppImage
-            src={game.coverUrl}
-            alt={game.title}
-            className={styles.gameCover}
-          />
-          <h3 className={styles.gameTitle}>{game.title}</h3>
-        </div>
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.field}>
-            <label className={styles.label}>Platform</label>
-            <select
-              className={styles.select}
-              value={platformId}
-              onChange={(e) => setPlatformId(e.target.value)}
-            >
-              <option value="">Select platform...</option>
-              {platforms.map((platform) => (
-                <option key={platform.id} value={platform.id}>
-                  {platform.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {versions.length > 0 && (
-            <div className={styles.field}>
-              <label className={styles.label}>
-                Version {versions.length > 0 && <span className={styles.required}>*</span>}
-              </label>
-              {versions.length === 1 ? (
-                <div className={styles.readOnlyValue}>
-                  {versions[0].name}
-                  {versions[0].digitalOnly && " (Digital Only)"}
-                </div>
-              ) : (
-                <select
-                  className={styles.select}
-                  value={gameVersionId}
-                  onChange={(e) => setGameVersionId(e.target.value)}
-                  required
-                >
-                  {versions.map((version) => (
-                    <option key={version.id} value={version.id}>
-                      {version.name}
-                      {version.isDefault ? " (Default)" : ""}
-                      {version.digitalOnly ? " - Digital Only" : ""}
-                    </option>
+          <DialogBody className="flex flex-col gap-5">
+            <FormField label="Platform">
+              <Select
+                value={platformId || NO_PLATFORM}
+                onValueChange={(value) =>
+                  setPlatformId(!value || value === NO_PLATFORM ? "" : value)
+                }
+              >
+                <SelectTrigger>
+                  <span className="flex-1 truncate">
+                    {selectedPlatformName ?? "Select platform..."}
+                  </span>
+                </SelectTrigger>
+                <SelectContent alignItemWithTrigger={false}>
+                  <SelectItem value={NO_PLATFORM}>Select platform...</SelectItem>
+                  {platforms.map((platform) => (
+                    <SelectItem key={platform.id} value={platform.id}>
+                      {platform.name}
+                    </SelectItem>
                   ))}
-                </select>
-              )}
-            </div>
-          )}
+                </SelectContent>
+              </Select>
+            </FormField>
 
-          <div className={styles.field}>
-            <button
-              type="button"
-              className={`${styles.sealedButton} ${isDigital ? styles.active : ""}`}
-              onClick={() => !isDigitalOnlyVersion && setIsDigital(!isDigital)}
-              disabled={isDigitalOnlyVersion}
-            >
-              <Cloud size={18} />
-              <span>Digital Copy</span>
-            </button>
-            {isDigitalOnlyVersion && (
-              <p className={styles.hint}>This version is only available as a digital copy.</p>
+            {versions.length > 0 && (
+              <FormField label="Version" required>
+                {versions.length === 1 ? (
+                  <p className="rounded-md border border-line px-4 py-2.5 text-[15px] text-fg-2">
+                    {versions[0].name}
+                    {versions[0].digitalOnly && " (Digital Only)"}
+                  </p>
+                ) : (
+                  <Select
+                    value={gameVersionId}
+                    onValueChange={(value) => value && setGameVersionId(value)}
+                  >
+                    <SelectTrigger>
+                      <span className="flex-1 truncate">
+                        {selectedVersion ? versionLabel(selectedVersion) : "Select version..."}
+                      </span>
+                    </SelectTrigger>
+                    <SelectContent alignItemWithTrigger={false}>
+                      {versions.map((version) => (
+                        <SelectItem key={version.id} value={version.id}>
+                          {versionLabel(version)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </FormField>
             )}
-            {isDigital && !isDigitalOnlyVersion && (
-              <p className={styles.hint}>Physical components are not applicable for digital copies.</p>
-            )}
-          </div>
 
-          <div className={styles.field}>
-            <label className={styles.label}>Components</label>
-            <div className={`${styles.components} ${isDigital ? styles.disabled : ""}`}>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasDisc ? styles.active : ""}`}
-                onClick={() => !isDigital && setHasDisc(!hasDisc)}
-                disabled={isDigital}
-              >
-                <Disc size={18} />
-                <span>Disc</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasBox ? styles.active : ""}`}
-                onClick={() => !isDigital && setHasBox(!hasBox)}
-                disabled={isDigital}
-              >
-                <Package size={18} />
-                <span>Box</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasManual ? styles.active : ""}`}
-                onClick={() => !isDigital && setHasManual(!hasManual)}
-                disabled={isDigital}
-              >
-                <BookOpen size={18} />
-                <span>Manual</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.componentButton} ${hasExtras ? styles.active : ""}`}
-                onClick={() => !isDigital && setHasExtras(!hasExtras)}
-                disabled={isDigital}
-              >
-                <Gift size={18} />
-                <span>Extras</span>
-              </button>
-            </div>
-          </div>
-
-          <div className={styles.field}>
-            <button
-              type="button"
-              className={`${styles.sealedButton} ${isSealed ? styles.active : ""}`}
-              onClick={() => !isDigital && setIsSealed(!isSealed)}
-              disabled={isDigital}
+            <FormField
+              label="Format"
+              hint={
+                isDigitalOnlyVersion
+                  ? "This version is only available as a digital copy."
+                  : isDigital
+                    ? "Physical components are not applicable for digital copies."
+                    : undefined
+              }
             >
-              <Lock size={18} />
-              <span>Sealed / Factory Sealed</span>
-            </button>
-          </div>
+              <SelectableButton
+                selected={isDigital}
+                onClick={() => !isDigitalOnlyVersion && setIsDigital(!isDigital)}
+                disabled={isDigitalOnlyVersion}
+                icon={<Cloud size={16} />}
+              >
+                Digital Copy
+              </SelectableButton>
+            </FormField>
 
-          <div className={styles.field}>
-            <label className={styles.label}>Region</label>
-            <select
-              className={styles.select}
-              value={region}
-              onChange={(e) => setRegion(e.target.value as GameRegion)}
-            >
-              {REGION_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
+            <FormField label="Components">
+              <div className="grid grid-cols-2 gap-2">
+                <SelectableButton
+                  selected={hasDisc}
+                  onClick={() => !isDigital && setHasDisc(!hasDisc)}
+                  disabled={isDigital}
+                  icon={<Disc size={16} />}
+                  className="disabled:opacity-50"
+                >
+                  Disc
+                </SelectableButton>
+                <SelectableButton
+                  selected={hasBox}
+                  onClick={() => !isDigital && setHasBox(!hasBox)}
+                  disabled={isDigital}
+                  icon={<Package size={16} />}
+                  className="disabled:opacity-50"
+                >
+                  Box
+                </SelectableButton>
+                <SelectableButton
+                  selected={hasManual}
+                  onClick={() => !isDigital && setHasManual(!hasManual)}
+                  disabled={isDigital}
+                  icon={<BookOpen size={16} />}
+                  className="disabled:opacity-50"
+                >
+                  Manual
+                </SelectableButton>
+                <SelectableButton
+                  selected={hasExtras}
+                  onClick={() => !isDigital && setHasExtras(!hasExtras)}
+                  disabled={isDigital}
+                  icon={<Gift size={16} />}
+                  className="disabled:opacity-50"
+                >
+                  Extras
+                </SelectableButton>
+              </div>
+              <SelectableButton
+                selected={isSealed}
+                onClick={() => !isDigital && setIsSealed(!isSealed)}
+                disabled={isDigital}
+                icon={<Lock size={16} />}
+                className="disabled:opacity-50"
+              >
+                Sealed / Factory Sealed
+              </SelectableButton>
+            </FormField>
 
-          <div className={styles.field}>
-            <label className={styles.label}>Notes (optional)</label>
-            <textarea
-              className={styles.textarea}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Add any notes about this item..."
-              rows={3}
-            />
-          </div>
+            <FormField label="Region">
+              <Select
+                value={region}
+                onValueChange={(value) => value && setRegion(value as GameRegion)}
+              >
+                <SelectTrigger>
+                  <span className="flex-1 truncate">
+                    {REGION_OPTIONS.find((o) => o.value === region)?.label}
+                  </span>
+                </SelectTrigger>
+                <SelectContent alignItemWithTrigger={false}>
+                  {REGION_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
 
-          <div className={styles.actions}>
-            <button
+            <FormField label="Notes (optional)">
+              <Textarea
+                className="min-h-[88px]"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Add any notes about this item..."
+                rows={3}
+              />
+            </FormField>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
               type="button"
-              className={styles.cancelButton}
+              variant="ghost"
               onClick={onClose}
               disabled={loading}
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={loading || !isFormValid}
-            >
+            </Button>
+            <Button type="submit" disabled={loading || !isFormValid}>
               {loading
                 ? "Saving..."
                 : editingItem
                   ? "Save Changes"
                   : "Add to Collection"}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

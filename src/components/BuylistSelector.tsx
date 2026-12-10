@@ -1,38 +1,35 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { Popover } from "@base-ui/react/popover";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import {
   ShoppingCart,
   Plus,
-  ChevronUp,
   ChevronDown,
   Check,
   Trash2,
-  ArrowUp,
-  ArrowRight,
-  ArrowDown,
-  DollarSign,
-  StickyNote,
 } from "lucide-react";
 import { ADD_TO_BUYLIST, REMOVE_FROM_BUYLIST } from "@/graphql/mutations";
 import { IS_IN_BUYLIST, GET_MY_BUYLIST } from "@/graphql/queries";
-import styles from "./BuylistSelector.module.css";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/form-field";
+import { SelectableButton } from "@/components/ui/selectable-button";
 
 export type BuylistPriority = "HIGH" | "MEDIUM" | "LOW";
 
 interface PriorityConfig {
   label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  color: string;
 }
 
 const PRIORITY_CONFIG: Record<BuylistPriority, PriorityConfig> = {
-  HIGH: { label: "High", icon: ArrowUp, color: "var(--tint-alert)" },
-  MEDIUM: { label: "Medium", icon: ArrowRight, color: "var(--tint-warm)" },
-  LOW: { label: "Low", icon: ArrowDown, color: "var(--tint-positive)" },
+  HIGH: { label: "High" },
+  MEDIUM: { label: "Medium" },
+  LOW: { label: "Low" },
 };
 
 interface BuylistSelectorProps {
@@ -59,7 +56,6 @@ export function BuylistSelector({
   const [selectedPriority, setSelectedPriority] = useState<BuylistPriority>("MEDIUM");
   const [estimatedPrice, setEstimatedPrice] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { data, loading: queryLoading } = useQuery(IS_IN_BUYLIST, {
     variables: { gameId, dlcId, bundleId },
@@ -129,21 +125,6 @@ export function BuylistSelector({
     }
   }, [buylistData, gameId, dlcId, bundleId, isInBuylist]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   const handleAdd = async () => {
     if (adding || removing || !itemId) return;
 
@@ -188,137 +169,99 @@ export function BuylistSelector({
 
   const loading = queryLoading || adding || removing;
   return (
-    <div
-      ref={dropdownRef}
-      className={`${styles.container} ${styles[variant]} ${className}`}
-    >
-      <button
-        className={`${styles.trigger} ${isInBuylist ? styles.hasStatus : ""} ${loading ? styles.loading : ""}`}
-        onClick={() => setIsOpen(!isOpen)}
+    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Trigger
         disabled={loading}
-        style={
-          isInBuylist
-            ? ({ "--status-color": "var(--tint-violet)" } as React.CSSProperties)
-            : undefined
+        render={
+          <Button
+            variant="secondary"
+            size={variant === "compact" ? "sm" : "md"}
+            className={className}
+          />
         }
       >
-        <span className={styles.icon}>
-          <ShoppingCart size={16} />
-        </span>
-        <span className={styles.label}>
-          {isInBuylist ? "In Buylist" : "Add to Buylist"}
-        </span>
-        <span className={styles.chevron}>
-          {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </span>
-      </button>
+        <ShoppingCart size={16} />
+        <span>{isInBuylist ? "In Buylist" : "Add to Buylist"}</span>
+        <ChevronDown size={14} className="text-fg-3" />
+      </Popover.Trigger>
 
-      {isOpen && (
-        <div className={styles.dropdown}>
-          {!isInBuylist ? (
-            <>
-              {/* Priority Selection */}
-              <div className={styles.section}>
-                <label className={styles.sectionLabel}>
-                  <ArrowUp size={14} />
-                  <span>Priority</span>
-                </label>
-                <div className={styles.priorityOptions}>
-                  {(Object.keys(PRIORITY_CONFIG) as BuylistPriority[]).map((priority) => {
-                    const config = PRIORITY_CONFIG[priority];
-                    const isSelected = selectedPriority === priority;
-                    const IconComponent = config.icon;
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          className="isolate z-50 outline-none"
+        >
+          <Popover.Popup className="w-[22rem] max-w-[calc(100vw-1.5rem)] max-h-[var(--available-height)] overflow-y-auto rounded-lg border border-line bg-surface p-4 text-fg shadow-[0_12px_32px_rgba(0,0,0,0.5)] outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0">
+            {!isInBuylist ? (
+              <div className="flex flex-col gap-4">
+                <FormField label="Priority">
+                  <div className="grid grid-cols-3 gap-2">
+                    {(Object.keys(PRIORITY_CONFIG) as BuylistPriority[]).map((priority) => {
+                      const config = PRIORITY_CONFIG[priority];
 
-                    return (
-                      <button
-                        key={priority}
-                        className={`${styles.priorityOption} ${isSelected ? styles.selected : ""}`}
-                        onClick={() => setSelectedPriority(priority)}
-                        disabled={loading}
-                        style={
-                          { "--option-color": config.color } as React.CSSProperties
-                        }
-                      >
-                        <IconComponent size={14} />
-                        <span>{config.label}</span>
-                        {isSelected && <Check size={12} />}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <SelectableButton
+                          key={priority}
+                          selected={selectedPriority === priority}
+                          onClick={() => setSelectedPriority(priority)}
+                          disabled={loading}
+                        >
+                          {config.label}
+                        </SelectableButton>
+                      );
+                    })}
+                  </div>
+                </FormField>
+
+                <FormField label="Est. Price (optional)">
+                  <Input
+                    type="number"
+                    placeholder="0.00"
+                    value={estimatedPrice}
+                    onChange={(e) => setEstimatedPrice(e.target.value)}
+                    min="0"
+                    step="0.01"
+                    disabled={loading}
+                  />
+                </FormField>
+
+                <FormField label="Notes (optional)">
+                  <Textarea
+                    className="min-h-0"
+                    placeholder="Gift idea, preferred store, etc."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={2}
+                    disabled={loading}
+                  />
+                </FormField>
+
+                <Button onClick={handleAdd} disabled={loading}>
+                  <Plus size={16} />
+                  <span>Add to Buylist</span>
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 text-sm text-fg-2">
+                  <Check size={16} />
+                  <span>This {itemType} is in your buylist</span>
                 </div>
-              </div>
-
-              <div className={styles.divider} />
-
-              {/* Estimated Price */}
-              <div className={styles.section}>
-                <label className={styles.sectionLabel}>
-                  <DollarSign size={14} />
-                  <span>Est. Price (optional)</span>
-                </label>
-                <input
-                  type="number"
-                  className={styles.input}
-                  placeholder="0.00"
-                  value={estimatedPrice}
-                  onChange={(e) => setEstimatedPrice(e.target.value)}
-                  min="0"
-                  step="0.01"
+                <Button
+                  variant="ghost"
+                  className="justify-start text-destructive"
+                  onClick={handleRemove}
                   disabled={loading}
-                />
-              </div>
-
-              <div className={styles.divider} />
-
-              {/* Notes */}
-              <div className={styles.section}>
-                <label className={styles.sectionLabel}>
-                  <StickyNote size={14} />
-                  <span>Notes (optional)</span>
-                </label>
-                <textarea
-                  className={styles.textarea}
-                  placeholder="Gift idea, preferred store, etc."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  rows={2}
-                  disabled={loading}
-                />
-              </div>
-
-              <div className={styles.divider} />
-
-              {/* Add Button */}
-              <button
-                className={styles.addButton}
-                onClick={handleAdd}
-                disabled={loading}
-              >
-                <Plus size={16} />
-                <span>Add to Buylist</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <div className={styles.inBuylistMessage}>
-                <Check size={16} />
-                <span>This {itemType} is in your buylist</span>
-              </div>
-              <div className={styles.divider} />
-              <button
-                className={`${styles.option} ${styles.removeOption}`}
-                onClick={handleRemove}
-                disabled={loading}
-              >
-                <span className={styles.optionIcon}>
+                >
                   <Trash2 size={16} />
-                </span>
-                <span className={styles.optionLabel}>Remove from Buylist</span>
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </div>
+                  <span>Remove from Buylist</span>
+                </Button>
+              </div>
+            )}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
