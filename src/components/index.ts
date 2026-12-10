@@ -44,8 +44,11 @@ export {
   showsUnderFilter,
   notPlatinum,
   sortByTier,
+  sortTrophies,
   type TrophyFilter,
+  type TrophySort,
 } from "./TrophyLists";
+export { TierProgress, type TierCount } from "./TierProgress";
 export { GlobalSearch } from "./GlobalSearch";
 export { ExpandableText } from "./ExpandableText";
 export { TrophyCase, TrophyShelf } from "./TrophyShelf";

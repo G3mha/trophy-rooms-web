@@ -42,7 +42,7 @@ export function FilterTabs<T extends string>({
               key={tab.value}
               type="button"
               className={cn(
-                "flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-transparent py-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg",
+                "flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-transparent px-1 py-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg",
                 isActive ? "border-fg text-fg" : "text-fg-2 hover:text-fg",
               )}
               onClick={() => onChange(tab.value)}

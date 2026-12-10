@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Eye, EyeOff, Trophy } from "lucide-react";
 import { AppImage } from "./AppImage";
-import styles from "./AchievementCard.module.css";
+import { cn } from "@/lib/utils";
 
 export type AchievementTier = "BRONZE" | "SILVER" | "GOLD" | "PLATINUM";
 
@@ -15,6 +15,8 @@ interface AchievementCardProps {
   tier?: AchievementTier;
   // Undefined when there's no viewer to have earned it, e.g. signed out
   isCompleted?: boolean;
+  // When the viewer earned it. Null for old bulk imports, whose date is the import.
+  earnedAt?: string | null;
   // Share of the game's players who earned it. Null until enough people have the game.
   earnedPercent?: number | null;
   gameName?: string;
@@ -23,12 +25,24 @@ interface AchievementCardProps {
   onToggle?: (id: string) => void;
 }
 
-const TIERS: Record<AchievementTier, { label: string; className: string; color: string }> = {
-  BRONZE: { label: "Bronze", className: styles.bronze, color: "#cd7f32" },
-  SILVER: { label: "Silver", className: styles.silver, color: "#c0c0c0" },
-  GOLD: { label: "Gold", className: styles.gold, color: "#ffd700" },
-  PLATINUM: { label: "Platinum", className: styles.platinum, color: "#e5e4e2" },
+const TIERS: Record<AchievementTier, { label: string; ring: string; text: string }> = {
+  BRONZE: { label: "Bronze", ring: "ring-bronze", text: "text-bronze" },
+  SILVER: { label: "Silver", ring: "ring-silver", text: "text-silver" },
+  GOLD: { label: "Gold", ring: "ring-gold", text: "text-gold" },
+  PLATINUM: { label: "Platinum", ring: "ring-platinum", text: "text-platinum" },
 };
+
+const focusRing =
+  "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+
+function earnedText(isCompleted: boolean | undefined, earnedAt: string | null | undefined) {
+  if (isCompleted && earnedAt) {
+    return new Date(earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  }
+  if (isCompleted) return "Earned";
+  if (isCompleted === false) return "Not earned";
+  return null;
+}
 
 export function AchievementCard({
   id,
@@ -37,6 +51,7 @@ export function AchievementCard({
   iconUrl,
   tier = "BRONZE",
   isCompleted,
+  earnedAt,
   earnedPercent = null,
   gameName,
   revealDescription = false,
@@ -46,39 +61,34 @@ export function AchievementCard({
   // Descriptions can spoil the game, so each one stays hidden until asked for
   const [showDescription, setShowDescription] = useState(false);
   const descriptionShown = revealDescription || showDescription;
-  const stateClass = isCompleted ? styles.earned : isCompleted === false ? styles.locked : "";
+  const locked = isCompleted === false;
+  const earned = earnedText(isCompleted, earnedAt);
 
   return (
-    <div className={`${styles.card} ${stateClass}`}>
-      {onToggle && (
-        <button
-          type="button"
-          className={styles.check}
-          onClick={() => onToggle(id)}
-          aria-pressed={isCompleted}
-          aria-label={`${title} earned`}
-        >
-          <span className={styles.checkMark}>{isCompleted && <Check size={16} strokeWidth={3} />}</span>
-        </button>
-      )}
-      <div className={`${styles.icon} ${tierInfo.className}`}>
+    <div className="flex items-center gap-4 py-3">
+      <div className={cn("size-[52px] shrink-0 rounded-sm p-0.5 ring-1 ring-inset", tierInfo.ring)}>
         <AppImage
           src={iconUrl}
           alt=""
-          className={styles.iconImage}
-          fallback={<Trophy size={20} color={tierInfo.color} />}
+          className={cn("size-full rounded-[3px] object-cover", locked && "grayscale brightness-[0.65]")}
+          fallback={
+            <span className={cn("flex size-full items-center justify-center", tierInfo.text)}>
+              <Trophy size={20} />
+            </span>
+          }
         />
       </div>
-      <div className={styles.info}>
-        <div className={styles.titleRow}>
-          <h4 className={styles.title}>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start gap-1.5">
+          <h4 className={cn("line-clamp-2 text-[15px] font-medium", locked ? "text-fg-2" : "text-fg")}>
             {title}
             <span className="sr-only">, {tierInfo.label}</span>
           </h4>
           {description && !revealDescription && (
             <button
               type="button"
-              className={styles.revealBtn}
+              className={cn("-my-0.5 shrink-0 rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg-2", focusRing)}
               onClick={() => setShowDescription((shown) => !shown)}
               aria-expanded={showDescription}
               aria-label={showDescription ? "Hide description" : "Show description"}
@@ -87,14 +97,48 @@ export function AchievementCard({
             </button>
           )}
         </div>
-        {description && descriptionShown && <p className={styles.description}>{description}</p>}
+        {description && descriptionShown && <p className="mt-0.5 text-[13px] text-fg-3">{description}</p>}
         {(earnedPercent != null || gameName) && (
-          <p className={styles.meta}>
-            {gameName && <span className={styles.game}>{gameName}</span>}
+          <p className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-fg-3">
+            {gameName && <span>{gameName}</span>}
             {earnedPercent != null && <span>{earnedPercent}% of players</span>}
           </p>
         )}
       </div>
+
+      <span
+        aria-hidden
+        className={cn("hidden w-16 shrink-0 text-[11px] font-semibold uppercase tracking-[0.1em] sm:block", tierInfo.text)}
+      >
+        {tierInfo.label}
+      </span>
+
+      {earned && (
+        <span
+          className={cn(
+            "w-24 shrink-0 text-right text-[13px] tabular-nums",
+            isCompleted ? "text-fg-2" : "text-fg-3"
+          )}
+        >
+          {earned}
+        </span>
+      )}
+
+      {onToggle && (
+        <button
+          type="button"
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-150",
+            isCompleted ? "border-fg bg-fg text-bg" : "border-line-strong text-transparent hover:border-fg-3",
+            focusRing
+          )}
+          onClick={() => onToggle(id)}
+          aria-pressed={isCompleted}
+          aria-label={`${title} earned`}
+        >
+          <Check size={16} strokeWidth={3} />
+        </button>
+      )}
     </div>
   );
 }

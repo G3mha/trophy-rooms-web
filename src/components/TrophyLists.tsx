@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import { FilterTabs, type FilterTab } from "./FilterTabs";
 import type { AchievementTier } from "./AchievementCard";
-import styles from "./TrophyLists.module.css";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { cn } from "@/lib/utils";
 
 // What the trophy lists need to know about a trophy
 interface Trophy {
@@ -14,6 +15,9 @@ interface Trophy {
 }
 
 export type TrophyFilter = "all" | "left" | "earned";
+
+// "list" keeps the order the API returns, which is the list's own order
+export type TrophySort = "list" | "tier";
 
 const FILTER_TABS: FilterTab<TrophyFilter>[] = [
   { label: "All", value: "all" },
@@ -30,17 +34,20 @@ export const notPlatinum = (trophy: Trophy) => trophy.tier !== "PLATINUM";
 const TIER_RANK: Record<AchievementTier, number> = { PLATINUM: 4, GOLD: 3, SILVER: 2, BRONZE: 1 };
 
 // Best tier first
-export function sortByTier<T extends Trophy>(trophies: T[]): T[] {
+export function sortByTier<T extends { tier?: AchievementTier }>(trophies: T[]): T[] {
   return [...trophies].sort((a, b) => TIER_RANK[b.tier ?? "BRONZE"] - TIER_RANK[a.tier ?? "BRONZE"]);
 }
 
-// Two columns once a row can be 400px wide
+export function sortTrophies<T extends { tier?: AchievementTier }>(trophies: T[], sort: TrophySort): T[] {
+  return sort === "tier" ? sortByTier(trophies) : trophies;
+}
+
 export function TrophyGrid({ children }: { children: ReactNode }) {
-  return <div className={styles.grid}>{children}</div>;
+  return <div className="flex flex-col divide-y divide-line border-t border-line">{children}</div>;
 }
 
 export function FilterEmpty({ filter }: { filter: TrophyFilter }) {
-  return <p className={styles.empty}>{filter === "earned" ? "Nothing earned yet." : "All earned."}</p>;
+  return <p className="py-6 text-sm text-fg-3">{filter === "earned" ? "Nothing earned yet." : "All earned."}</p>;
 }
 
 interface TrophyToolbarProps {
@@ -52,6 +59,11 @@ interface TrophyToolbarProps {
   showReveal: boolean;
   revealAll: boolean;
   onRevealAllChange: (revealAll: boolean) => void;
+  sort?: TrophySort;
+  // The sort control shows only when this is given
+  onSortChange?: (sort: TrophySort) => void;
+  // What list order means for this list, e.g. "Official order"
+  sortLabel?: string;
 }
 
 export function TrophyToolbar({
@@ -61,19 +73,40 @@ export function TrophyToolbar({
   showReveal,
   revealAll,
   onRevealAllChange,
+  sort = "list",
+  onSortChange,
+  sortLabel = "List order",
 }: TrophyToolbarProps) {
-  if (!showFilter && !showReveal) return null;
+  if (!showFilter && !showReveal && !onSortChange) return null;
+  const sortLabels: Record<TrophySort, string> = { list: sortLabel, tier: "By tier" };
   return (
-    <div className={styles.toolbar}>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-[13px]">
       {showFilter && (
-        <FilterTabs tabs={FILTER_TABS} value={filter} onChange={onFilterChange} className={styles.filterTabs} />
+        <FilterTabs tabs={FILTER_TABS} value={filter} onChange={onFilterChange} className="border-b-0" />
       )}
-      {showReveal && (
-        <button type="button" className={styles.revealAll} onClick={() => onRevealAllChange(!revealAll)}>
-          {revealAll ? <EyeOff size={16} /> : <Eye size={16} />}
-          {revealAll ? "Hide descriptions" : "Show descriptions"}
-        </button>
-      )}
+      <div className="ml-auto flex items-center gap-4">
+        {showReveal && (
+          <button
+            type="button"
+            className="flex items-center gap-1.5 rounded-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            onClick={() => onRevealAllChange(!revealAll)}
+          >
+            {revealAll ? <EyeOff size={15} /> : <Eye size={15} />}
+            {revealAll ? "Hide descriptions" : "Show descriptions"}
+          </button>
+        )}
+        {onSortChange && (
+          <Select value={sort} onValueChange={(value) => value && onSortChange(value as TrophySort)}>
+            <SelectTrigger aria-label="Sort trophies" className="min-h-8 w-auto gap-2 px-3 py-1 text-[13px]">
+              <SelectValue>{(value: TrophySort) => sortLabels[value]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              <SelectItem value="list">{sortLabels.list}</SelectItem>
+              <SelectItem value="tier">{sortLabels.tier}</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+      </div>
     </div>
   );
 }
@@ -84,6 +117,7 @@ interface TrophySetProps<T extends Trophy> {
   filter: TrophyFilter;
   isSignedIn: boolean;
   defaultOpen?: boolean;
+  sort?: TrophySort;
   renderAchievement: (achievement: T) => ReactNode;
 }
 
@@ -94,28 +128,34 @@ export function TrophySet<T extends Trophy>({
   filter,
   isSignedIn,
   defaultOpen = false,
+  sort = "tier",
   renderAchievement,
 }: TrophySetProps<T>) {
   const counted = achievements.filter(notPlatinum);
-  const visible = sortByTier(achievements).filter((a) => showsUnderFilter(filter, a));
+  const visible = sortTrophies(achievements, sort).filter((a) => showsUnderFilter(filter, a));
   return (
-    <details className={styles.set} open={defaultOpen}>
-      <summary className={styles.summary}>
-        <ChevronRight size={18} className={styles.chevron} aria-hidden />
-        <span className={styles.name}>{title}</span>
-        <span className={styles.count}>
+    <details className="group border-t border-line" open={defaultOpen}>
+      <summary
+        className={cn(
+          "flex cursor-pointer list-none items-center gap-2 rounded-sm py-3.5 [&::-webkit-details-marker]:hidden",
+          "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg focus-visible:outline-none"
+        )}
+      >
+        <ChevronRight size={18} className="shrink-0 text-fg-3 group-open:rotate-90" aria-hidden />
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{title}</span>
+        <span className="shrink-0 text-[13px] tabular-nums text-fg-3">
           {isSignedIn
             ? `${counted.filter((a) => a.isCompleted).length} of ${counted.length}`
             : `${counted.length} ${counted.length === 1 ? "trophy" : "trophies"}`}
         </span>
       </summary>
-      <div className={styles.setBody}>
+      <div className="pb-4">
         {visible.length > 0 ? (
           <TrophyGrid>{visible.map(renderAchievement)}</TrophyGrid>
         ) : achievements.length > 0 ? (
           <FilterEmpty filter={filter} />
         ) : (
-          <p className={styles.empty}>No trophies in this list yet.</p>
+          <p className="py-6 text-sm text-fg-3">No trophies in this list yet.</p>
         )}
       </div>
     </details>
