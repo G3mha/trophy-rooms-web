@@ -1,0 +1,50 @@
+# Web redesign: what Plan 1 leaves for Plans 3 and 4
+
+Plan 1 (foundation, shell and shared components) landed on main as 0a4bc6d..4f5be59. Every task was reviewed. A whole-plan review followed, with one fix wave. This note lists the decisions made along the way and the smaller items left for later plans, so those plans start from them.
+
+## Decisions made during Plan 1
+
+- **The header search shows from 1024px, not 768px.** Below that, the bar can't fit the logo, nav and search on one line, so tablets use the search on each page.
+- **`CatalogHero` ignores the `classes` prop.** Every field is optional and nothing applies them. Callers' page-module hero and panel rules are dead code, to delete when each page is rebuilt.
+- **`CatalogHero` stats are icon plus label.** That matches the data shape `{ icon, label }`.
+- **Card titles rest at `text-fg` and underline on hover and keyboard focus.** The mockup shows names in full primary text, which overrides the plan's "hover brightens the title".
+- **Pages that haven't been rebuilt keep their uppercase headings** until their own rebuild.
+- **Leftover `--tint-*` references in `AdminFloatingToolbar` and the auth buttons** already render neutral through the Task 1 mapping. They go away when those components are rebuilt.
+
+## Must do in Plan 4
+
+- **Add combobox and listbox ARIA to `GlobalSearch`:** `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, an `aria-label`, and `role="listbox"` on the popup. No later plan rebuilds the header, so this has to be named here.
+
+## For Plans 3 and 4
+
+These were triaged as safe to wait. Pick each up when its page or component is rebuilt.
+
+**Plan 3 (home and game page):**
+- `src/app/page.module.css` typed caret still uses `--cabinet-crimson`. The typing headline is dropped in Plan 3 anyway.
+- `ui/progress.tsx` still has `rounded-full` and `transition-[width]`. Settle it when the segmented tier bar is built.
+- `FilterTabs` inset focus ring sits tight against the first glyph, because tabs have no horizontal padding. Restyle it with the trophy list tabs.
+- Input focus styles vary: Input, Select and the filter fields add `focus:border-fg` under the ring, and `GlobalSearch` doesn't. The hero search uses `rounded-lg` where inputs should use `rounded-md`. Pick one style.
+- `ExpandableText`'s link-style toggle only underlines on hover. Decide when it's reused for the game description.
+
+**Plan 4 (remaining pages and cleanup):**
+- `buylist/page.module.css`: hover `transform: scale()` (lines 58 and 63), plus a white icon on `--tint-positive` hover at about 2.6:1 contrast (lines 279-282).
+- `.allComplete` and similar blocks in the `trophy-room` and `users/[id]` page modules still use gradients.
+- `ProfileHeader.module.css:60` and `ProfileShowcases.module.css:25` still have hardcoded brass gradients.
+- The home hero wood texture and the sign-in card's brass edge are hardcoded in page CSS. Home is Plan 3; sign-in is Plan 4.
+- `admin/layout.module.css` still offsets 64px for the old sticky header. Pagination's "per page" label sits before its select.
+- Pagination: 28px page buttons that show on phones, the current page shown by color only, and "Showing a-b of n" dropped (admin only).
+- The clear buttons in `ui/game-combobox.tsx` and `ui/platform-picker.tsx` have no focus ring.
+- Cards:
+  - `BundleCard` and `GroupedGameCard` sub-lines truncate silently.
+  - There's `tabular-nums` on text-only lines.
+  - Counts read "1 trophies".
+  - `CollectionItemCard` renders an empty facts div when there are no facts, and repeats its label in a `title` attribute.
+  - The Platinum icon on `GameProgressCard` uses `fg-3`, not the platinum tier color.
+- Selectors: the popover classes are duplicated in `BuylistSelector` and `CollectionSelector`. Run `npx shadcn@latest add popover` when a third popover shows up.
+- Removing a buylist item or a collection copy still has no confirmation. That's existing product behavior, so ask the owner before changing it.
+- The `GlobalSearch` `/` guard (`inputRef.current?.offsetParent === null`) misses a null ref. It can't be reached in the current layout.
+
+## Process notes for the next plans
+
+- Check keyboard focus by tabbing in a real browser, not by reading class names. In Tailwind 4, `outline-none` together with `focus-visible:outline-*` gives no outline, and Plan 1 shipped that once. Grep for the pair before committing.
+- Production data was empty on 2026-12-09. Data pages were checked on temporary preview pages with sample props.
