@@ -1,3 +1,4 @@
+import { coverGridClass } from "./CardCover";
 import { Skeleton } from "./Skeleton";
 
 type PageSkeletonProps = {
@@ -14,9 +15,6 @@ type PageSkeletonProps = {
 };
 
 const DEFAULT_COUNT = { covers: 12, cards: 6, rows: 8, detail: 4, profile: 4 };
-
-const COVERS_GRID = "grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6";
-const CARDS_GRID = "grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4";
 
 function Row() {
   return (
@@ -64,7 +62,7 @@ export function PageSkeleton({
       )}
 
       {variant === "covers" && (
-        <div className={gridClassName ?? COVERS_GRID}>
+        <div className={gridClassName ?? coverGridClass}>
           {items.map((i) => (
             <Skeleton key={i} className="aspect-[3/4] w-full" />
           ))}
@@ -72,7 +70,7 @@ export function PageSkeleton({
       )}
 
       {variant === "cards" && (
-        <div className={gridClassName ?? CARDS_GRID}>
+        <div className={gridClassName ?? coverGridClass}>
           {items.map((i) => (
             <div key={i} className="flex flex-col gap-2">
               <Skeleton className="aspect-[3/4] w-full" />

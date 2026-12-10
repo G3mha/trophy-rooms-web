@@ -15,10 +15,11 @@ import {
   CatalogSearchField,
   CatalogSelectField,
   CatalogHero,
+  PageShell,
   PageSkeleton, QueryState,
 } from "@/components";
-import { Gamepad2, Swords, Trophy } from "lucide-react";
-import styles from "./page.module.css";
+import { Gamepad2 } from "lucide-react";
+import { coverGridClass } from "@/components/CardCover";
 
 interface Platform {
   id: string;
@@ -52,6 +53,8 @@ interface GameFilter {
   hasAchievements?: boolean;
 }
 
+const DEFAULT_ORDER = "ACHIEVEMENT_COUNT_DESC";
+
 function groupGamesByTitle(games: GameNode[]): GameGroup[] {
   const groups = new Map<string, GameNode[]>();
 
@@ -82,9 +85,7 @@ export default function GamesPage() {
   const [platformId, setPlatformId] = useState("");
   const [hasAchievements, setHasAchievements] = useState<"all" | "with" | "without">("all");
   // Curated games first - alphabetical puts ASCII-symbol titles on top
-  const [orderBy, setOrderBy] = useState(
-    "ACHIEVEMENT_COUNT_DESC"
-  );
+  const [orderBy, setOrderBy] = useState(DEFAULT_ORDER);
 
   const { data: meData } = useQuery(GET_ME, {
     skip: !isSignedIn,
@@ -124,8 +125,6 @@ export default function GamesPage() {
     return groupGamesByTitle(gameNodes);
   }, [rawGames]);
   const totalGames = data?.games?.totalCount || 0;
-  const trophyRichGroups = gameGroups.filter((group) => group.totalTrophyCount > 0).length;
-  const multiPlatformGroups = gameGroups.filter((group) => group.games.length > 1).length;
 
   const handleLoadMore = () => {
     fetchMore({
@@ -138,44 +137,21 @@ export default function GamesPage() {
   };
 
   return (
-    <div className={styles.container}>
+    <PageShell className="py-10">
       <CatalogHero
-        classes={{
-          root: styles.hero,
-          top: styles.heroTop,
-          lead: styles.heroLead,
-          titleRow: styles.titleRow,
-          title: styles.title,
-          titleMeta: styles.subtitle,
-          stats: styles.heroStats,
-          stat: styles.heroStat,
-        }}
-        title="Games Library"
+        title="Games"
         titleMeta={`${totalGames} games`}
-        action={isSignedIn && isAdmin ? <Button href="/games/new">Add Game</Button> : undefined}
-        stats={[
-          {
-            icon: <Gamepad2 size={16} />,
-            label: `${gameGroups.length} visible title groups`,
-          },
-          {
-            icon: <Swords size={16} />,
-            label: `${multiPlatformGroups} multi-platform entries`,
-          },
-          {
-            icon: <Trophy size={16} />,
-            label: `${trophyRichGroups} with Platinums`,
-          },
-        ]}
+        action={isSignedIn && isAdmin ? <Button href="/games/new" size="sm">Add game</Button> : undefined}
       />
 
       <CatalogFilterPanel
-        showClear={Boolean(searchQuery || platformId || hasAchievements !== "all")}
+        clearLabel="Clear filters"
+        showClear={Boolean(searchQuery || platformId || hasAchievements !== "all" || orderBy !== DEFAULT_ORDER)}
         onClear={() => {
           setSearchQuery("");
           setPlatformId("");
           setHasAchievements("all");
-          setOrderBy("TITLE_ASC");
+          setOrderBy(DEFAULT_ORDER);
         }}
       >
         <CatalogFilterRow>
@@ -218,12 +194,12 @@ export default function GamesPage() {
 
       <QueryState
         isLoading={loading && (!rawGames || rawGames.length === 0)}
-        skeleton={<PageSkeleton variant="covers" label="Loading games" header={false} count={18} gridClassName={styles.gamesGrid} />}
+        skeleton={<PageSkeleton variant="covers" label="Loading games" header={false} count={18} />}
         error={error}
         errorTitle="Couldn’t load the games catalog"
         errorAction={
           <Button onClick={() => window.location.reload()} variant="secondary">
-            Try Again
+            Try again
           </Button>
         }
         isEmpty={!loading && (!rawGames || rawGames.length === 0)}
@@ -250,7 +226,7 @@ export default function GamesPage() {
           />
         }
       >
-        <div className={styles.gamesGrid}>
+        <div className={coverGridClass}>
           {gameGroups.map((group) =>
             group.games.length === 1 ? (
               <GameCard
@@ -278,17 +254,17 @@ export default function GamesPage() {
         </div>
 
         {hasMore && (
-          <div className={styles.loadMore}>
+          <div className="mt-10 flex justify-center">
             <Button
               onClick={handleLoadMore}
               variant="secondary"
               loading={loading}
             >
-              Load More Games
+              Load more
             </Button>
           </div>
         )}
       </QueryState>
-    </div>
+    </PageShell>
   );
 }

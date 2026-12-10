@@ -18,6 +18,8 @@ export function CardCover({ src, title }: { src?: string | null; title: string }
   );
 }
 
+export const coverGridClass = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-6";
+
 export const cardLinkClass =
   "group block min-w-0 rounded-sm focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 export const cardTitleClass =
