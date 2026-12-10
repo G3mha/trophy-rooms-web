@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDisplayName } from "@/lib/avatar-utils";
+import { formatTimeAgo } from "@/lib/format";
 
 export interface RecentPlatinum {
   id: string;
@@ -8,8 +9,6 @@ export interface RecentPlatinum {
   gameTitle: string;
   earnedAt: string;
 }
-
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 export function RecentPlatinums({ items }: { items: RecentPlatinum[] }) {
   if (items.length === 0) return null;
@@ -39,7 +38,7 @@ export function RecentPlatinums({ items }: { items: RecentPlatinum[] }) {
               <span className="font-semibold">{item.gameTitle}</span>
             </p>
             <time dateTime={item.earnedAt} className="shrink-0 text-[13px] tabular-nums text-fg-3">
-              {shortDate(item.earnedAt)}
+              {formatTimeAgo(item.earnedAt)}
             </time>
           </li>
         ))}
