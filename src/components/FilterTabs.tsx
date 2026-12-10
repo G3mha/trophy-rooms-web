@@ -21,6 +21,8 @@ interface FilterTabsProps<T extends string> {
   iconSize?: number;
   /** Additional CSS class for the container */
   className?: string;
+  /** Names the tab row for assistive tech */
+  label?: string;
 }
 
 export function FilterTabs<T extends string>({
@@ -29,10 +31,14 @@ export function FilterTabs<T extends string>({
   onChange,
   iconSize = 16,
   className,
+  label,
 }: FilterTabsProps<T>) {
   return (
     <div className={cn("border-b border-line", className)}>
-      <div className="-mb-px flex gap-6 overflow-x-auto">
+      <div
+        className="-mb-px flex gap-6 overflow-x-auto"
+        {...(label ? { role: "group", "aria-label": label } : {})}
+      >
         {tabs.map((tab) => {
           const TabIcon = tab.icon;
           const isActive = value === tab.value;

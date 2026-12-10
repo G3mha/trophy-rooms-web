@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Disc, Package, BookOpen, Gift, Lock, Pencil, Trash2 } from "lucide-react";
-import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
+import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
 export type GameRegion = "NTSC_U" | "PAL" | "NTSC_J" | "OTHER";
 
@@ -35,9 +35,6 @@ interface CollectionItemCardProps {
   onEdit?: () => void;
   onRemove?: () => void;
 }
-
-const actionClass =
-  "rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 export function CollectionItemCard({
   title,
@@ -93,12 +90,12 @@ export function CollectionItemCard({
       {(onEdit || onRemove) && (
         <div className="mt-1 -ml-1 flex gap-1">
           {onEdit && (
-            <button className={actionClass} onClick={onEdit} title="Edit" aria-label="Edit">
+            <button className={cardActionClass} onClick={onEdit} title="Edit" aria-label="Edit">
               <Pencil size={14} />
             </button>
           )}
           {onRemove && (
-            <button className={actionClass} onClick={onRemove} title="Remove" aria-label="Remove">
+            <button className={cardActionClass} onClick={onRemove} title="Remove" aria-label="Remove">
               <Trash2 size={14} />
             </button>
           )}

@@ -25,3 +25,5 @@ export const cardLinkClass =
 export const cardTitleClass =
   "mt-2.5 line-clamp-2 text-sm font-medium text-fg decoration-line-strong underline-offset-4 group-hover:underline group-focus-visible:underline";
 export const cardSubClass = "truncate text-[13px] text-fg-3";
+export const cardActionClass =
+  "rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
