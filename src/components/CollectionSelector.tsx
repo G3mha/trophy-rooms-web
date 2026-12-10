@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
@@ -80,6 +80,7 @@ export function CollectionSelector({
 }: CollectionSelectorProps) {
   const { isSignedIn } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   // Form state
   const [platformId, setPlatformId] = useState<string>("");
@@ -204,7 +205,7 @@ export function CollectionSelector({
           sideOffset={4}
           className="isolate z-50 outline-none"
         >
-          <Popover.Popup className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--available-height)] overflow-y-auto rounded-lg border border-line bg-surface p-4 text-fg shadow-[0_12px_32px_rgba(0,0,0,0.5)] outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0">
+          <Popover.Popup ref={popupRef} initialFocus={popupRef} className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--available-height)] overflow-y-auto rounded-lg border border-line bg-surface p-4 text-fg shadow-[0_12px_32px_rgba(0,0,0,0.5)] outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0">
             {isInCollection && (
               <div className="mb-4 flex flex-col border-b border-line pb-2">
                 <p className="mb-1 flex items-center gap-2 text-sm text-fg-2">
