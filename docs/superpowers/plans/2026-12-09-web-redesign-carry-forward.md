@@ -48,8 +48,42 @@ These were triaged as safe to wait. Pick each up when its page or component is r
 
 - The trophy list sorts "By tier" by default, with "A to Z" as the other option. The backend has no stored list position and returns each list sorted by title. On 2026-12-10 the owner chose to keep "By tier" as the default, so don't add official list order (a position column plus importer changes) unless they ask.
 - `useTrophyTick` writes the browser's clock as `earnedAt` after a successful tick instead of the server's value, and "Your copy" shows a stale "Last trophy" until reload.
-- Recent platinums on home show dates with no year. Use the relative format `ActivityFeedEntry` uses.
+- Recent platinums on home show dates with no year. Use the relative format `ActivityFeedEntry` uses. (Closed by Plan 4.)
 - The DLC page still selects no `earnedAt`, so its earned rows say "Earned" with no date. Add it when the DLC page is rebuilt.
+
+## Left by Plan 4 (player pages, landed 2026-12-10 as c312c0b..960bb5c)
+
+**Do first in Plan 5:**
+- **Title links break on hyphens and punctuation.**
+  - `/games/title/[slug]` turns every `-` back into a space and looks the game up by exact title.
+  - So links built with `titleSlug()` (activity feed, progress cards) fail for titles like "Spider-Man 2".
+  - Links that pass the database slug (recent activity, pinned lists) fail for titles with punctuation, like "Watch Dogs: Legion".
+  - Fix: look the family up with `gameFamilyBySlug`, and have the activity queries return the family slug.
+- **Shared section heading.** The heading-row and underline-link class strings are copied in several pages and components. Make one shared section heading before more pages copy them.
+
+**Smaller items:**
+- **Removing an item drops keyboard focus to the page** on library, collection, buylist and journal, because the card disappears. `removing` also disables every remove button while one request runs.
+- **Error states:**
+  - On error, the library's status tabs show 0 counts.
+  - "Try again" on collection and buylist refetches only the list, not the counts.
+  - Retrying shows no loading cue.
+- **Profile pages:**
+  - The `profile` skeleton doesn't match the new header, so the page shifts on load.
+  - On a profile with no Platinums, the header's "Games" and the "In progress" count show the same number.
+  - The Share icon button is 4px taller than Edit profile.
+- **Journal:**
+  - The history has no headings (the day labels are spans).
+  - The steppers never disable at 15 or 1440 minutes.
+  - The "Other" date input is named only by `aria-label`.
+- **Search:** "Searching..." and "No results" are `role="status"` nodes mounted with their text already in them, so some screen readers won't announce them. No plan rebuilds the header, so fix it in place.
+- **Code tidying:**
+  - `ActivityFeedEntry` takes unused `id`, `achievementId` and `gameId` props.
+  - The leaderboard's internal tab values (`trophies`, `achievements`) no longer match their labels.
+  - `GET_MY_GAMES_BY_STATUS` fetches fields nothing reads.
+- **Layout:**
+  - The dashboard skeleton's heading is one bar on phones, while the real heading wraps to two lines.
+  - Scrolling tab rows show a scrollbar in browsers with classic scrollbars.
+- **The preview harness was deleted.** Plan 4's Task 1 describes how to rebuild it. It renders a real page with a fake Apollo link keyed by operation name, plus a faked `AuthContext`, which `src/lib/auth.tsx` exports for this. It ignores query variables, so check server-side filtering by reading the code.
 
 ## Process notes for the next plans
 
