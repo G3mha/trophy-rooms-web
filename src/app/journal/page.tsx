@@ -339,7 +339,11 @@ export default function JournalPage() {
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={logging || !selectedGameId}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={logging || !selectedGameId || (dayChoice === "other" && !customDate)}
+          >
             Log {formatMinutes(minutes)}
           </Button>
         </form>
