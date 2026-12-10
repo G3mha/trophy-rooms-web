@@ -14,6 +14,7 @@ import {
   PageShell,
   PageSkeleton,
   EmptyState,
+  ErrorState,
   Button,
   CollectionItemCard,
   AddToCollectionModal,
@@ -122,7 +123,7 @@ export default function CollectionPage() {
     queryVariables.isComplete = true;
   }
 
-  const { data, previousData, loading } = useQuery(GET_MY_COLLECTION, {
+  const { data, previousData, loading, error, refetch } = useQuery(GET_MY_COLLECTION, {
     variables: queryVariables,
     skip: !isSignedIn,
   });
@@ -203,7 +204,9 @@ export default function CollectionPage() {
     <PageShell className="py-10">
       <CatalogHero
         title="My Collection"
-        titleMeta={stats.totalItems === 1 ? "1 item" : `${stats.totalItems} items`}
+        titleMeta={
+          statsData ? (stats.totalItems === 1 ? "1 item" : `${stats.totalItems} items`) : undefined
+        }
       />
 
       <div className="mb-6 flex flex-wrap gap-x-8 border-b border-line">
@@ -223,7 +226,16 @@ export default function CollectionPage() {
         />
       </div>
 
-      {items.length > 0 ? (
+      {error ? (
+        <ErrorState
+          title="Couldn’t load your collection"
+          action={
+            <Button onClick={() => refetch()} variant="secondary">
+              Try again
+            </Button>
+          }
+        />
+      ) : items.length > 0 ? (
         <div className={coverGridClass}>
           {items.map((item) => {
             const subject = itemSubject(item);
