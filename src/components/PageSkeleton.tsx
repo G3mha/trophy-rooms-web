@@ -1,8 +1,8 @@
 import { Skeleton } from "./Skeleton";
-import styles from "./PageSkeleton.module.css";
+import { cn } from "@/lib/utils";
 
 type PageSkeletonProps = {
-  // covers: game cover grid; cards: wide cards with a cover banner on top;
+  // covers: game cover grid; cards: covers with two text lines under each;
   // rows: stacked list or table rows; detail: one game, bundle or DLC;
   // profile: a user's header card
   variant: "covers" | "cards" | "rows" | "detail" | "profile";
@@ -16,15 +16,27 @@ type PageSkeletonProps = {
 
 const DEFAULT_COUNT = { covers: 12, cards: 6, rows: 8, detail: 4, profile: 4 };
 
+const COVERS_GRID = "grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6";
+const CARDS_GRID = "grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4";
+
 function Row() {
   return (
-    <div className={styles.row}>
-      <Skeleton className={styles.avatar} />
-      <div className={styles.lines}>
-        <Skeleton className={styles.line} />
-        <Skeleton className={styles.lineShort} />
+    <div className="flex h-[52px] items-center gap-3 border-b border-line">
+      <Skeleton className="size-8 flex-none" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <Skeleton className="h-3 w-full max-w-[260px]" />
+        <Skeleton className="h-2.5 w-[40%]" />
       </div>
-      <Skeleton className={styles.rowEnd} />
+    </div>
+  );
+}
+
+function Rows({ items }: { items: number[] }) {
+  return (
+    <div className="flex flex-col border-t border-line">
+      {items.map((i) => (
+        <Row key={i} />
+      ))}
     </div>
   );
 }
@@ -40,86 +52,63 @@ export function PageSkeleton({
   const items = Array.from({ length: count }, (_, i) => i);
 
   return (
-    <div className={styles.page} role="status" aria-label={label}>
+    <div
+      className="flex w-full flex-col gap-6"
+      role="status"
+      aria-label={label}
+    >
       {header && (
-        <div className={styles.header}>
-          <Skeleton className={styles.heading} />
-          <Skeleton className={styles.subheading} />
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-9 w-[min(320px,80%)]" />
+          <Skeleton className="h-3.5 w-[min(460px,95%)]" />
         </div>
       )}
 
       {variant === "covers" && (
-        <div className={gridClassName ?? styles.covers}>
+        <div className={cn(COVERS_GRID, gridClassName)}>
           {items.map((i) => (
-            <div key={i} className={styles.coverCard}>
-              <Skeleton className={styles.cover} />
-              <div className={styles.cardBody}>
-                <Skeleton className={styles.line} />
-                <Skeleton className={styles.lineShort} />
-              </div>
-            </div>
+            <Skeleton key={i} className="aspect-[3/4] w-full" />
           ))}
         </div>
       )}
 
       {variant === "cards" && (
-        <div className={gridClassName ?? styles.cards}>
+        <div className={cn(CARDS_GRID, gridClassName)}>
           {items.map((i) => (
-            <div key={i} className={styles.card}>
-              <Skeleton className={styles.banner} />
-              <div className={styles.cardBody}>
-                <Skeleton className={styles.line} />
-                <Skeleton className={styles.lineShort} />
-                <Skeleton className={styles.lineShort} />
-              </div>
+            <div key={i} className="flex flex-col gap-2">
+              <Skeleton className="aspect-[3/4] w-full" />
+              <Skeleton className="h-3 w-full max-w-[200px]" />
+              <Skeleton className="h-2.5 w-[55%]" />
             </div>
           ))}
         </div>
       )}
 
-      {variant === "rows" && (
-        <div className={styles.rows}>
-          {items.map((i) => (
-            <Row key={i} />
-          ))}
-        </div>
-      )}
+      {variant === "rows" && <Rows items={items} />}
 
       {variant === "profile" && (
         <>
-          <div className={styles.profile}>
-            <Skeleton className={styles.profileAvatar} />
-            <div className={styles.profileInfo}>
-              <Skeleton className={styles.subheading} />
-              <Skeleton className={styles.lineShort} />
-              <Skeleton className={styles.profileStats} />
+          <div className="flex flex-col items-center gap-5 sm:flex-row">
+            <Skeleton className="size-20 flex-none rounded-full" />
+            <div className="flex min-w-0 flex-col items-center gap-3 sm:items-start">
+              <Skeleton className="h-6 w-[200px]" />
+              <Skeleton className="h-3 w-[280px] max-w-full" />
             </div>
           </div>
-          <div className={styles.rows}>
-            {items.map((i) => (
-              <Row key={i} />
-            ))}
-          </div>
+          <Rows items={items} />
         </>
       )}
 
       {variant === "detail" && (
         <>
-          <div className={styles.detail}>
-            <Skeleton className={styles.detailCover} />
-            <div className={styles.detailInfo}>
-              <Skeleton className={styles.heading} />
-              <Skeleton className={styles.line} />
-              <Skeleton className={styles.line} />
-              <Skeleton className={styles.lineShort} />
-              <Skeleton className={styles.button} />
+          <div className="flex flex-col gap-6 sm:flex-row">
+            <Skeleton className="aspect-[3/4] w-[200px] max-w-full flex-none" />
+            <div className="flex min-w-0 flex-1 flex-col gap-3 pt-2">
+              <Skeleton className="h-9 w-[min(320px,80%)]" />
+              <Skeleton className="h-3.5 w-[min(260px,70%)]" />
             </div>
           </div>
-          <div className={styles.rows}>
-            {items.map((i) => (
-              <Row key={i} />
-            ))}
-          </div>
+          <Rows items={items} />
         </>
       )}
     </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import styles from "./ExpandableText.module.css";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface ExpandableTextProps {
   text: string;
@@ -51,10 +52,13 @@ export function ExpandableText({
   if (!text) return null;
 
   return (
-    <div className={`${styles.container} ${className}`}>
+    <div className={cn("w-full", className)}>
       <p
         ref={textRef}
-        className={`${styles.text} ${!isExpanded && needsExpansion ? styles.collapsed : ""}`}
+        className={cn(
+          "whitespace-pre-line text-sm leading-relaxed text-fg-2",
+          !isExpanded && needsExpansion && "overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical]"
+        )}
         style={
           !isExpanded && needsExpansion
             ? { WebkitLineClamp: maxLines }
@@ -64,13 +68,14 @@ export function ExpandableText({
         {text}
       </p>
       {needsExpansion && (
-        <button
+        <Button
           type="button"
-          className={styles.toggleButton}
+          variant="link"
+          className="mt-2 h-auto p-0 text-[13px] font-medium text-fg-2"
           onClick={() => setIsExpanded(!isExpanded)}
         >
           {isExpanded ? "Show less" : "Read more"}
-        </button>
+        </Button>
       )}
     </div>
   );
