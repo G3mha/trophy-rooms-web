@@ -34,7 +34,7 @@ export function FilterTabs<T extends string>({
   label,
 }: FilterTabsProps<T>) {
   return (
-    <div className={cn("border-b border-line", className)}>
+    <div className={cn("min-w-0 border-b border-line", className)}>
       <div
         className="-mb-px flex gap-6 overflow-x-auto"
         {...(label ? { role: "group", "aria-label": label } : {})}
