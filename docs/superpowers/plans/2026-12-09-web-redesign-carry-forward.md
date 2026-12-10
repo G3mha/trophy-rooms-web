@@ -26,7 +26,7 @@ These were triaged as safe to wait. Pick each up when its page or component is r
 - Input focus styles vary: Input, Select and the filter fields add `focus:border-fg` under the ring, and `GlobalSearch` doesn't. The hero search uses `rounded-lg` where inputs should use `rounded-md`. Pick one style.
 - `ExpandableText`'s link-style toggle only underlines on hover. Decide when it's reused for the game description.
 
-**Plan 4 (remaining pages and cleanup):**
+**Plan 4 (remaining pages and cleanup):** Plan 4 was later split into Plans 4, 5 and 6. Its plan doc (`2026-12-10-web-redesign-4-player-pages.md`) says which plan closes each item below.
 - `buylist/page.module.css`: hover `transform: scale()` (lines 58 and 63), plus a white icon on `--tint-positive` hover at about 2.6:1 contrast (lines 279-282).
 - `.allComplete` and similar blocks in the `trophy-room` and `users/[id]` page modules still use gradients.
 - `ProfileHeader.module.css:60` and `ProfileShowcases.module.css:25` still have hardcoded brass gradients.
