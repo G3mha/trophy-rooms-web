@@ -32,7 +32,7 @@ function CatalogHero({ title, titleMeta, action, stats = [] }: CatalogHeroProps)
     <header className="mb-6 border-b border-line pb-6">
       <div className="flex items-baseline justify-between gap-4">
         <div className="flex min-w-0 items-baseline gap-3">
-          <h1 className="heading-display min-w-0 truncate pb-1 text-[32px] text-fg sm:text-[40px]">
+          <h1 className="heading-display min-w-0 break-words pb-1 text-[32px] text-fg sm:text-[40px]">
             {title}
           </h1>
           {titleMeta ? (
