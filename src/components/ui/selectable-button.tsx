@@ -19,11 +19,10 @@ const SelectableButton = React.forwardRef<
       ref={ref}
       type="button"
       className={cn(
-        "flex items-center gap-2 px-3 py-2 text-sm text-left rounded-[var(--border-radius)] cursor-pointer transition-colors",
+        "flex items-center gap-2 px-3 py-2 text-sm text-left rounded-md cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         selected
-          ? "bg-[rgba(230,0,18,0.15)] border border-[var(--nintendo-red)]"
-          : "bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:border-[var(--border-color-hover)]",
-        "text-[var(--text-primary)]",
+          ? "border border-fg text-fg"
+          : "border border-line-strong text-fg-2 hover:text-fg",
         className
       )}
       {...props}
@@ -31,11 +30,7 @@ const SelectableButton = React.forwardRef<
       {icon && <span className="shrink-0">{icon}</span>}
       <span className="flex-1">{children}</span>
       {selected && (
-        <Check
-          size={16}
-          className="shrink-0"
-          style={{ color: "var(--nintendo-red)" }}
-        />
+        <Check size={16} className="shrink-0 text-fg" />
       )}
     </button>
   );

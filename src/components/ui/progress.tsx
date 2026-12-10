@@ -33,7 +33,7 @@ function ProgressTrack({
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-2 w-full items-center overflow-hidden rounded-full bg-[var(--bg-secondary)]",
+        "relative flex h-1 w-full items-center overflow-hidden rounded-full bg-white/8",
         className
       )}
       data-slot="progress-track"
@@ -50,7 +50,7 @@ function ProgressIndicator({
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
       className={cn(
-        "h-full rounded-full bg-gradient-to-r from-[var(--nintendo-red)] to-[var(--nintendo-red-light)] transition-all",
+        "h-full rounded-full bg-fg transition-[width] duration-150",
         className
       )}
       {...props}
@@ -64,7 +64,7 @@ function ProgressLabel({
 }: ProgressPrimitive.Label.Props) {
   return (
     <ProgressPrimitive.Label
-      className={cn("text-sm font-medium text-[var(--text-primary)]", className)}
+      className={cn("text-sm font-medium text-fg", className)}
       data-slot="progress-label"
       {...props}
     />
@@ -78,7 +78,7 @@ function ProgressValue({
   return (
     <ProgressPrimitive.Value
       className={cn(
-        "ml-auto text-sm text-[var(--text-secondary)] tabular-nums",
+        "ml-auto text-sm text-fg-2 tabular-nums",
         className
       )}
       data-slot="progress-value"

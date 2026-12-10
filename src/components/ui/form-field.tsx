@@ -36,23 +36,23 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label className="flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] text-[var(--text-primary)]">
+      <label className="flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] text-fg">
         <span>{label}</span>
         {required && (
-          <span className="text-[var(--nintendo-red)]" aria-hidden="true">
+          <span className="text-fg-2" aria-hidden="true">
             *
           </span>
         )}
       </label>
       {children}
       {hint && !error && (
-        <span className="text-[13px] leading-5 text-[var(--text-muted)]">
+        <span className="text-[13px] leading-5 text-fg-3">
           {hint}
         </span>
       )}
       {error && (
         <span
-          className="text-[13px] font-medium leading-5 text-[#ff8a94]"
+          className="text-[13px] font-medium leading-5 text-destructive"
           aria-live="polite"
         >
           {error}

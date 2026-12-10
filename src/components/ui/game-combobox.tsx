@@ -84,8 +84,8 @@ export function GameCombobox({
     <div ref={containerRef} className="relative">
       <div
         className={cn(
-          "flex h-12 w-full items-center gap-2 rounded-[var(--border-radius)] border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3 text-base text-[var(--text-primary)] transition-colors cursor-pointer",
-          isOpen && "border-[var(--nintendo-red)] shadow-[inset_0_0_0_1px_var(--nintendo-red)]",
+          "flex h-12 w-full items-center gap-2 rounded-md border border-line-strong bg-transparent px-4 py-3 text-base text-fg transition-colors duration-150 cursor-pointer",
+          isOpen && "border-fg",
           disabled && "cursor-not-allowed opacity-50"
         )}
         onClick={() => {
@@ -95,7 +95,7 @@ export function GameCombobox({
           }
         }}
       >
-        <Search className="size-4 text-[var(--text-muted)] shrink-0" />
+        <Search className="size-4 text-fg-3 shrink-0" />
         {isOpen ? (
           <input
             ref={inputRef}
@@ -106,14 +106,14 @@ export function GameCombobox({
               onSearchChange?.(e.target.value);
             }}
             placeholder={placeholder}
-            className="flex-1 bg-transparent outline-none placeholder:text-[var(--text-muted)]"
+            className="flex-1 bg-transparent outline-none placeholder:text-fg-3"
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
           <span
             className={cn(
               "flex-1 truncate",
-              !selectedGame && "text-[var(--text-muted)]"
+              !selectedGame && "text-fg-3"
             )}
           >
             {selectedGame ? selectedGame.title : placeholder}
@@ -123,17 +123,17 @@ export function GameCombobox({
           <button
             type="button"
             onClick={handleClear}
-            className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="shrink-0 text-fg-3 hover:text-fg"
           >
             <X className="size-4" />
           </button>
         ) : (
-          <ChevronDown className="size-4 text-[var(--text-muted)] shrink-0" />
+          <ChevronDown className="size-4 text-fg-3 shrink-0" />
         )}
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-[var(--border-radius)] border border-[var(--border-color)] bg-[var(--bg-card)] p-1 shadow-lg">
+        <div className="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-lg border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
           {loading && filteredGames.length === 0 ? (
             <div role="status" aria-label="Loading games" className="py-1">
               {[0, 1, 2].map((i) => (
@@ -144,7 +144,7 @@ export function GameCombobox({
               ))}
             </div>
           ) : filteredGames.length === 0 ? (
-            <div className="px-3 py-6 text-center text-sm text-[var(--text-muted)]">
+            <div className="px-3 py-6 text-center text-sm text-fg-3">
               {onSearchChange && search.trim() === "" ? "Type to search games" : "No games found"}
             </div>
           ) : (
@@ -152,8 +152,8 @@ export function GameCombobox({
               <div
                 key={game.id}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 cursor-pointer rounded-md transition-colors hover:bg-[var(--bg-card-hover)]",
-                  game.id === value && "bg-[var(--bg-card-hover)]"
+                  "flex items-center gap-3 px-3 py-2 cursor-pointer rounded-sm transition-colors hover:bg-white/5",
+                  game.id === value && "bg-white/5"
                 )}
                 onClick={() => handleSelect(game.id)}
               >
@@ -167,7 +167,7 @@ export function GameCombobox({
                     {game.title}
                   </div>
                   {game.platform?.name && (
-                    <div className="text-xs text-[var(--text-muted)] truncate">
+                    <div className="text-xs text-fg-3 truncate">
                       {game.platform.name}
                     </div>
                   )}

@@ -118,7 +118,7 @@ export function PlatformPicker({
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-3 pointer-events-none"
           />
           <Input
             placeholder={searchPlaceholder}
@@ -130,7 +130,7 @@ export function PlatformPicker({
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-fg-3 hover:text-fg"
             >
               <X size={14} />
             </button>
@@ -145,7 +145,7 @@ export function PlatformPicker({
         {Object.entries(groupedPlatforms).map(([group, platforms]) => (
           <div key={group || "all"}>
             {grouped && group && (
-              <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5 mt-2 first:mt-0">
+              <div className="text-xs font-medium text-fg-3 mb-1.5 mt-2 first:mt-0">
                 {group}
               </div>
             )}
@@ -162,7 +162,7 @@ export function PlatformPicker({
         ))}
 
         {filteredPlatforms.length === 0 && (
-          <div className="text-sm text-muted-foreground text-center py-4">
+          <div className="text-sm text-fg-3 text-center py-4">
             {search ? `No platforms matching "${search}"` : "No platforms available"}
           </div>
         )}
