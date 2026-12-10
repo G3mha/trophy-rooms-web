@@ -148,6 +148,12 @@ export function GlobalSearch({
     setSelectedIndex(-1);
   }, [results]);
 
+  // Keep the highlighted result visible inside the scrolling popup
+  useEffect(() => {
+    if (selectedIndex < 0) return;
+    document.getElementById(`${listboxId}-option-${selectedIndex}`)?.scrollIntoView({ block: "nearest" });
+  }, [selectedIndex, listboxId]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!isOpen) return;
 
