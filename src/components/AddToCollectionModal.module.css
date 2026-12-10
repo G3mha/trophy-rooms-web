@@ -273,7 +273,7 @@
 }
 
 .submitButton:hover:not(:disabled) {
-  background: var(--nintendo-red-hover);
+  background: var(--nintendo-red-dark);
 }
 
 .submitButton:disabled {
