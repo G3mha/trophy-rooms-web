@@ -156,30 +156,38 @@ export default function JournalPage() {
       toast.error("Pick a game first");
       return;
     }
-    const result = await logPlaySession({
-      variables: {
-        input: {
-          gameId: selectedGameId,
-          playedOn: `${playedOn()}T00:00:00.000Z`,
-          minutes,
-          notes: notes.trim() || null,
+    try {
+      const result = await logPlaySession({
+        variables: {
+          input: {
+            gameId: selectedGameId,
+            playedOn: `${playedOn()}T00:00:00.000Z`,
+            minutes,
+            notes: notes.trim() || null,
+          },
         },
-      },
-    });
-    if (result.data?.logPlaySession?.success) {
-      toast.success(`Logged ${formatMinutes(minutes)}`);
-      setNotes("");
-      refetch();
-    } else {
-      toast.error(result.data?.logPlaySession?.error?.message ?? "Failed to log session");
+      });
+      if (result.data?.logPlaySession?.success) {
+        toast.success(`Logged ${formatMinutes(minutes)}`);
+        setNotes("");
+        refetch();
+      } else {
+        toast.error(result.data?.logPlaySession?.error?.message ?? "Failed to log session");
+      }
+    } catch {
+      toast.error("Failed to log session");
     }
   };
 
   const handleDelete = async (id: string) => {
-    const result = await deletePlaySession({ variables: { id } });
-    if (result.data?.deletePlaySession?.success) {
-      refetch();
-    } else {
+    try {
+      const result = await deletePlaySession({ variables: { id } });
+      if (result.data?.deletePlaySession?.success) {
+        refetch();
+      } else {
+        toast.error("Failed to delete session");
+      }
+    } catch {
       toast.error("Failed to delete session");
     }
   };
