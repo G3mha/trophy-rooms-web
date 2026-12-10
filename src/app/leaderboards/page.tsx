@@ -3,14 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import {
-  Trophy,
-  Gamepad2,
-  Zap,
-  LucideIcon,
-  Crown,
-  Medal,
-} from "lucide-react";
+import { Trophy, Medal, Gamepad2, Zap, type LucideIcon } from "lucide-react";
 import {
   GET_LEADERBOARD_BY_TROPHIES,
   GET_LEADERBOARD_BY_ACHIEVEMENTS,
@@ -18,13 +11,16 @@ import {
   GET_FASTEST_COMPLETIONS,
   GET_ME,
 } from "@/graphql/queries";
+import Link from "next/link";
 import {
   PageSkeleton,
   LeaderboardEntry,
   FastestCompletionEntry,
+  CatalogHero,
+  EmptyState,
+  FilterTabs,
+  PageShell,
 } from "@/components";
-import { getDisplayName } from "@/lib/avatar-utils";
-import styles from "./page.module.css";
 
 type LeaderboardTab =
   | "trophies"
@@ -50,36 +46,11 @@ interface FastestCompletionData {
   completedAt: string;
 }
 
-const TABS: {
-  id: LeaderboardTab;
-  label: string;
-  Icon: LucideIcon;
-  description: string;
-}[] = [
-  {
-    id: "trophies",
-    label: "Top Completionists",
-    Icon: Trophy,
-    description: "Most 100% game completions",
-  },
-  {
-    id: "achievements",
-    label: "Trophy Hunters",
-    Icon: Trophy,
-    description: "Most trophies earned",
-  },
-  {
-    id: "games",
-    label: "Game Explorers",
-    Icon: Gamepad2,
-    description: "Most unique games played",
-  },
-  {
-    id: "fastest",
-    label: "Speedrunners",
-    Icon: Zap,
-    description: "Fastest 100% completions",
-  },
+const TABS: { value: LeaderboardTab; label: string; icon: LucideIcon }[] = [
+  { value: "trophies", label: "Platinums", icon: Trophy },
+  { value: "achievements", label: "Trophies", icon: Medal },
+  { value: "games", label: "Games", icon: Gamepad2 },
+  { value: "fastest", label: "Fastest Platinum", icon: Zap },
 ];
 
 // Trophies show as a trophy icon; the word stays for screen readers
@@ -177,123 +148,66 @@ export default function LeaderboardsPage() {
     }
   };
 
-  const currentTab = TABS.find((t) => t.id === activeTab)!;
+  const currentTab = TABS.find((t) => t.value === activeTab)!;
   const leaderboardData = getLeaderboardData();
   const loading = isLoading();
-  const podium = leaderboardData?.slice(0, 3) || [];
   const currentUserId = meData?.me?.id;
 
   return (
-    <div className={styles.container}>
-      <header className={styles.hero}>
-        <div className={styles.heroLead}>
-          <h1 className={styles.title}>Leaderboards</h1>
-        </div>
-      </header>
+    <PageShell className="py-10">
+      <CatalogHero title="Leaderboards" />
 
-      <nav className={styles.tabNav}>
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ""}`}
-          >
-            <tab.Icon className={styles.tabIcon} size={18} />
-            <span className={styles.tabLabel}>{tab.label}</span>
-          </button>
-        ))}
-      </nav>
+      <FilterTabs label="Board" className="mb-2" tabs={TABS} value={activeTab} onChange={setActiveTab} />
 
-      <div className={styles.tabDescription}>
-        <currentTab.Icon className={styles.descriptionIcon} size={18} />
-        <span>{currentTab.description}</span>
-      </div>
-
-      {!loading && podium.length > 0 && (
-        <section className={styles.podiumSection}>
-          <div className={styles.podiumHeader}>
-            <h2 className={styles.sectionTitle}>Current Podium</h2>
-          </div>
-          <div className={styles.podiumGrid}>
-            {podium.map((entry, index) => (
-              <div
-                key={`${activeTab}-podium-${entry.userId}-${index}`}
-                className={styles.podiumCard}
-              >
-                <div className={styles.podiumRankWrap}>
-                  {index === 0 ? <Crown size={18} /> : <Medal size={18} />}
-                  <span className={styles.podiumRank}>#{index + 1}</span>
-                </div>
-                <h3 className={styles.podiumName}>
-                  {getDisplayName(entry.userName, entry.userId)}
-                </h3>
-                {"value" in entry && (
-                  <p className={styles.podiumValue}>
-                    {entry.value} {labelFor(VALUE_LABELS[activeTab], entry.value)}
-                  </p>
-                )}
-                {"completionTimeHours" in entry && (
-                  <p className={styles.podiumValue}>
-                    {entry.completionTimeHours.toFixed(1)}h completion
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+      {loading ? (
+        <PageSkeleton variant="rows" label="Loading leaderboard" header={false} count={10} />
+      ) : !leaderboardData || leaderboardData.length === 0 ? (
+        <EmptyState icon={<currentTab.icon />} title="No entries yet" />
+      ) : activeTab === "fastest" ? (
+        <ul className="divide-y divide-line">
+          {(leaderboardData as FastestCompletionData[]).map((entry) => (
+            <FastestCompletionEntry
+              key={`${entry.userId}-${entry.gameId}`}
+              rank={entry.rank}
+              userId={entry.userId}
+              userName={entry.userName}
+              gameId={entry.gameId}
+              gameTitle={entry.gameTitle}
+              completionTimeHours={entry.completionTimeHours}
+              completedAt={entry.completedAt}
+              highlight={entry.userId === currentUserId}
+            />
+          ))}
+        </ul>
+      ) : (
+        <ul className="divide-y divide-line">
+          {(leaderboardData as LeaderboardEntryData[]).map((entry) => (
+            <LeaderboardEntry
+              key={entry.userId}
+              rank={entry.rank}
+              userId={entry.userId}
+              userName={entry.userName}
+              value={entry.value}
+              valueLabel={labelFor(VALUE_LABELS[activeTab], entry.value)}
+              secondaryValue={entry.secondaryValue}
+              secondaryLabel={labelFor(SECONDARY_LABELS[activeTab], entry.secondaryValue)}
+              highlight={entry.userId === currentUserId}
+            />
+          ))}
+        </ul>
       )}
-
-      <section className={styles.leaderboardSection}>
-        {loading ? (
-          <PageSkeleton variant="rows" label="Loading leaderboard" header={false} count={10} />
-        ) : !leaderboardData || leaderboardData.length === 0 ? (
-          <div className={styles.emptyState}>
-            <currentTab.Icon className={styles.emptyIcon} size={48} />
-            <h3 className={styles.emptyTitle}>No entries yet</h3>
-            <p className={styles.emptyText}>
-              Be the first to climb this leaderboard!
-            </p>
-          </div>
-        ) : activeTab === "fastest" ? (
-          <div className={styles.leaderboardList}>
-            {(leaderboardData as FastestCompletionData[]).map((entry) => (
-              <FastestCompletionEntry
-                key={`${entry.userId}-${entry.gameId}`}
-                rank={entry.rank}
-                userId={entry.userId}
-                userName={entry.userName}
-                gameId={entry.gameId}
-                gameTitle={entry.gameTitle}
-                completionTimeHours={entry.completionTimeHours}
-                completedAt={entry.completedAt}
-                highlight={entry.userId === currentUserId}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className={styles.leaderboardList}>
-            {(leaderboardData as LeaderboardEntryData[]).map((entry) => (
-              <LeaderboardEntry
-                key={entry.userId}
-                rank={entry.rank}
-                userId={entry.userId}
-                userName={entry.userName}
-                value={entry.value}
-                valueLabel={labelFor(VALUE_LABELS[activeTab], entry.value)}
-                secondaryValue={entry.secondaryValue}
-                secondaryLabel={labelFor(SECONDARY_LABELS[activeTab], entry.secondaryValue)}
-                highlight={entry.userId === currentUserId}
-              />
-            ))}
-          </div>
-        )}
-      </section>
 
       {!isSignedIn && (
-        <div className={styles.signInPrompt}>
-          <p>Sign in to see your rank and compete with others!</p>
-        </div>
+        <p className="mt-6 text-sm text-fg-2">
+          <Link
+            href="/sign-in"
+            className="rounded-sm text-fg underline decoration-line-strong underline-offset-4 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          >
+            Sign in
+          </Link>{" "}
+          to see your rank.
+        </p>
       )}
-    </div>
+    </PageShell>
   );
 }
