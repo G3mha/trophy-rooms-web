@@ -3,21 +3,20 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import {
-  Gamepad2,
-  Trophy,
-  Inbox,
-  Lightbulb,
-  Flame,
-  Users,
-} from "lucide-react";
+import { Gamepad2, Trophy, Inbox } from "lucide-react";
 import {
   GET_ACTIVITY_FEED,
   GET_ME,
   GET_RECENT_TROPHY_ACTIVITY,
 } from "@/graphql/queries";
-import { PageSkeleton, ActivityFeedEntry } from "@/components";
-import styles from "./page.module.css";
+import {
+  PageSkeleton,
+  ActivityFeedEntry,
+  CatalogHero,
+  EmptyState,
+  FilterTabs,
+  PageShell,
+} from "@/components";
 
 type ActivityFilter = "all" | "trophies";
 
@@ -29,7 +28,7 @@ interface ActivityEntry {
   achievementId?: string;
   achievementTitle?: string;
   achievementTier?: "BRONZE" | "SILVER" | "GOLD" | "PLATINUM";
-  gameId: string;
+  gameFamilyId: string;
   gameTitle: string;
   earnedAt: string;
 }
@@ -38,7 +37,7 @@ interface TrophyEntry {
   id: string;
   userId: string;
   userName: string | null;
-  gameId: string;
+  gameFamilyId: string;
   gameTitle: string;
   earnedAt: string;
 }
@@ -74,7 +73,7 @@ export default function ActivityPage() {
       type: "trophy" as const,
       userId: t.userId,
       userName: t.userName,
-      gameId: t.gameId,
+      gameFamilyId: t.gameFamilyId,
       gameTitle: t.gameTitle,
       earnedAt: t.earnedAt,
     }));
@@ -82,92 +81,50 @@ export default function ActivityPage() {
 
   const activityData = getActivityData();
   const currentUserId = meData?.me?.id;
-  const highlightedCount = currentUserId
-    ? activityData.filter((entry) => entry.userId === currentUserId).length
-    : 0;
-  const trophyCount = activityData.filter((entry) => entry.type === "trophy").length;
-  const uniquePlayers = new Set(activityData.map((entry) => entry.userId)).size;
 
   return (
-    <div className={styles.container}>
-      <header className={styles.hero}>
-        <div className={styles.heroLead}>
-          <h1 className={styles.title}>Activity Feed</h1>
-        </div>
+    <PageShell className="py-10">
+      <CatalogHero title="Activity Feed" />
 
-        <div className={styles.filters}>
-          <button
-            onClick={() => setFilter("all")}
-            className={`${styles.filterBtn} ${filter === "all" ? styles.filterActive : ""}`}
-          >
-            <Gamepad2 className={styles.filterIcon} size={16} />
-            All Activity
-          </button>
-          <button
-            onClick={() => setFilter("trophies")}
-            className={`${styles.filterBtn} ${filter === "trophies" ? styles.filterActive : ""}`}
-          >
-            <Trophy className={styles.filterIcon} size={16} />
-            Platinums Only
-          </button>
-        </div>
+      <FilterTabs
+        label="Show"
+        className="mb-2"
+        value={filter}
+        onChange={setFilter}
+        tabs={[
+          { label: "All activity", value: "all", icon: Gamepad2 },
+          { label: "Platinums only", value: "trophies", icon: Trophy },
+        ]}
+      />
 
-        <div className={styles.heroStats}>
-          <div className={styles.heroStat}>
-            <Users size={16} />
-            <span>{uniquePlayers} active players</span>
-          </div>
-          <div className={styles.heroStat}>
-            <Trophy size={16} />
-            <span>{trophyCount} Platinums</span>
-          </div>
-          <div className={styles.heroStat}>
-            <Flame size={16} />
-            <span>{highlightedCount} highlighted for you</span>
-          </div>
-        </div>
-      </header>
-
-      <section className={styles.feedSection}>
-        {loading ? (
-          <PageSkeleton variant="rows" label="Loading activity" header={false} />
-        ) : activityData.length === 0 ? (
-          <div className={styles.emptyState}>
-            <Inbox className={styles.emptyIcon} size={48} />
-            <h3 className={styles.emptyTitle}>No activity yet</h3>
-            <p className={styles.emptyText}>
-              Be the first to earn a trophy!
-            </p>
-          </div>
-        ) : (
-          <div className={styles.feedList}>
-            {activityData.map((entry) => (
-              <ActivityFeedEntry
-                key={entry.id}
-                id={entry.id}
-                type={entry.type}
-                userId={entry.userId}
-                userName={entry.userName}
-                achievementId={entry.achievementId}
-                achievementTitle={entry.achievementTitle}
-                achievementTier={entry.achievementTier}
-                gameId={entry.gameId}
-                gameTitle={entry.gameTitle}
-                earnedAt={entry.earnedAt}
-                highlight={entry.userId === currentUserId}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <div className={styles.infoBanner}>
-        <Lightbulb className={styles.infoIcon} size={18} />
-        <p>
-          Activity shows the latest trophies and Platinums earned by the community.
-          Your own activity is highlighted!
-        </p>
-      </div>
-    </div>
+      {loading ? (
+        <PageSkeleton variant="rows" label="Loading activity" header={false} />
+      ) : activityData.length === 0 ? (
+        <EmptyState
+          icon={<Inbox />}
+          title="No activity yet"
+          description="Be the first to earn a trophy."
+        />
+      ) : (
+        <ul className="divide-y divide-line">
+          {activityData.map((entry) => (
+            <ActivityFeedEntry
+              key={entry.id}
+              id={entry.id}
+              type={entry.type}
+              userId={entry.userId}
+              userName={entry.userName}
+              achievementId={entry.achievementId}
+              achievementTitle={entry.achievementTitle}
+              achievementTier={entry.achievementTier}
+              gameId={entry.gameFamilyId}
+              gameTitle={entry.gameTitle}
+              earnedAt={entry.earnedAt}
+              highlight={entry.userId === currentUserId}
+            />
+          ))}
+        </ul>
+      )}
+    </PageShell>
   );
 }
