@@ -20,7 +20,8 @@ interface AuthState {
   userId: string | null;
 }
 
-const AuthContext = createContext<AuthState>({
+// Preview pages use this to stand in a session.
+export const AuthContext = createContext<AuthState>({
   isLoaded: false,
   isSignedIn: false,
   user: null,
