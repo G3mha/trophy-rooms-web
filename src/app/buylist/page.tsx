@@ -83,6 +83,7 @@ export default function BuylistPage() {
   const [removeFromBuylist, { loading: removing }] = useMutation(
     REMOVE_FROM_BUYLIST,
     {
+      refetchQueries: [{ query: GET_BUYLIST_STATS }],
       onCompleted: () => {
         refetch();
         toast.success("Item removed from buylist.");
