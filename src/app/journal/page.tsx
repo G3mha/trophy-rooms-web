@@ -4,11 +4,21 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { toast } from "sonner";
-import { CalendarClock, Flame, Clock, Minus, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, Minus, Plus, Trash2 } from "lucide-react";
 import { GET_MY_PLAY_JOURNAL, GET_MY_GAMES_BY_STATUS } from "@/graphql/queries";
 import { LOG_PLAY_SESSION, DELETE_PLAY_SESSION } from "@/graphql/mutations";
-import { PageSkeleton, EmptyState, Button, AppImage } from "@/components";
-import styles from "./page.module.css";
+import {
+  PageShell,
+  PageSkeleton,
+  EmptyState,
+  Button,
+  AppImage,
+  CatalogHero,
+  SummaryStats,
+} from "@/components";
+import { CatalogSelectField } from "@/components/CatalogFilterPanel";
+import { cardActionClass } from "@/components/CardCover";
+import { Input } from "@/components/ui/input";
 
 interface PlaySessionData {
   id: string;
@@ -126,7 +136,13 @@ export default function JournalPage() {
     }));
   }, [sessions]);
 
-  if (!isLoaded) return <div className={styles.container}><PageSkeleton variant="rows" label="Loading journal" /></div>;
+  if (!isLoaded) {
+    return (
+      <PageShell className="py-10">
+        <PageSkeleton variant="rows" label="Loading journal" />
+      </PageShell>
+    );
+  }
   if (!isSignedIn) return <RedirectToSignIn />;
 
   const playedOn = () => {
@@ -168,175 +184,211 @@ export default function JournalPage() {
     }
   };
 
+  const playingGames = libraryGames.filter((g) => g.status === "PLAYING");
+  const otherGames = libraryGames.filter((g) => g.status !== "PLAYING");
+  const today = localDayString(new Date());
+
   return (
-    <div className={styles.container}>
-      <h1 style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
-        <CalendarClock size={22} /> Play Journal
-      </h1>
+    <PageShell className="py-10">
+      <CatalogHero title="Play Journal" />
 
       {stats && (
-        <div className={styles.statsRow}>
-          <div className={styles.statTile}>
-            <Flame size={16} color="var(--tint-amber)" />
-            <span className={styles.statValue}>
-              {stats.currentStreakDays} {stats.currentStreakDays === 1 ? "day" : "days"}
-            </span>
-            <span className={styles.statLabel}>Streak</span>
-          </div>
-          <div className={styles.statTile}>
-            <CalendarClock size={16} />
-            <span className={styles.statValue}>{formatMinutes(stats.thisWeekMinutes)}</span>
-            <span className={styles.statLabel}>This Week</span>
-          </div>
-          <div className={styles.statTile}>
-            <Clock size={16} />
-            <span className={styles.statValue}>{formatMinutes(stats.totalMinutes)}</span>
-            <span className={styles.statLabel}>All Time</span>
-          </div>
-        </div>
+        <SummaryStats
+          items={[
+            {
+              label: "Streak",
+              value: `${stats.currentStreakDays} ${stats.currentStreakDays === 1 ? "day" : "days"}`,
+            },
+            { label: "This week", value: formatMinutes(stats.thisWeekMinutes) },
+            { label: "All time", value: formatMinutes(stats.totalMinutes) },
+          ]}
+        />
       )}
 
-      <div className={styles.logCard}>
-        <span className={styles.logTitle}>Log a session</span>
+      <div className="lg:grid lg:grid-cols-[340px_1fr] lg:gap-12">
+        <form
+          aria-labelledby="log-session-heading"
+          className="mb-10 flex flex-col gap-5 lg:mb-0 lg:self-start"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleLog();
+          }}
+        >
+          <h2 id="log-session-heading" className="heading-display text-[24px]">
+            Log a session
+          </h2>
 
-        <div>
-          <div className={styles.fieldLabel}>Game</div>
-          <select
-            className={styles.select}
-            value={selectedGameId}
-            onChange={(e) => setSelectedGameId(e.target.value)}
-          >
-            <option value="">Select a game…</option>
-            {libraryGames.map((game) => (
-              <option key={game.id} value={game.gameId}>
-                {game.status === "PLAYING" ? "▶ " : ""}
-                {game.gameTitle}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <div className={styles.fieldLabel}>How long</div>
-          <div className={styles.chipRow}>
-            <button
-              type="button"
-              className={styles.stepBtn}
-              onClick={() => setMinutes((m) => Math.max(15, m - 15))}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="journal-game" className="text-sm text-fg-2">
+              Game
+            </label>
+            <CatalogSelectField
+              id="journal-game"
+              value={selectedGameId}
+              onChange={(e) => setSelectedGameId(e.target.value)}
             >
-              <Minus size={14} />
-            </button>
-            <span className={styles.durationDisplay}>{formatMinutes(minutes)}</span>
-            <button
-              type="button"
-              className={styles.stepBtn}
-              onClick={() => setMinutes((m) => Math.min(1440, m + 15))}
-            >
-              <Plus size={14} />
-            </button>
-            {DURATION_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                className={`${styles.chip} ${minutes === preset ? styles.chipActive : ""}`}
-                onClick={() => setMinutes(preset)}
-              >
-                {formatMinutes(preset)}
-              </button>
-            ))}
+              <option value="">Select a game</option>
+              {playingGames.length > 0 && (
+                <optgroup label="Playing">
+                  {playingGames.map((game) => (
+                    <option key={game.id} value={game.gameId}>
+                      {game.gameTitle}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {otherGames.length > 0 && (
+                <optgroup label="Library">
+                  {otherGames.map((game) => (
+                    <option key={game.id} value={game.gameId}>
+                      {game.gameTitle}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </CatalogSelectField>
           </div>
-        </div>
 
-        <div>
-          <div className={styles.fieldLabel}>When</div>
-          <div className={styles.chipRow}>
-            {(["today", "yesterday", "other"] as const).map((choice) => (
-              <button
-                key={choice}
+          <div className="flex flex-col gap-2">
+            <span id="journal-how-long" className="text-sm text-fg-2">
+              How long
+            </span>
+            <div role="group" aria-labelledby="journal-how-long" className="flex flex-wrap items-center gap-2">
+              <Button
                 type="button"
-                className={`${styles.chip} ${dayChoice === choice ? styles.chipActive : ""}`}
-                onClick={() => setDayChoice(choice)}
+                variant="secondary"
+                size="icon"
+                aria-label="15 minutes less"
+                onClick={() => setMinutes((m) => Math.max(15, m - 15))}
               >
-                {choice === "today" ? "Today" : choice === "yesterday" ? "Yesterday" : "Other"}
-              </button>
-            ))}
+                <Minus size={14} />
+              </Button>
+              <span className="min-w-14 text-center tabular-nums">{formatMinutes(minutes)}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon"
+                aria-label="15 minutes more"
+                onClick={() => setMinutes((m) => Math.min(1440, m + 15))}
+              >
+                <Plus size={14} />
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {DURATION_PRESETS.map((preset) => (
+                <Button
+                  key={preset}
+                  type="button"
+                  size="sm"
+                  variant={minutes === preset ? "primary" : "secondary"}
+                  aria-pressed={minutes === preset}
+                  onClick={() => setMinutes(preset)}
+                >
+                  {formatMinutes(preset)}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span id="journal-when" className="text-sm text-fg-2">
+              When
+            </span>
+            <div role="group" aria-labelledby="journal-when" className="flex flex-wrap items-center gap-2">
+              {(["today", "yesterday", "other"] as const).map((choice) => (
+                <Button
+                  key={choice}
+                  type="button"
+                  size="sm"
+                  variant={dayChoice === choice ? "primary" : "secondary"}
+                  aria-pressed={dayChoice === choice}
+                  onClick={() => setDayChoice(choice)}
+                >
+                  {choice === "today" ? "Today" : choice === "yesterday" ? "Yesterday" : "Other"}
+                </Button>
+              ))}
+            </div>
             {dayChoice === "other" && (
-              <input
+              <Input
                 type="date"
-                className={styles.input}
-                style={{ width: "auto" }}
-                max={localDayString(new Date())}
+                aria-label="Date played"
+                max={today}
                 value={customDate}
                 onChange={(e) => setCustomDate(e.target.value)}
               />
             )}
           </div>
-        </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="journal-notes" className="text-sm text-fg-2">
+              Notes (optional)
+            </label>
+            <Input
+              id="journal-notes"
+              placeholder="Beat the water temple…"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
+          <Button type="submit" className="w-full" disabled={logging || !selectedGameId}>
+            Log {formatMinutes(minutes)}
+          </Button>
+        </form>
 
         <div>
-          <div className={styles.fieldLabel}>Notes (optional)</div>
-          <input
-            className={styles.input}
-            placeholder="Beat the water temple…"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </div>
-
-        <Button onClick={handleLog} disabled={logging || !selectedGameId}>
-          Log {formatMinutes(minutes)}
-        </Button>
-      </div>
-
-      {loading && sessions.length === 0 ? (
-        <PageSkeleton variant="rows" label="Loading sessions" header={false} />
-      ) : sessions.length === 0 ? (
-        <EmptyState
-          icon={<CalendarClock size={48} />}
-          title="No play sessions yet"
-          description="Log what you played and for how long — your gaming diary starts here."
-        />
-      ) : (
-        dayGroups.map((group) => (
-          <div key={group.key} className={styles.dayGroup}>
-            <div className={styles.dayHeader}>
-              <span className={styles.dayLabel}>{group.label}</span>
-              <span className={styles.dayTotal}>{formatMinutes(group.total)}</span>
-            </div>
-            {group.sessions.map((session) => (
-              <div key={session.id} className={styles.sessionRow}>
-                {session.game.coverUrl ? (
-                  <AppImage
-                    src={session.game.coverUrl}
-                    alt={session.game.title}
-                    width={40}
-                    height={54}
-                    className={styles.sessionCover}
-                  />
-                ) : (
-                  <div className={styles.sessionCover} />
-                )}
-                <div className={styles.sessionInfo}>
-                  <div className={styles.sessionTitle}>{session.game.title}</div>
-                  <div className={styles.sessionMeta}>
-                    {session.game.platform?.name}
-                    {session.notes ? ` · ${session.notes}` : ""}
-                  </div>
+          {loading && sessions.length === 0 ? (
+            <PageSkeleton variant="rows" label="Loading sessions" header={false} />
+          ) : sessions.length === 0 ? (
+            <EmptyState
+              icon={<CalendarClock size={48} />}
+              title="No play sessions yet"
+              description="Log what you played and for how long."
+            />
+          ) : (
+            dayGroups.map((group) => (
+              <section key={group.key} className="mb-8">
+                <div className="flex justify-between border-b border-line pb-2 text-sm">
+                  <span className="text-fg">{group.label}</span>
+                  <span className="text-fg-3 tabular-nums">{formatMinutes(group.total)}</span>
                 </div>
-                <span className={styles.sessionMinutes}>{formatMinutes(session.minutes)}</span>
-                <button
-                  type="button"
-                  className={styles.deleteBtn}
-                  onClick={() => handleDelete(session.id)}
-                  aria-label="Delete session"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            ))}
-          </div>
-        ))
-      )}
-    </div>
+                <ul className="divide-y divide-line">
+                  {group.sessions.map((session) => (
+                    <li key={session.id} className="flex items-center gap-3 py-3">
+                      {session.game.coverUrl ? (
+                        <AppImage
+                          src={session.game.coverUrl}
+                          alt=""
+                          width={40}
+                          height={54}
+                          className="w-10 aspect-[3/4] shrink-0 rounded-sm object-cover ring-1 ring-white/[0.06]"
+                        />
+                      ) : (
+                        <div className="w-10 aspect-[3/4] shrink-0 rounded-sm bg-surface ring-1 ring-white/[0.06]" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-fg">{session.game.title}</div>
+                        <div className="line-clamp-2 text-[13px] text-fg-3">
+                          {[session.game.platform?.name, session.notes].filter(Boolean).join(" · ")}
+                        </div>
+                      </div>
+                      <span className="tabular-nums">{formatMinutes(session.minutes)}</span>
+                      <button
+                        type="button"
+                        className={cardActionClass}
+                        onClick={() => handleDelete(session.id)}
+                        aria-label={`Delete ${session.game.title} session from ${group.label}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+      </div>
+    </PageShell>
   );
 }
