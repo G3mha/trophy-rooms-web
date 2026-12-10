@@ -96,14 +96,26 @@ function DashboardSkeleton() {
           ))}
         </div>
         <div className="mt-10 grid gap-12 lg:grid-cols-2">
-          {[0, 1].map((i) => (
-            <div key={i}>
-              <div className={headingRowClass}>
-                <Skeleton className="h-[29px] w-40" />
-              </div>
-              <PageSkeleton variant="rows" header={false} count={5} />
+          <div>
+            <div className={headingRowClass}>
+              <Skeleton className="h-[29px] w-40" />
             </div>
-          ))}
+            <PageSkeleton variant="rows" header={false} count={5} />
+          </div>
+          <div>
+            <div className={headingRowClass}>
+              <Skeleton className="h-[29px] w-40" />
+            </div>
+            <div className="divide-y divide-line">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="flex items-center gap-4 py-3">
+                  <Skeleton className="aspect-[3/4] w-10 shrink-0" />
+                  <Skeleton className="h-4 flex-1 max-w-[260px]" />
+                  <Skeleton className="ml-auto h-3.5 w-20" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </PageShell>
