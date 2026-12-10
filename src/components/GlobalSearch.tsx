@@ -6,7 +6,7 @@ import { useLazyQuery } from "@apollo/client";
 import { Search, Gamepad2, Package, Puzzle, X } from "lucide-react";
 import { GLOBAL_SEARCH } from "@/graphql/queries";
 import { AppImage } from "./AppImage";
-import styles from "./GlobalSearch.module.css";
+import { cn } from "@/lib/utils";
 
 type SearchResultType = "GAME" | "BUNDLE" | "DLC";
 
@@ -62,11 +62,15 @@ function getTypeLabel(type: SearchResultType): string {
 interface GlobalSearchProps {
   placeholder?: string;
   className?: string;
+  variant?: "hero" | "header";
+  shortcut?: boolean;
 }
 
 export function GlobalSearch({
   placeholder = "Search games, DLCs, bundles...",
   className = "",
+  variant = "hero",
+  shortcut = false,
 }: GlobalSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -120,6 +124,20 @@ export function GlobalSearch({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // "/" focuses the search unless the user is typing somewhere else
+  useEffect(() => {
+    if (!shortcut) return;
+    function handleSlash(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    }
+    window.addEventListener("keydown", handleSlash);
+    return () => window.removeEventListener("keydown", handleSlash);
+  }, [shortcut]);
+
   // Reset selected index when results change
   useEffect(() => {
     setSelectedIndex(-1);
@@ -170,108 +188,104 @@ export function GlobalSearch({
     }
   };
 
+  const isHeader = variant === "header";
+
   return (
-    <div ref={containerRef} className={`${styles.container} ${className}`}>
-      <div className={styles.inputWrapper}>
-        <Search className={styles.searchIcon} size={20} />
+    <div ref={containerRef} className={cn("relative w-full", className)}>
+      <div className="relative">
+        <Search
+          className={cn(
+            "pointer-events-none absolute top-1/2 -translate-y-1/2 text-fg-3",
+            isHeader ? "left-3 size-3.5" : "left-4 size-5"
+          )}
+        />
         <input
           ref={inputRef}
           type="text"
-          className={styles.input}
+          className={cn(
+            "w-full border bg-transparent text-fg outline-none transition-colors duration-150 placeholder:text-fg-3 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+            isHeader
+              ? "h-[34px] rounded-md border-line-strong pl-9 pr-9 text-[13px]"
+              : "h-[52px] rounded-lg border-line-strong pl-12 pr-12 text-base"
+          )}
           placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={handleFocus}
         />
-        {query && (
+        {query ? (
           <button
             type="button"
-            className={styles.clearButton}
+            aria-label="Clear search"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg"
             onClick={handleClear}
           >
-            <X size={16} />
+            <X size={14} />
           </button>
+        ) : (
+          isHeader &&
+          shortcut && (
+            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-sm border border-line-strong px-1.5 font-sans text-[11px] text-fg-3">
+              /
+            </kbd>
+          )
         )}
       </div>
 
       {isOpen && debouncedQuery.length >= 2 && (
-        <div className={styles.dropdown}>
+        <div className="absolute left-0 top-full z-50 mt-2 max-h-[420px] w-full min-w-[280px] overflow-y-auto rounded-lg border border-line bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
           {loading && (
-            <div className={styles.loading}>Searching...</div>
+            <div className="px-4 py-3 text-sm text-fg-3">Searching...</div>
           )}
 
           {!loading && results.length === 0 && (
-            <div className={styles.empty}>
+            <div className="px-4 py-3 text-sm text-fg-3">
               No results found for &ldquo;{debouncedQuery}&rdquo;
             </div>
           )}
 
           {!loading && results.length > 0 && (
-            <>
-              <ul className={styles.results}>
-                {results.map((item, index) => (
-                  <li key={`${item.type}-${item.id}`}>
-                    <button
-                      type="button"
-                      className={`${styles.resultItem} ${
-                        index === selectedIndex ? styles.selected : ""
-                      }`}
-                      onClick={() => handleSelect(item)}
-                      onMouseEnter={() => setSelectedIndex(index)}
-                    >
-                      <div className={styles.resultImage}>
-                        <AppImage
-                          src={item.coverUrl}
-                          alt=""
-                          fallback={
-                            <div className={styles.resultPlaceholder}>
-                              {getResultIcon(item.type)}
-                            </div>
-                          }
-                        />
-                      </div>
-                      <div className={styles.resultContent}>
-                        <span className={styles.resultTitle}>{item.title}</span>
-                        {item.subtitle && (
-                          <span className={styles.resultSubtitle}>
-                            {item.subtitle}
-                          </span>
-                        )}
-                      </div>
-                      <span className={`${styles.resultType} ${styles[`type${item.type}`]}`}>
+            <ul className="divide-y divide-line">
+              {results.map((item, index) => (
+                <li key={`${item.type}-${item.id}`}>
+                  <button
+                    type="button"
+                    className={cn(
+                      "flex w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg",
+                      index === selectedIndex && "bg-white/5"
+                    )}
+                    onClick={() => handleSelect(item)}
+                    onMouseEnter={() => setSelectedIndex(index)}
+                  >
+                    <div className="size-8 shrink-0 overflow-hidden rounded-sm bg-bg">
+                      <AppImage
+                        src={item.coverUrl}
+                        alt=""
+                        fallback={
+                          <div className="flex size-8 items-center justify-center text-fg-3">
+                            {getResultIcon(item.type)}
+                          </div>
+                        }
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate text-sm text-fg">{item.title}</span>
+                      {item.subtitle && (
+                        <span className="block truncate text-xs text-fg-3">
+                          {item.subtitle}
+                        </span>
+                      )}
+                    </div>
+                    {item.type !== "GAME" && (
+                      <span className="shrink-0 text-xs text-fg-3">
                         {getTypeLabel(item.type)}
                       </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              {data?.globalSearch && (
-                <div className={styles.footer}>
-                  <span className={styles.footerCount}>
-                    {data.globalSearch.totalCount} results
-                  </span>
-                  <div className={styles.footerTypes}>
-                    {data.globalSearch.gameCount > 0 && (
-                      <span className={styles.footerType}>
-                        {data.globalSearch.gameCount} games
-                      </span>
                     )}
-                    {data.globalSearch.dlcCount > 0 && (
-                      <span className={styles.footerType}>
-                        {data.globalSearch.dlcCount} DLCs
-                      </span>
-                    )}
-                    {data.globalSearch.bundleCount > 0 && (
-                      <span className={styles.footerType}>
-                        {data.globalSearch.bundleCount} bundles
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       )}

@@ -8,7 +8,16 @@ import { LayoutDashboard, Trophy, Library, Disc, ShoppingCart, Shield, CalendarC
 import { GET_ME } from "@/graphql/queries";
 import { useAuth } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import styles from "./Header.module.css";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { GlobalSearch } from "./GlobalSearch";
+import { PageShell } from "./PageShell";
 
 const navLinks = [
   { href: "/games", label: "Games" },
@@ -48,41 +57,37 @@ function UserMenu({ isAdmin }: { isAdmin: boolean }) {
   };
 
   return (
-    <div className={styles.dropdown}>
-      <button type="button" className={styles.avatarButton} aria-label="Account">
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Account"
+        className="flex size-[30px] items-center justify-center overflow-hidden rounded-full bg-[#2a2a2e] text-sm font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      >
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatarUrl} alt="" className={styles.avatarImage} />
+          <img src={avatarUrl} alt="" className="size-full object-cover" />
         ) : (
-          <span className={styles.avatarFallback}>{initial}</span>
+          initial
         )}
-      </button>
-      <div className={`${styles.dropdownMenu} ${styles.userMenuDropdown}`}>
-        <p className={styles.userEmail}>{user?.email}</p>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} className="min-w-56">
+        <p className="truncate px-3 py-2 text-xs text-fg-3">{user?.email}</p>
         {menuLinks.map((link) => (
-          <Link
+          <DropdownMenuItem
             key={link.href}
-            href={link.href}
-            prefetch={false}
-            className={`${styles.dropdownItem} ${
-              pathname === link.href ? styles.dropdownItemActive : ""
-            }`}
+            render={<Link href={link.href} prefetch={false} />}
+            className={pathname === link.href ? "text-fg" : "text-fg-2"}
           >
-            <link.Icon className={styles.dropdownIcon} size={16} />
+            <link.Icon />
             {link.label}
-          </Link>
+          </DropdownMenuItem>
         ))}
-        <div className={styles.menuDivider} />
-        <button
-          type="button"
-          className={`${styles.dropdownItem} ${styles.signOutItem}`}
-          onClick={handleSignOut}
-        >
-          <LogOut className={styles.dropdownIcon} size={16} />
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleSignOut} className="text-fg-2">
+          <LogOut />
           Sign out
-        </button>
-      </div>
-    </div>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -94,26 +99,29 @@ export function Header() {
   const isAdmin = role === "ADMIN" || role === "TRUSTED";
 
   return (
-    <header className={styles.header}>
-      <div className={styles.container}>
-        <Link href="/" className={styles.logo}>
+    <header className="h-16 shrink-0 border-b border-line">
+      <PageShell className="flex h-full items-center gap-4 md:gap-10">
+        <Link
+          href="/"
+          className="flex shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        >
           <Image
             src="/logo.png"
             alt="Trophy Rooms"
             width={198}
             height={40}
-            className={styles.logoImage}
+            className="h-[26px] w-auto"
             priority
           />
         </Link>
 
-        <nav className={styles.nav}>
+        <nav className="hidden items-center gap-7 md:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`${styles.navLink} ${
-                pathname === link.href ? styles.navLinkActive : ""
+              className={`rounded-sm text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+                pathname === link.href ? "text-fg" : "text-fg-2 hover:text-fg"
               }`}
             >
               {link.label}
@@ -121,20 +129,23 @@ export function Header() {
           ))}
         </nav>
 
-        <div className={styles.actions}>
+        <div className="ml-auto flex items-center gap-2 md:gap-5">
+          <div className="hidden w-60 md:block">
+            <GlobalSearch variant="header" shortcut placeholder="Search games" />
+          </div>
           {isLoaded && !isSignedIn && (
-            <>
-              <Link href="/sign-in" className={styles.signInBtn}>
+            <div className="flex items-center gap-2">
+              <Button href="/sign-in" variant="ghost" size="sm" className="whitespace-nowrap">
                 Sign In
-              </Link>
-              <Link href="/sign-up" className={styles.signUpBtn}>
+              </Button>
+              <Button href="/sign-up" variant="primary" size="sm" className="whitespace-nowrap">
                 Sign Up
-              </Link>
-            </>
+              </Button>
+            </div>
           )}
           {isSignedIn && <UserMenu isAdmin={isAdmin} />}
         </div>
-      </div>
+      </PageShell>
     </header>
   );
 }
