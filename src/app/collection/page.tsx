@@ -4,33 +4,25 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
-import {
-  Package,
-  Lock,
-  Globe,
-  Plus,
-  Disc3,
-  BookOpenCheck,
-} from "lucide-react";
+import { Package, Plus } from "lucide-react";
 import {
   GET_MY_COLLECTION,
   GET_COLLECTION_STATS,
 } from "@/graphql/queries";
 import { REMOVE_FROM_COLLECTION } from "@/graphql/mutations";
 import {
+  PageShell,
   PageSkeleton,
   EmptyState,
   Button,
   CollectionItemCard,
   AddToCollectionModal,
   FilterTabs,
-  CatalogFilterPanel,
   CatalogHero,
-  SummaryStats,
   type FilterTab,
 } from "@/components";
 import type { GameRegion } from "@/components/CollectionItemCard";
-import styles from "./page.module.css";
+import { coverGridClass } from "@/components/CardCover";
 
 interface Game {
   id: string;
@@ -164,32 +156,29 @@ export default function CollectionPage() {
   );
 
   const regionTabs: FilterTab<FilterRegion>[] = useMemo(() => {
-    return REGION_TAB_CONFIG.map((tab) => ({
-      ...tab,
-      icon: tab.value !== "ALL" ? Globe : undefined,
-      count:
-        tab.value === "ALL"
-          ? stats.totalItems
-          : stats.byRegion.find((r) => r.region === tab.value)?.count || 0,
-    }));
+    return REGION_TAB_CONFIG.map((tab) =>
+      tab.value === "ALL"
+        ? tab
+        : { ...tab, count: stats.byRegion.find((r) => r.region === tab.value)?.count || 0 }
+    );
   }, [stats]);
 
-  const totalRegionalVariants = stats.byRegion.reduce((sum, item) => sum + item.count, 0);
+  const typeTabs: FilterTab<FilterType>[] = [
+    { label: "All items", value: "ALL" },
+    { label: "Sealed", value: "SEALED", count: stats.sealedCount },
+    { label: "Complete", value: "COMPLETE", count: stats.completeCount },
+  ];
 
-  if (!isLoaded) {
-    return <div className={styles.container}><PageSkeleton variant="covers" label="Loading your collection" gridClassName={styles.grid} /></div>;
+  if (!isLoaded || (isSignedIn && loading)) {
+    return (
+      <PageShell className="py-10">
+        <PageSkeleton variant="covers" label="Loading your collection" gridClassName={coverGridClass} />
+      </PageShell>
+    );
   }
 
   if (!isSignedIn) {
     return <RedirectToSignIn />;
-  }
-
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <PageSkeleton variant="covers" label="Loading your collection" gridClassName={styles.grid} />
-      </div>
-    );
   }
 
   const handleRemove = async (id: string) => {
@@ -211,79 +200,31 @@ export default function CollectionPage() {
   const editingSubject = editingItem && itemSubject(editingItem);
 
   return (
-    <div className={styles.container}>
+    <PageShell className="py-10">
       <CatalogHero
-        classes={{
-          root: styles.hero,
-          lead: styles.heroLead,
-          title: styles.title,
-          stats: styles.heroStats,
-          stat: styles.heroStat,
-        }}
         title="My Collection"
-        stats={[
-          {
-            icon: <Lock size={16} />,
-            label: `${stats.sealedCount} sealed copies`,
-          },
-        ]}
+        titleMeta={stats.totalItems === 1 ? "1 item" : `${stats.totalItems} items`}
       />
 
-      <SummaryStats
-        items={[
-          {
-            label: "Inventory",
-            value: stats.totalItems,
-          },
-          {
-            label: "Regional Mix",
-            value: totalRegionalVariants,
-          },
-          {
-            label: "Completeness",
-            value: stats.completeCount,
-          },
-        ]}
-      />
-
-      <CatalogFilterPanel
-        bodyClassName={styles.filters}
-      >
-          <FilterTabs
-            tabs={regionTabs}
-            value={regionFilter}
-            onChange={setRegionFilter}
-            iconSize={14}
-            className={styles.tabs}
-          />
-
-          <div className={styles.typeFilters}>
-            <button
-              className={`${styles.typeFilter} ${typeFilter === "ALL" ? styles.typeFilterActive : ""}`}
-              onClick={() => setTypeFilter("ALL")}
-            >
-              <Disc3 size={14} />
-              All Items
-            </button>
-            <button
-              className={`${styles.typeFilter} ${typeFilter === "SEALED" ? styles.typeFilterActive : ""}`}
-              onClick={() => setTypeFilter("SEALED")}
-            >
-              <Lock size={14} />
-              Sealed Only
-            </button>
-            <button
-              className={`${styles.typeFilter} ${typeFilter === "COMPLETE" ? styles.typeFilterActive : ""}`}
-              onClick={() => setTypeFilter("COMPLETE")}
-            >
-              <BookOpenCheck size={14} />
-              Complete Only
-            </button>
-          </div>
-      </CatalogFilterPanel>
+      <div className="mb-6 flex flex-wrap gap-x-8 border-b border-line">
+        <FilterTabs
+          tabs={regionTabs}
+          value={regionFilter}
+          onChange={setRegionFilter}
+          label="Region"
+          className="border-b-0"
+        />
+        <FilterTabs
+          tabs={typeTabs}
+          value={typeFilter}
+          onChange={setTypeFilter}
+          label="Condition"
+          className="border-b-0"
+        />
+      </div>
 
       {items.length > 0 ? (
-        <div className={styles.grid}>
+        <div className={coverGridClass}>
           {items.map((item) => {
             const subject = itemSubject(item);
             if (!subject) return null;
@@ -324,7 +265,7 @@ export default function CollectionPage() {
             regionFilter === "ALL" && typeFilter === "ALL" ? (
               <Button href="/games">
                 <Plus size={16} />
-                Browse Games to Add
+                Browse games to add
               </Button>
             ) : (
               <Button
@@ -334,7 +275,7 @@ export default function CollectionPage() {
                 }}
                 variant="secondary"
               >
-                Clear Filters
+                Clear filters
               </Button>
             )
           }
@@ -349,6 +290,6 @@ export default function CollectionPage() {
           editingItem={editingItem}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
