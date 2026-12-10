@@ -2,6 +2,7 @@ export { Header } from "./Header";
 export { Footer } from "./Footer";
 export { PageShell } from "./PageShell";
 export { AppImage } from "./AppImage";
+export { UserAvatar } from "./UserAvatar";
 export { PlatformIcon } from "./PlatformIcon";
 export { PageSkeleton } from "./PageSkeleton";
 export { Skeleton } from "./Skeleton";
