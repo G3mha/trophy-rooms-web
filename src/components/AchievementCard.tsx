@@ -25,7 +25,7 @@ interface AchievementCardProps {
   onToggle?: (id: string) => void;
 }
 
-const TIERS: Record<AchievementTier, { label: string; ring: string; text: string }> = {
+export const TIER_STYLES: Record<AchievementTier, { label: string; ring: string; text: string }> = {
   BRONZE: { label: "Bronze", ring: "ring-bronze", text: "text-bronze" },
   SILVER: { label: "Silver", ring: "ring-silver", text: "text-silver" },
   GOLD: { label: "Gold", ring: "ring-gold", text: "text-gold" },
@@ -57,7 +57,7 @@ export function AchievementCard({
   revealDescription = false,
   onToggle,
 }: AchievementCardProps) {
-  const tierInfo = TIERS[tier];
+  const tierInfo = TIER_STYLES[tier];
   // Descriptions can spoil the game, so each one stays hidden until asked for
   const [showDescription, setShowDescription] = useState(false);
   const descriptionShown = revealDescription || showDescription;
