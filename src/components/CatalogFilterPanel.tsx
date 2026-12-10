@@ -27,7 +27,10 @@ function CatalogFilterPanel({
 }: CatalogFilterPanelProps) {
   return (
     <section
-      className={cn("mb-6 flex items-center gap-4", className)}
+      className={cn(
+        "mb-6 flex items-center gap-4 max-md:flex-col max-md:items-stretch",
+        className
+      )}
       aria-label="Filters"
     >
       <div className={cn("flex min-w-0 flex-1 flex-col gap-4", bodyClassName)}>
@@ -37,7 +40,7 @@ function CatalogFilterPanel({
         <button
           type="button"
           onClick={onClear}
-          className="shrink-0 rounded-md px-3 py-2 text-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          className="shrink-0 self-start rounded-md px-3 py-2 text-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {clearLabel}
         </button>
@@ -63,7 +66,7 @@ function CatalogSearchField({
   ...props
 }: CatalogSearchFieldProps) {
   return (
-    <label className={cn("relative flex min-w-60 flex-1 items-center", className)}>
+    <label className={cn("relative flex min-w-60 flex-1 items-center max-md:min-w-full", className)}>
       <Search size={16} className="pointer-events-none absolute left-3.5 text-fg-3" />
       <input
         type="text"
