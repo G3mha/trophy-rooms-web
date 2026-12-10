@@ -84,7 +84,8 @@ export interface GameDetailData {
     digitalOnly: boolean;
     releaseDateFor?: string | null;
   }[];
-  gameFamily: { platforms: Platform[] };
+  // Null for a game not yet moved into a family
+  gameFamily?: { platforms: Platform[] } | null;
   // The signed-in player's copy. Null when signed out or not in their library.
   myCopy?: {
     platform?: Platform | null;
@@ -205,7 +206,7 @@ export function GameDetail({
   const meta = [
     game.developer,
     game.releaseDate && String(new Date(game.releaseDate).getUTCFullYear()),
-    game.gameFamily.platforms.map((p) => p.name).join(", "),
+    (game.gameFamily?.platforms ?? []).map((p) => p.name).join(", "),
   ].filter(Boolean);
   const details = [
     ["Platform", game.platform?.name],
@@ -299,23 +300,23 @@ export function GameDetail({
 
           {tab === "trophies" && (
             <>
-              {game.achievementSets.length === 0 ? (
+              {total === 0 && extraSets.length === 0 ? (
                 <EmptyState icon={<Star size={48} />} title="No trophies yet" className="py-16" />
               ) : (
                 <>
+                  <TrophyToolbar
+                    showFilter={isSignedIn}
+                    filter={filter}
+                    onFilterChange={setFilter}
+                    showReveal={hasDescriptions}
+                    revealAll={revealAll}
+                    onRevealAllChange={setRevealAll}
+                    sort={sort}
+                    onSortChange={setSort}
+                    sortLabel={sortLabel}
+                  />
                   {total > 0 && (
                     <>
-                      <TrophyToolbar
-                        showFilter={isSignedIn}
-                        filter={filter}
-                        onFilterChange={setFilter}
-                        showReveal={hasDescriptions}
-                        revealAll={revealAll}
-                        onRevealAllChange={setRevealAll}
-                        sort={sort}
-                        onSortChange={setSort}
-                        sortLabel={sortLabel}
-                      />
                       {visibleTrophies.length > 0 ? (
                         <TrophyGrid>{visibleTrophies.map(renderAchievement)}</TrophyGrid>
                       ) : (
