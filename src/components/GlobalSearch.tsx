@@ -170,7 +170,7 @@ export function GlobalSearch({
         break;
       case "Escape":
         setIsOpen(false);
-        inputRef.current?.blur();
+        setSelectedIndex(-1);
         break;
     }
   };
