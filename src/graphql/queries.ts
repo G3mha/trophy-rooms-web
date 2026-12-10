@@ -252,6 +252,23 @@ export const GET_MY_ACHIEVEMENTS = gql`
   }
 `;
 
+export const GET_POPULAR_GAMES = gql`
+  query GetPopularGames($limit: Int) {
+    popularGames(limit: $limit) {
+      id
+      title
+      coverUrl
+      achievementCount
+      trophyCount
+      platform {
+        id
+        name
+        slug
+      }
+    }
+  }
+`;
+
 export const GET_MY_TROPHIES = gql`
   query GetMyTrophies($first: Int, $after: String) {
     myTrophies(first: $first, after: $after) {

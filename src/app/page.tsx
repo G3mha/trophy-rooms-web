@@ -3,9 +3,10 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import { GET_GAMES, GET_MY_TROPHIES, GET_RECENT_TROPHY_ACTIVITY } from "@/graphql/queries";
+import { GET_GAMES, GET_MY_TROPHIES, GET_POPULAR_GAMES, GET_RECENT_TROPHY_ACTIVITY } from "@/graphql/queries";
 import { Button, GlobalSearch, PageShell, Skeleton } from "@/components";
 import { CoverWall, type WallCover } from "@/components/home/CoverWall";
+import { PopularShelf, type PopularGame } from "@/components/home/PopularShelf";
 import { RecentPlatinums, type RecentPlatinum } from "@/components/home/RecentPlatinums";
 
 interface GameNode {
@@ -53,6 +54,7 @@ export default function HomePage() {
     skip: !isSignedIn,
   });
   const { data: activityData } = useQuery(GET_RECENT_TROPHY_ACTIVITY, { variables: { limit: 5 } });
+  const { data: popularData } = useQuery(GET_POPULAR_GAMES, { variables: { limit: 6 } });
 
   const covers: WallCover[] = useMemo(() => {
     const platinumed = new Set<string>(
@@ -71,6 +73,7 @@ export default function HomePage() {
   }, [data, trophyData]);
 
   const platinums: RecentPlatinum[] = activityData?.recentTrophyActivity ?? [];
+  const popular: PopularGame[] = popularData?.popularGames ?? [];
 
   return (
     <>
@@ -105,6 +108,12 @@ export default function HomePage() {
           covers.length > 0 && <CoverWall covers={covers} />
         )}
       </PageShell>
+
+      {popular.length > 0 && (
+        <PageShell className="pt-12">
+          <PopularShelf games={popular} />
+        </PageShell>
+      )}
 
       {platinums.length > 0 && (
         <PageShell className="pb-6 pt-12">
