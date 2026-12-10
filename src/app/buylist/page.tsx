@@ -11,6 +11,7 @@ import {
   PageShell,
   PageSkeleton,
   EmptyState,
+  ErrorState,
   Button,
   BuylistItemCard,
   FilterTabs,
@@ -67,7 +68,7 @@ export default function BuylistPage() {
     orderBy: "ADDED_AT_DESC",
   };
 
-  const { data, previousData, loading, refetch } = useQuery(GET_MY_BUYLIST, {
+  const { data, previousData, loading, error, refetch } = useQuery(GET_MY_BUYLIST, {
     variables: queryVariables,
     skip: !isSignedIn,
   });
@@ -191,7 +192,16 @@ export default function BuylistPage() {
         />
       </div>
 
-      {items.length > 0 ? (
+      {error ? (
+        <ErrorState
+          title="Couldn’t load your buylist"
+          action={
+            <Button onClick={() => refetch()} variant="secondary">
+              Try again
+            </Button>
+          }
+        />
+      ) : items.length > 0 ? (
         <div className={coverGridClass}>
           {items.map((item) => (
             <BuylistItemCard
