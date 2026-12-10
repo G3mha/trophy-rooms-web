@@ -69,33 +69,35 @@ export function CollectionItemCard({
         {[platform?.name, REGION_LABELS[region]].filter(Boolean).join(" · ")}
       </p>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-2">
-        {parts.map(({ label, Icon }) => (
-          <span key={label} className="inline-flex items-center gap-1" title={label}>
-            <Icon size={13} aria-hidden />
-            {label}
-          </span>
-        ))}
-        {isSealed && (
-          <span className="inline-flex items-center gap-1">
-            <Lock size={13} aria-hidden />
-            Sealed
-          </span>
-        )}
-        {isComplete && <span>Complete</span>}
-      </div>
+      {(parts.length > 0 || isSealed || isComplete) && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-2">
+          {parts.map(({ label, Icon }) => (
+            <span key={label} className="inline-flex items-center gap-1">
+              <Icon size={13} aria-hidden />
+              {label}
+            </span>
+          ))}
+          {isSealed && (
+            <span className="inline-flex items-center gap-1">
+              <Lock size={13} aria-hidden />
+              Sealed
+            </span>
+          )}
+          {isComplete && <span>Complete</span>}
+        </div>
+      )}
 
       {notes && <p className={`${cardSubClass} mt-1 line-clamp-2 whitespace-normal`}>{notes}</p>}
 
       {(onEdit || onRemove) && (
         <div className="mt-1 -ml-1 flex gap-1">
           {onEdit && (
-            <button className={cardActionClass} onClick={onEdit} title="Edit" aria-label="Edit">
+            <button className={cardActionClass} onClick={onEdit} aria-label={`Edit ${title}`}>
               <Pencil size={14} />
             </button>
           )}
           {onRemove && (
-            <button className={cardActionClass} onClick={onRemove} title="Remove" aria-label="Remove">
+            <button className={cardActionClass} onClick={onRemove} aria-label={`Remove ${title}`}>
               <Trash2 size={14} />
             </button>
           )}
