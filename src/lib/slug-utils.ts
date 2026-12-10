@@ -16,3 +16,8 @@ export function generateSlug(name: string): string {
     .replace(/-+/g, "-")
     .trim();
 }
+
+// The slug for /games/title/[slug], which turns it back into the title.
+export function titleSlug(title: string): string {
+  return encodeURIComponent(title.toLowerCase().replace(/\s+/g, "-"));
+}

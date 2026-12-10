@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { formatTimeAgo } from "@/lib/format";
+import { titleSlug } from "@/lib/slug-utils";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "./UserAvatar";
 import { TIER_STYLES, type AchievementTier } from "./AchievementCard";
@@ -34,7 +35,6 @@ export function ActivityFeedEntry({
   userName,
   achievementTitle,
   achievementTier,
-  gameId,
   gameTitle,
   earnedAt,
   highlight = false,
@@ -43,7 +43,7 @@ export function ActivityFeedEntry({
   const profileHref = `/users/${userId}`;
   const gameLink = (
     <Link
-      href={`/games/${gameId}`}
+      href={`/games/title/${titleSlug(gameTitle)}`}
       className={cn(linkClass, isPlatinum ? "text-fg" : "text-fg-3")}
     >
       {gameTitle}

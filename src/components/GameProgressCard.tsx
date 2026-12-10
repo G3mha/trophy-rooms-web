@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Trophy } from "lucide-react";
+import { titleSlug } from "@/lib/slug-utils";
 import { Progress } from "@/components/ui/progress";
 import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
@@ -29,7 +30,7 @@ export function GameProgressCard({
   const percent = Math.floor(percentComplete * 100);
   // Progress is tracked per family, so the card opens the family page. Its
   // slug is the lowercased title with dashes, the same as the home page's.
-  const href = `/games/title/${encodeURIComponent(gameTitle.toLowerCase().replace(/\s+/g, "-"))}`;
+  const href = `/games/title/${titleSlug(gameTitle)}`;
 
   return (
     <Link href={href} className={cardLinkClass}>
