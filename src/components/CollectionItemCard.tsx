@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { Disc, Package, BookOpen, Gift, Lock, Pencil, Trash2 } from "lucide-react";
-import { AppImage } from "./AppImage";
-import { PlatformIcon } from "./PlatformIcon";
-import styles from "./CollectionItemCard.module.css";
+import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
 export type GameRegion = "NTSC_U" | "PAL" | "NTSC_J" | "OTHER";
 
@@ -13,13 +11,6 @@ const REGION_LABELS: Record<GameRegion, string> = {
   PAL: "PAL",
   NTSC_J: "NTSC-J",
   OTHER: "Other",
-};
-
-const REGION_COLORS: Record<GameRegion, string> = {
-  NTSC_U: "var(--tint-info)",
-  PAL: "var(--tint-positive)",
-  NTSC_J: "var(--tint-alert)",
-  OTHER: "var(--tint-muted)",
 };
 
 interface Platform {
@@ -45,6 +36,9 @@ interface CollectionItemCardProps {
   onRemove?: () => void;
 }
 
+const actionClass =
+  "rounded-sm p-1 text-fg-3 outline-none transition-colors duration-150 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
+
 export function CollectionItemCard({
   title,
   coverUrl,
@@ -61,97 +55,55 @@ export function CollectionItemCard({
   onRemove,
 }: CollectionItemCardProps) {
   const isComplete = hasDisc && hasBox && hasManual;
+  const parts = [
+    { has: hasDisc, label: "Disc", Icon: Disc },
+    { has: hasBox, label: "Box", Icon: Package },
+    { has: hasManual, label: "Manual", Icon: BookOpen },
+    { has: hasExtras, label: "Extras", Icon: Gift },
+  ].filter((p) => p.has);
 
   return (
-    <div className={styles.card}>
-      <Link href={href} className={styles.imageContainer}>
-        <AppImage
-          src={coverUrl}
-          alt={title}
-          className={styles.image}
-          fallback={
-            <div className={styles.placeholder}>
-              <Disc size={32} />
-            </div>
-          }
-        />
-        <div
-          className={styles.regionBadge}
-          style={{ "--region-color": REGION_COLORS[region] } as React.CSSProperties}
-        >
-          {REGION_LABELS[region]}
-        </div>
-        {isSealed && (
-          <div className={styles.sealedBadge}>
-            <Lock size={10} />
-            <span>SEALED</span>
-          </div>
-        )}
+    <div className="min-w-0">
+      <Link href={href} className={cardLinkClass}>
+        <CardCover src={coverUrl} title={title} />
+        <h3 className={cardTitleClass}>{title}</h3>
       </Link>
+      <p className={cardSubClass}>
+        {[platform?.name, REGION_LABELS[region]].filter(Boolean).join(" · ")}
+      </p>
 
-      <div className={styles.content}>
-        <Link href={href} className={styles.titleLink}>
-          <h3 className={styles.title}>{title}</h3>
-        </Link>
-
-        {platform && (
-          <div className={styles.platform}>
-            <PlatformIcon slug={platform.slug} className={styles.platformIcon} />
-            <span>{platform.name}</span>
-          </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-2">
+        {parts.map(({ label, Icon }) => (
+          <span key={label} className="inline-flex items-center gap-1" title={label}>
+            <Icon size={13} aria-hidden />
+            {label}
+          </span>
+        ))}
+        {isSealed && (
+          <span className="inline-flex items-center gap-1">
+            <Lock size={13} aria-hidden />
+            Sealed
+          </span>
         )}
+        {isComplete && <span>Complete</span>}
+      </div>
 
-        <div className={styles.components}>
-          <div
-            className={`${styles.component} ${hasDisc ? styles.hasComponent : ""}`}
-            title="Disc"
-          >
-            <Disc size={14} />
-          </div>
-          <div
-            className={`${styles.component} ${hasBox ? styles.hasComponent : ""}`}
-            title="Box"
-          >
-            <Package size={14} />
-          </div>
-          <div
-            className={`${styles.component} ${hasManual ? styles.hasComponent : ""}`}
-            title="Manual"
-          >
-            <BookOpen size={14} />
-          </div>
-          <div
-            className={`${styles.component} ${hasExtras ? styles.hasComponent : ""}`}
-            title="Extras"
-          >
-            <Gift size={14} />
-          </div>
-          {isComplete && <span className={styles.completeLabel}>Complete</span>}
-        </div>
+      {notes && <p className={`${cardSubClass} mt-1 line-clamp-2 whitespace-normal`}>{notes}</p>}
 
-        {notes && <p className={styles.notes}>{notes}</p>}
-
-        <div className={styles.actions}>
+      {(onEdit || onRemove) && (
+        <div className="mt-1 -ml-1 flex gap-1">
           {onEdit && (
-            <button
-              className={styles.actionButton}
-              onClick={onEdit}
-              title="Edit"
-            >
+            <button className={actionClass} onClick={onEdit} title="Edit" aria-label="Edit">
               <Pencil size={14} />
             </button>
           )}
           {onRemove && (
-            <button
-              className={`${styles.actionButton} ${styles.removeButton}`}
-              onClick={onRemove}
-              title="Remove"
-            >
+            <button className={actionClass} onClick={onRemove} title="Remove" aria-label="Remove">
               <Trash2 size={14} />
             </button>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Gamepad2, Trophy } from "lucide-react";
-import { AppImage } from "./AppImage";
-import styles from "./GameProgressCard.module.css";
+import { Trophy } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
 interface GameProgressCardProps {
   gameTitle: string;
@@ -24,76 +24,33 @@ export function GameProgressCard({
   percentComplete,
   hasTrophy,
   trophyEarnedAt,
-  compact = false,
 }: GameProgressCardProps) {
   // The API reports 0 to 1. Round down, so 199 of 200 reads 99% rather than 100%
   const percent = Math.floor(percentComplete * 100);
-  const isComplete = percent === 100;
   // Progress is tracked per family, so the card opens the family page. Its
   // slug is the lowercased title with dashes, the same as the home page's.
   const href = `/games/title/${encodeURIComponent(gameTitle.toLowerCase().replace(/\s+/g, "-"))}`;
 
   return (
-    <Link
-      href={href}
-      className={`${styles.card} ${isComplete ? styles.cardComplete : ""} ${compact ? styles.cardCompact : ""}`}
-    >
-      {/* Cover Image */}
-      <div className={styles.coverContainer}>
-        <AppImage
-          src={gameCoverUrl}
-          alt={gameTitle}
-          className={styles.cover}
-          fallback={
-            <div className={styles.coverPlaceholder}>
-              <Gamepad2 size={32} />
-            </div>
-          }
-        />
-        {hasTrophy && (
-          <div className={styles.trophyOverlay}>
-            <Trophy className={styles.trophyIcon} size={24} />
-          </div>
-        )}
+    <Link href={href} className={cardLinkClass}>
+      <CardCover src={gameCoverUrl} title={gameTitle} />
+      <h3 className={cardTitleClass}>{gameTitle}</h3>
+      <div className="mt-1.5 flex items-center gap-2">
+        <Progress value={percent} aria-label={`${gameTitle} progress`} className="min-w-0 flex-1" />
+        <span className="shrink-0 text-[13px] text-fg-3 tabular-nums">
+          {earnedCount}/{totalCount}
+        </span>
       </div>
-
-      {/* Content */}
-      <div className={styles.content}>
-        <div className={styles.header}>
-          <h3 className={styles.title}>{gameTitle}</h3>
-          {hasTrophy && (
-            <span className={styles.trophyBadge}>Platinum</span>
-          )}
-        </div>
-
-        {/* Progress Bar */}
-        <div className={styles.progressContainer}>
-          <div className={styles.progressBar}>
-            <div
-              className={`${styles.progressFill} ${isComplete ? styles.progressComplete : ""}`}
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-          <span className={styles.progressText}>{percent}%</span>
-        </div>
-
-        {/* Stats */}
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>
-              {earnedCount}/{totalCount}
-            </span>
-            <span className={styles.statLabel}>Trophies</span>
-          </div>
-        </div>
-
-        {/* Trophy Date */}
-        {hasTrophy && trophyEarnedAt && (
-          <div className={styles.trophyDate}>
-            Completed {new Date(trophyEarnedAt).toLocaleDateString()}
-          </div>
-        )}
-      </div>
+      {hasTrophy && (
+        <p className={`${cardSubClass} mt-1 flex items-center gap-1.5 tabular-nums`}>
+          <Trophy size={13} aria-hidden className="shrink-0" />
+          <span className="truncate">
+            {trophyEarnedAt
+              ? `Platinum ${new Date(trophyEarnedAt).toLocaleDateString()}`
+              : "Platinum"}
+          </span>
+        </p>
+      )}
     </Link>
   );
 }

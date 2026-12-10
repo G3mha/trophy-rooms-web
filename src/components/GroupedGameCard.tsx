@@ -1,10 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Gamepad2, Trophy } from "lucide-react";
-import { AppImage } from "./AppImage";
-import { PlatformIcon } from "./PlatformIcon";
-import styles from "./GroupedGameCard.module.css";
+import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
 interface Platform {
   id: string;
@@ -21,61 +18,22 @@ interface GroupedGameCardProps {
   totalTrophyCount: number;
 }
 
-const MAX_PLATFORM_ICONS = 4;
-
 export function GroupedGameCard({
   title,
   slug,
   coverUrl,
   platforms,
   totalAchievementCount,
-  totalTrophyCount,
 }: GroupedGameCardProps) {
-  const displayPlatforms = platforms.slice(0, MAX_PLATFORM_ICONS);
-  const remainingCount = platforms.length - MAX_PLATFORM_ICONS;
-
   return (
-    <Link href={`/games/title/${slug}`} className={styles.card}>
-      <div className={styles.imageContainer}>
-        <AppImage
-          src={coverUrl}
-          alt={title}
-          className={styles.image}
-          fallback={
-            <div className={styles.placeholder}>
-              <Gamepad2 size={32} />
-            </div>
-          }
-        />
-        {totalTrophyCount > 0 && (
-          <div className={styles.trophyBadge}>
-            <Trophy size={14} />
-            <span>{totalTrophyCount}</span>
-          </div>
-        )}
-      </div>
-      <div className={styles.content}>
-        <h3 className={styles.title}>{title}</h3>
-        <div className={styles.stats}>
-          <div className={styles.stat} title={`${totalAchievementCount} trophies`}>
-            <Trophy size={14} className={styles.statIcon} aria-hidden />
-            <span>{totalAchievementCount}<span className="sr-only"> trophies</span></span>
-          </div>
-        </div>
-        <div className={styles.platformsRow}>
-          {displayPlatforms.map((platform) => (
-            <PlatformIcon
-              key={platform.id}
-              slug={platform.slug}
-              name={platform.name}
-              className={styles.platformIcon}
-            />
-          ))}
-          {remainingCount > 0 && (
-            <span className={styles.moreCount}>+{remainingCount}</span>
-          )}
-        </div>
-      </div>
+    <Link href={`/games/title/${slug}`} className={cardLinkClass}>
+      <CardCover src={coverUrl} title={title} />
+      <h3 className={cardTitleClass}>{title}</h3>
+      <p className={`${cardSubClass} tabular-nums`}>
+        {platforms.length > 0
+          ? platforms.map((p) => p.name).join(", ")
+          : `${totalAchievementCount} trophies`}
+      </p>
     </Link>
   );
 }
