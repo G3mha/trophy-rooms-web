@@ -11,7 +11,7 @@ import { gql } from "@apollo/client";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import { AchievementCard, AppImage, Button, EmptyState, BuylistSelector, ExpandableText, PageSkeleton, QueryState, TrophySet, TrophyToolbar, type TrophyFilter } from "@/components";
 import type { AchievementTier } from "@/components/AchievementCard";
-import { useTrophyTick } from "@/lib/use-trophy-tick";
+import { useTrophyTick } from "@/lib/use-run-tick";
 import styles from "./page.module.css";
 
 const GET_DLC_DETAIL = gql`

@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { PROFILE_FRAGMENT } from "./queries";
+import { PROFILE_FRAGMENT, RUN_FIELDS } from "./queries";
 
 // Game mutations
 export const CREATE_GAME_FAMILY = gql`
@@ -14,6 +14,42 @@ export const CREATE_GAME_FAMILY = gql`
       }
     }
   }
+`;
+
+// A tick on a run. The answer carries the run as it now is and the user's
+// trophy for its release, which the tick can place, move or take.
+export const SET_RUN_ACHIEVEMENT = gql`
+  mutation SetRunAchievement($runId: ID!, $achievementId: ID!, $earned: Boolean!) {
+    setRunAchievement(runId: $runId, achievementId: $achievementId, earned: $earned) {
+      success
+      run {
+        ...RunFields
+        achievements {
+          id
+          earnedAt
+          achievement {
+            id
+          }
+        }
+      }
+      trophy {
+        id
+        earnedAt
+        release {
+          id
+        }
+        run {
+          id
+        }
+      }
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+  ${RUN_FIELDS}
 `;
 
 // User achievement mutations

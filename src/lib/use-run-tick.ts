@@ -1,16 +1,49 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { useMutation, type ApolloCache } from "@apollo/client";
 import { toast } from "sonner";
-import { MARK_ACHIEVEMENT_COMPLETE, UNMARK_ACHIEVEMENT_COMPLETE } from "@/graphql/mutations";
+import { MARK_ACHIEVEMENT_COMPLETE, SET_RUN_ACHIEVEMENT, UNMARK_ACHIEVEMENT_COMPLETE } from "@/graphql/mutations";
 
-// What the tick mutations select, see MARK_ACHIEVEMENT_COMPLETE and
-// UNMARK_ACHIEVEMENT_COMPLETE
+// What every tick mutation selects at the top level
 interface TickResult {
   __typename?: string;
   success: boolean;
   error: { code: string; message: string; field: string | null } | null;
 }
+
+// A tick waits for the server. Apollo stores the run and trophy from its
+// answer, so earnedAt and progress are the server's, never the browser clock's.
+// A refused or failed tick shows a toast and leaves the cache as it was.
+export function useRunTick(runId: string) {
+  const [setRunAchievement] = useMutation<{ setRunAchievement: TickResult | null }>(SET_RUN_ACHIEVEMENT);
+  const [pending, setPending] = useState<Set<string>>(() => new Set());
+
+  const tick = useCallback(
+    async (achievementId: string, earned: boolean) => {
+      setPending((ids) => new Set(ids).add(achievementId));
+      try {
+        const { data } = await setRunAchievement({ variables: { runId, achievementId, earned } });
+        const result = data?.setRunAchievement;
+        if (!result?.success) toast.error(result?.error?.message || "Couldn’t update the trophy.");
+      } catch (error) {
+        toast.error((error as Error).message || "Couldn’t update the trophy.");
+      } finally {
+        setPending((ids) => {
+          const next = new Set(ids);
+          next.delete(achievementId);
+          return next;
+        });
+      }
+    },
+    [runId, setRunAchievement]
+  );
+
+  return { tick, pending };
+}
+
+// shortcut: the old per-user tick, kept so games/[id] and dlcs/[id] still build;
+// delete it, and the two mutations it uses, once Tasks 3 and 7 move them to useRunTick
 
 interface MarkCompleteData {
   markAchievementComplete: TickResult & {

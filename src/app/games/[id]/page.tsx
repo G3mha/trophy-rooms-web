@@ -7,7 +7,7 @@ import { Gamepad2 } from "lucide-react";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import { GET_GAME, GET_ME } from "@/graphql/queries";
 import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/components";
-import { useTrophyTick } from "@/lib/use-trophy-tick";
+import { useTrophyTick } from "@/lib/use-run-tick";
 import { GameDetail, gatingTrophies, type GameDetailData } from "./GameDetail";
 
 export default function GameDetailPage({
