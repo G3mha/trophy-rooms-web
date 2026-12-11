@@ -88,6 +88,64 @@ export const PRODUCT_CARD_FIELDS = gql`
   }
 `;
 
+// The Game page: the game, its editions and releases, and DLC
+export const GET_GAME_PAGE = gql`
+  query GamePage($slug: String!) {
+    game(slug: $slug) {
+      id
+      slug
+      title
+      description
+      coverUrl
+      developer
+      publisher
+      genre
+      firstReleaseDate
+      editions {
+        id
+        name
+        includedDlcs {
+          id
+          name
+        }
+        releases {
+          ...ReleaseFields
+        }
+      }
+      dlcs {
+        id
+        name
+        coverUrl
+      }
+    }
+  }
+  ${RELEASE_FIELDS}
+`;
+
+// A release's lists the viewer can see; the gating ones are what its trophy asks for
+export const GET_RELEASE_LISTS = gql`
+  query ReleaseLists($id: ID!) {
+    release(id: $id) {
+      id
+      gatingAchievementSets {
+        id
+      }
+      achievementSets {
+        id
+        title
+        achievements {
+          id
+          title
+          description
+          iconUrl
+          tier
+          earnedPercent
+        }
+      }
+    }
+  }
+`;
+
 // Game fragments
 export const GAME_FRAGMENT = gql`
   fragment GameFields on Game {

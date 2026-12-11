@@ -7,20 +7,17 @@ import { Popover } from "@base-ui/react/popover";
 import {
   AchievementCard,
   AppImage,
-  BuylistSelector,
-  CollectionSelector,
   EmptyState,
   ExpandableText,
   FilterEmpty,
   FilterTabs,
-  GameStatusSelector,
   PageShell,
+  PageSkeleton,
   TierProgress,
   TrophyGrid,
   TrophySet,
   TrophyToolbar,
   notPlatinum,
-  showsUnderFilter,
   sortTrophies,
   type FilterTab,
   type TierCount,
@@ -29,8 +26,37 @@ import {
 } from "@/components";
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
-import { getDisplayName } from "@/lib/avatar-utils";
+import { dlcHref } from "@/lib/links";
 import { cn, formatReleaseDate } from "@/lib/utils";
+
+interface Platform {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+export interface Release {
+  id: string;
+  coverUrl?: string | null;
+  platform: Platform;
+  // Earliest first
+  releaseDates: { date: string; region: string }[];
+}
+
+export interface GameDetailData {
+  id: string;
+  slug: string;
+  title: string;
+  description?: string | null;
+  coverUrl?: string | null;
+  developer?: string | null;
+  publisher?: string | null;
+  genre?: string | null;
+  firstReleaseDate?: string | null;
+  // The default edition first
+  editions: { id: string; name: string; includedDlcs: { id: string; name: string }[]; releases: Release[] }[];
+  dlcs: { id: string; name: string; coverUrl?: string | null }[];
+}
 
 interface Achievement {
   id: string;
@@ -38,87 +64,20 @@ interface Achievement {
   description?: string | null;
   iconUrl?: string | null;
   tier?: AchievementTier;
-  isCompleted?: boolean;
-  earnedAt?: string | null;
   earnedPercent: number | null;
-  achievementSetId: string;
 }
 
-interface AchievementSet {
-  id: string;
-  title: string;
-  type: "OFFICIAL" | "COMPLETIONIST" | "CUSTOM";
-  visibility: "PRIVATE" | "PUBLIC";
-  countsTowardTrophy: boolean;
-  createdByUserId?: string | null;
-  achievements: Achievement[];
+export interface ReleaseLists {
+  gatingAchievementSets: { id: string }[];
+  // The gating lists first
+  achievementSets: { id: string; title: string; achievements: Achievement[] }[];
 }
 
-interface Platform {
-  id: string;
-  name: string;
-  slug: string;
-}
+const releasedOn = (release: Release) => release.releaseDates[0]?.date;
 
-export interface GameDetailData {
-  id: string;
-  gameFamilyId: string;
-  title: string;
-  description?: string | null;
-  coverUrl?: string | null;
-  releaseDate?: string | null;
-  developer?: string | null;
-  publisher?: string | null;
-  genre?: string | null;
-  esrbRating?: string | null;
-  platform?: Platform | null;
-  achievementSets: AchievementSet[];
-  dlcs: { id: string; name: string; effectiveCoverUrl?: string | null }[];
-  trophies: { id: string; createdAt: string; user: { id: string; name?: string | null } }[];
-  versions: {
-    id: string;
-    name: string;
-    slug: string;
-    coverUrl?: string | null;
-    isDefault: boolean;
-    digitalOnly: boolean;
-    releaseDateFor?: string | null;
-  }[];
-  // Null for a game not yet moved into a family
-  gameFamily?: { platforms: Platform[] } | null;
-  // The signed-in player's copy. Null when signed out or not in their library.
-  myCopy?: {
-    platform?: Platform | null;
-    isDigital?: boolean | null;
-    // A calendar date at 00:00 UTC
-    firstPlayedOn?: string | null;
-    lastTrophyAt?: string | null;
-  } | null;
-}
-
-// Sets that count towards the game's trophy, the rule the backend awards it
-// by: official and completionist sets, plus custom sets their creator has
-// published. A private custom set is a personal checklist, and a set flagged
-// off restates another list.
-function countsTowardTrophy(set: AchievementSet): boolean {
-  return set.countsTowardTrophy && (set.type !== "CUSTOM" || set.visibility === "PUBLIC");
-}
-
-/** The lists that gate the Platinum, the Platinum itself, and the trophies that count toward it. */
-export function gatingTrophies(game: GameDetailData) {
-  const sets = game.achievementSets.filter(countsTowardTrophy);
-  const all = sets.flatMap((set) => set.achievements);
-  return {
-    sets,
-    // The Platinum is the trophy under the game's own name. The backend awards
-    // it once everything else is done, so it is neither ticked nor counted.
-    platinum: all.find((a) => a.tier === "PLATINUM"),
-    trophies: all.filter(notPlatinum),
-  };
-}
-
-const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+/** The release that came out first; undated ones go last. */
+export const firstReleased = (releases: Release[]) =>
+  [...releases].sort((a, b) => (releasedOn(a) ?? "~").localeCompare(releasedOn(b) ?? "~"))[0];
 
 const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
 const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
@@ -156,78 +115,64 @@ function InfoBlock({ label, rows }: { label: string; rows: [string, string][] })
   );
 }
 
-const earnedLine = (date?: string | null) => (date ? `Earned ${shortDate(date)}` : "Earned");
-
 type Tab = "trophies" | "editions" | "dlc";
 
 export function GameDetail({
   game,
-  isSignedIn,
-  myUserId,
-  onToggle,
+  release,
+  lists,
+  listsFailed,
 }: {
   game: GameDetailData;
-  isSignedIn: boolean;
-  myUserId?: string;
-  onToggle: (achievementId: string) => void;
+  release?: Release;
+  // Undefined while the release's lists load
+  lists?: ReleaseLists | null;
+  listsFailed: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("trophies");
   const [filter, setFilter] = useState<TrophyFilter>("all");
   const [revealAll, setRevealAll] = useState(false);
   const [sort, setSort] = useState<TrophySort>("tier");
 
-  const { platinum, trophies } = gatingTrophies(game);
-  const extraSets = game.achievementSets.filter((set) => !countsTowardTrophy(set));
+  const releases = game.editions.flatMap((edition) => edition.releases);
+
+  const gatingIds = new Set(lists?.gatingAchievementSets.map((set) => set.id));
+  const gatingSets = lists?.achievementSets.filter((set) => gatingIds.has(set.id)) ?? [];
+  const extraSets = lists?.achievementSets.filter((set) => !gatingIds.has(set.id)) ?? [];
+  const all = gatingSets.flatMap((set) => set.achievements);
+  // The Platinum stands for the release's trophy: the backend awards it, so it's neither ticked nor counted
+  const platinum = all.find((a) => a.tier === "PLATINUM");
+  const trophies = all.filter(notPlatinum);
+
   const total = trophies.length;
-  const completed = trophies.filter((a) => a.isCompleted).length;
-  const left = total - completed;
-  const myTrophy = game.trophies.find((trophy) => trophy.user.id === myUserId);
-  const tiers: TierCount[] = (["GOLD", "SILVER", "BRONZE"] as const).map((tier) => {
-    const inTier = trophies.filter((a) => (a.tier ?? "BRONZE") === tier);
-    return { tier, total: inTier.length, earned: inTier.filter((a) => a.isCompleted).length };
-  });
-  const visibleTrophies = sortTrophies(trophies, sort).filter((a) => showsUnderFilter(filter, a));
-  const hasDescriptions = game.achievementSets.some((set) => set.achievements.some((a) => a.description));
+  const tiers: TierCount[] = (["GOLD", "SILVER", "BRONZE"] as const).map((tier) => ({
+    tier,
+    total: trophies.filter((a) => (a.tier ?? "BRONZE") === tier).length,
+    earned: 0,
+  }));
+  const visibleTrophies = sortTrophies(trophies, sort);
+  const hasDescriptions = lists?.achievementSets.some((set) => set.achievements.some((a) => a.description));
+
   const showPlatinum = Boolean(platinum) || total > 0;
-  const platinumArt = platinum?.iconUrl ?? game.coverUrl;
-  // The frame stays dark until the player has earned something toward it
-  const platinumDim = isSignedIn && completed === 0;
-  const platinumLine = !isSignedIn
-    ? total > 0 && "Earn every trophy"
-    : total > 0 && left === 0
-      ? earnedLine(myTrophy?.createdAt ?? platinum?.earnedAt)
-      : total > 0 && (left === 1 ? "1 trophy to go" : `${left} trophies to go`);
+  const cover = release?.coverUrl ?? game.coverUrl;
+  const platinumArt = platinum?.iconUrl ?? cover;
+  const platinumLine = total > 0 && "Earn every trophy";
 
   const tabs: FilterTab<Tab>[] = [
     { label: "Trophies", value: "trophies" },
-    ...(game.versions.length > 1 ? [{ label: "Editions", value: "editions" as const, count: game.versions.length }] : []),
+    ...(game.editions.length > 1 ? [{ label: "Editions", value: "editions" as const, count: game.editions.length }] : []),
     ...(game.dlcs.length > 0 ? [{ label: "DLC", value: "dlc" as const, count: game.dlcs.length }] : []),
   ];
   const meta = [
     game.developer,
-    game.releaseDate && String(new Date(game.releaseDate).getUTCFullYear()),
-    (game.gameFamily?.platforms ?? []).map((p) => p.name).join(", "),
+    game.firstReleaseDate && String(new Date(game.firstReleaseDate).getUTCFullYear()),
+    [...new Set(releases.map((r) => r.platform.name))].join(", "),
   ].filter(Boolean);
   const details = [
-    ["Platform", game.platform?.name],
+    ["Platform", release?.platform.name],
     ["Publisher", game.publisher],
     ["Genre", game.genre],
-    ["Age rating", game.esrbRating],
   ].filter((row): row is [string, string] => Boolean(row[1]));
-  const copy = isSignedIn ? game.myCopy : null;
-  const copyRows = copy
-    ? [
-        // Details already names this release's platform; only say it again when they play elsewhere
-        ["Platform", copy.platform?.id !== game.platform?.id ? copy.platform?.name : null],
-        ["Format", copy.isDigital == null ? null : copy.isDigital ? "Digital" : "Physical"],
-        [
-          "First played",
-          copy.firstPlayedOn &&
-            new Date(copy.firstPlayedOn).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-        ],
-        ["Last trophy", copy.lastTrophyAt && shortDate(copy.lastTrophyAt)],
-      ].filter((row): row is [string, string] => Boolean(row[1]))
-    : [];
 
   const renderAchievement = (achievement: Achievement) => (
     <AchievementCard
@@ -237,22 +182,17 @@ export function GameDetail({
       description={achievement.description}
       iconUrl={achievement.iconUrl}
       tier={achievement.tier}
-      isCompleted={isSignedIn ? achievement.isCompleted : undefined}
-      earnedAt={isSignedIn ? achievement.earnedAt : undefined}
       earnedPercent={achievement.earnedPercent}
       revealDescription={revealAll}
-      // The backend awards the Platinum, so an extra list shows it without a tick
-      onToggle={isSignedIn && achievement.tier !== "PLATINUM" ? onToggle : undefined}
     />
   );
 
   return (
     <>
       <PageShell className="pb-7 pt-10">
-        {/* The actions sit under the title, not beside it: three signed-in pickers would squeeze the title column */}
         <header className="grid grid-cols-[120px_1fr] gap-x-5 gap-y-5 md:grid-cols-[200px_1fr] md:grid-rows-[1fr_auto] md:gap-x-9">
           <div className="md:row-span-2">
-            <CardCover src={game.coverUrl} title={game.title} />
+            <CardCover src={cover} title={game.title} />
           </div>
           <div className="min-w-0 self-end">
             <h1 className="heading-display break-words text-[32px] sm:text-[50px]">{game.title}</h1>
@@ -267,11 +207,6 @@ export function GameDetail({
               </p>
             )}
           </div>
-          <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
-            <GameStatusSelector gameId={game.id} />
-            <BuylistSelector gameId={game.id} />
-            <CollectionSelector game={{ id: game.id, title: game.title, coverUrl: game.coverUrl }} />
-          </div>
         </header>
       </PageShell>
 
@@ -280,11 +215,11 @@ export function GameDetail({
           <div className="grid gap-5 border-b border-line pb-7 md:grid-cols-[200px_1fr] md:gap-9">
             <p className="text-sm text-fg-2">
               <strong className="heading-display block text-[34px] font-[560] tabular-nums text-fg">
-                {isSignedIn ? `${completed} / ${total}` : total}
+                {total}
               </strong>
-              {isSignedIn ? "trophies earned" : "trophies"}
+              trophies
             </p>
-            <TierProgress tiers={tiers} showEarned={isSignedIn} />
+            <TierProgress tiers={tiers} showEarned={false} />
           </div>
         </PageShell>
       )}
@@ -299,15 +234,21 @@ export function GameDetail({
 
           {tab === "trophies" && (
             <>
-              {total === 0 && extraSets.length === 0 ? (
+              {listsFailed ? (
+                <p className="py-6 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>
+              ) : lists === undefined ? (
+                <div className="pt-6">
+                  <PageSkeleton variant="rows" header={false} count={6} label="Loading trophies" />
+                </div>
+              ) : total === 0 && extraSets.length === 0 ? (
                 <EmptyState icon={<Star size={48} />} title="No trophies yet" className="py-16" />
               ) : (
                 <>
                   <TrophyToolbar
-                    showFilter={isSignedIn}
+                    showFilter={false}
                     filter={filter}
                     onFilterChange={setFilter}
-                    showReveal={hasDescriptions}
+                    showReveal={Boolean(hasDescriptions)}
                     revealAll={revealAll}
                     onRevealAllChange={setRevealAll}
                     sort={sort}
@@ -334,7 +275,7 @@ export function GameDetail({
                           title={set.title}
                           achievements={set.achievements}
                           filter={filter}
-                          isSignedIn={isSignedIn}
+                          isSignedIn={false}
                           sort={sort}
                           renderAchievement={renderAchievement}
                         />
@@ -348,20 +289,27 @@ export function GameDetail({
 
           {tab === "editions" && (
             <div className="flex flex-col divide-y divide-line">
-              {game.versions.map((version) => (
-                <div key={version.id} className="flex items-center gap-4 py-3">
-                  <Thumb src={version.coverUrl} title={version.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">{version.name}</p>
-                    {version.digitalOnly && <p className="text-[13px] text-fg-3">Digital only</p>}
+              {game.editions.map((edition) => {
+                const first = firstReleased(edition.releases);
+                const date = first && releasedOn(first);
+                return (
+                  <div key={edition.id} className="flex items-center gap-4 py-3">
+                    <Thumb src={first?.coverUrl} title={edition.name} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-medium">{edition.name}</p>
+                      <p className="text-[13px] text-fg-3">
+                        {edition.releases.map((r) => r.platform.name).join(", ")}
+                      </p>
+                      {edition.includedDlcs.length > 0 && (
+                        <p className="text-[13px] text-fg-3">
+                          Includes {edition.includedDlcs.map((dlc) => dlc.name).join(", ")}
+                        </p>
+                      )}
+                    </div>
+                    {date && <span className="shrink-0 text-sm tabular-nums text-fg-2">{formatReleaseDate(date)}</span>}
                   </div>
-                  {version.releaseDateFor && (
-                    <span className="shrink-0 text-sm tabular-nums text-fg-2">
-                      {formatReleaseDate(version.releaseDateFor)}
-                    </span>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -370,10 +318,10 @@ export function GameDetail({
               {game.dlcs.map((dlc) => (
                 <Link
                   key={dlc.id}
-                  href={`/dlcs/${dlc.id}`}
+                  href={dlcHref(dlc.id)}
                   className={cn("group flex items-center gap-4 rounded-sm py-3", focusRing)}
                 >
-                  <Thumb src={dlc.effectiveCoverUrl} title={dlc.name} />
+                  <Thumb src={dlc.coverUrl} title={dlc.name} />
                   <span className="min-w-0 flex-1 truncate text-[15px] font-medium decoration-line-strong underline-offset-4 group-hover:underline">
                     {dlc.name}
                   </span>
@@ -392,7 +340,7 @@ export function GameDetail({
                   <AppImage
                     src={platinumArt}
                     alt=""
-                    className={cn("size-full rounded-sm object-cover", platinumDim && "grayscale brightness-[0.6]")}
+                    className="size-full rounded-sm object-cover"
                     fallback={
                       <span aria-hidden className="heading-display flex size-full items-center justify-center rounded-sm bg-surface text-3xl text-fg-3">
                         {game.title.trim().charAt(0).toUpperCase()}
@@ -426,28 +374,9 @@ export function GameDetail({
                   {platinumLine && <p className="mt-1 text-sm text-fg-2">{platinumLine}</p>}
                 </div>
               </div>
-              {game.trophies.length > 0 && (
-                <div className="mt-5">
-                  <p className="text-sm text-fg-2">
-                    {game.trophies.length} {game.trophies.length === 1 ? "holder" : "holders"}
-                  </p>
-                  <ul className="mt-2 flex flex-col gap-1.5 text-sm">
-                    {game.trophies.slice(0, 5).map((trophy) => (
-                      <li key={trophy.id} className="flex justify-between gap-3">
-                        <span className="truncate">{getDisplayName(trophy.user.name, trophy.user.id)}</span>
-                        <span className="shrink-0 tabular-nums text-fg-3">{shortDate(trophy.createdAt)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {game.trophies.length > 5 && (
-                    <p className="mt-1.5 text-sm text-fg-3">and {game.trophies.length - 5} more</p>
-                  )}
-                </div>
-              )}
             </section>
           )}
 
-          {copyRows.length > 0 && <InfoBlock label="Your copy" rows={copyRows} />}
           {details.length > 0 && <InfoBlock label="Details" rows={details} />}
         </aside>
       </PageShell>

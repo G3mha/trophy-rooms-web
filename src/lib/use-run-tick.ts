@@ -54,8 +54,8 @@ export function useRunTick(runId?: string) {
   return { tick, pending };
 }
 
-// shortcut: the old per-user tick, kept so games/[id] and dlcs/[id] still build;
-// delete it, and the two mutations it uses, once Tasks 3 and 7 move them to useRunTick
+// shortcut: the old per-user tick, kept so dlcs/[id] still builds; delete it,
+// and the two mutations it uses, once Task 7 moves that page to useRunTick
 
 interface MarkCompleteData {
   markAchievementComplete: TickResult & {
