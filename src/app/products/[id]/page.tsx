@@ -7,6 +7,7 @@ import { Package, Pencil } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { GET_ME, GET_MY_COPIES, GET_PRODUCT } from "@/graphql/queries";
 import {
+  BuylistSelector,
   Button,
   CollectionSelector,
   EmptyState,
@@ -133,6 +134,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               </div>
               <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
                 <CollectionSelector product={product} />
+                {signedIn && <BuylistSelector productId={product.id} variant="compact" />}
                 {canEdit && (
                   <Button variant="secondary" size="sm" onClick={() => setEditingProduct(true)}>
                     <Pencil size={16} />
