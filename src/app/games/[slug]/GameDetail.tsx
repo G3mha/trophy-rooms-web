@@ -119,9 +119,15 @@ export interface Copy {
 
 const releasedOn = (release: Release) => release.releaseDates[0]?.date;
 
+// Ascending by code unit, missing values last. Not localeCompare: it sorts "~" before digits.
+const ascending = (a?: string | null, b?: string | null) => {
+  const [x, y] = [a ?? "~", b ?? "~"];
+  return x < y ? -1 : x > y ? 1 : 0;
+};
+
 /** The release that came out first; undated ones go last. */
 export const firstReleased = (releases: Release[]) =>
-  [...releases].sort((a, b) => (releasedOn(a) ?? "~").localeCompare(releasedOn(b) ?? "~"))[0];
+  [...releases].sort((a, b) => ascending(releasedOn(a), releasedOn(b)))[0];
 
 // shortcut: the server breaks a tie on completedAt by when a run was created,
 // which the API doesn't expose; ask for Run.holdsTrophy if ties show up.
@@ -132,9 +138,14 @@ export function trophyRun<T extends { completedAt?: string | null }>(runsOfRelea
     .sort((a, b) => a.completedAt!.localeCompare(b.completedAt!))[0];
 }
 
-/** One release's runs, oldest start first, so "Run 1" is the first one started. */
+/**
+ * One release's runs, oldest first, so a run keeps its "Run N": by start date,
+ * then by id, which cuid() orders by creation. Most runs have no start date.
+ */
 export const runsOf = (runs: Run[], releaseId?: string) =>
-  runs.filter((run) => run.release.id === releaseId).sort((a, b) => (a.startedAt ?? "~").localeCompare(b.startedAt ?? "~"));
+  runs
+    .filter((run) => run.release.id === releaseId)
+    .sort((a, b) => ascending(a.startedAt, b.startedAt) || ascending(a.id, b.id));
 
 const METHODS: Record<string, string> = {
   NATIVE: "native",
