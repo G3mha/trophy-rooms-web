@@ -163,6 +163,21 @@ export const GET_GAME_RUNS = gql`
   ${RUN_FIELDS}
 `;
 
+export const GET_MY_COPIES = gql`
+  query MyCopies {
+    myCollection {
+      id
+      product {
+        ...ProductCardFields
+        releases {
+          id
+        }
+      }
+    }
+  }
+  ${PRODUCT_CARD_FIELDS}
+`;
+
 // Game fragments
 export const GAME_FRAGMENT = gql`
   fragment GameFields on Game {
@@ -689,15 +704,6 @@ export const GET_USER_GAME_PROGRESS = gql`
 `;
 
 // Game status / library queries
-export const GET_GAME_STATUS = gql`
-  query GetGameStatus($gameId: ID!) {
-    getGameStatus(gameId: $gameId) {
-      status
-      platformId
-    }
-  }
-`;
-
 export const GET_MY_GAMES_BY_STATUS = gql`
   query GetMyGamesByStatus($status: GameStatus) {
     myGamesByStatus(status: $status) {

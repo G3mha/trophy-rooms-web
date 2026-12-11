@@ -30,7 +30,7 @@ export { CatalogHero, type CatalogHeroClasses, type CatalogHeroStat } from "./Ca
 export { QueryState } from "./QueryState";
 export { SummaryStats, type SummaryStatItem } from "./SummaryStats";
 export { GameProgressCard } from "./GameProgressCard";
-export { GameStatusSelector } from "./GameStatusSelector";
+export { RunStatusControl } from "./RunStatusControl";
 export { BuylistSelector } from "./BuylistSelector";
 export { CollectionSelector } from "./CollectionSelector";
 export { CollectionItemCard } from "./CollectionItemCard";

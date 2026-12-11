@@ -13,6 +13,7 @@ import {
   FilterTabs,
   PageShell,
   PageSkeleton,
+  RunStatusControl,
   TierProgress,
   TrophyGrid,
   TrophySet,
@@ -27,8 +28,9 @@ import {
 } from "@/components";
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
+import type { RunStatus } from "@/components/RunStatusControl";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { dlcHref } from "@/lib/links";
+import { dlcHref, productHref } from "@/lib/links";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
 interface Platform {
@@ -77,13 +79,25 @@ export interface ReleaseLists {
 
 export interface Run {
   id: string;
-  status: string;
+  status: RunStatus;
   startedAt?: string | null;
   completedAt?: string | null;
   release: { id: string; platform: Platform; edition: { name: string } };
   device?: Platform | null;
   method?: string | null;
   achievements: { id: string; earnedAt?: string | null; achievement: { id: string } }[];
+}
+
+export interface Copy {
+  id: string;
+  product: {
+    id: string;
+    name: string;
+    format?: string | null;
+    region?: string | null;
+    variant?: string | null;
+    releases: { id: string }[];
+  };
 }
 
 const releasedOn = (release: Release) => release.releaseDates[0]?.date;
@@ -105,6 +119,35 @@ export function trophyRun<T extends { completedAt?: string | null }>(runsOfRelea
 export const runsOf = (runs: Run[], releaseId?: string) =>
   runs.filter((run) => run.release.id === releaseId).sort((a, b) => (a.startedAt ?? "~").localeCompare(b.startedAt ?? "~"));
 
+const METHODS: Record<string, string> = {
+  NATIVE: "native",
+  BACKWARD_COMPATIBLE: "backward compatible",
+  OFFICIAL_EMULATION: "official emulation",
+  EMULATOR: "emulator",
+  FPGA: "FPGA",
+  STREAMING: "streaming",
+};
+
+const FORMATS: Record<string, string> = {
+  CARD: "Game card",
+  CARTRIDGE: "Cartridge",
+  DISC: "Disc",
+  DIGITAL: "Digital",
+  DOWNLOAD_CODE: "Download code",
+};
+
+const REGIONS: Record<string, string> = {
+  NORTH_AMERICA: "North America",
+  EUROPE: "Europe",
+  JAPAN: "Japan",
+  ASIA: "Asia",
+  KOREA: "Korea",
+  AUSTRALIA: "Australia",
+  BRAZIL: "Brazil",
+  WORLDWIDE: "Worldwide",
+  OTHER: "Other region",
+};
+
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -119,6 +162,7 @@ const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em]
 const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 // As wide as its longest label, within the screen
 const pickerPopup = "w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]";
+const rowLink = cn("rounded-sm decoration-line-strong underline-offset-4 hover:underline", focusRing);
 
 function Thumb({ src, title }: { src?: string | null; title: string }) {
   return (
@@ -165,8 +209,10 @@ export function GameDetail({
   runs,
   run,
   onSelectRun,
+  onStartRun,
   onToggle,
   pending,
+  copies,
 }: {
   game: GameDetailData;
   release?: Release;
@@ -180,9 +226,12 @@ export function GameDetail({
   // The run ticks go to; none until the viewer has a run of the release that isn't dropped
   run?: Run;
   onSelectRun: (runId: string) => void;
+  onStartRun: (status: RunStatus) => Promise<unknown>;
   onToggle: (achievementId: string) => void;
   // Achievements whose tick is being saved
   pending: Set<string>;
+  // The viewer's copies of products holding the release
+  copies: Copy[];
 }) {
   const [tab, setTab] = useState<Tab>("trophies");
   const [filter, setFilter] = useState<TrophyFilter>("all");
@@ -307,6 +356,7 @@ export function GameDetail({
                 </SelectContent>
               </Select>
             )}
+            {isSignedIn && release && <RunStatusControl run={run} onStart={onStartRun} />}
           </div>
         </header>
       </PageShell>
@@ -494,6 +544,60 @@ export function GameDetail({
                   {platinumLine && <p className="mt-1 text-sm text-fg-2">{platinumLine}</p>}
                 </div>
               </div>
+            </section>
+          )}
+
+          {isSignedIn && runs.length > 0 && (
+            <section className="border-b border-line pb-6">
+              <h2 className={blockLabel}>Your play</h2>
+              <ul className="flex flex-col gap-4 text-sm">
+                {runs.map((r) => {
+                  const ofRelease = runsOf(runs, r.release.id);
+                  const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(r) + 1}`;
+                  // Only worth saying when it isn't the release's own platform, played natively
+                  const elsewhere =
+                    r.device && (r.device.id !== r.release.platform.id || r.method !== "NATIVE")
+                      ? `on ${r.device.name}${r.method ? `, ${METHODS[r.method] ?? r.method}` : ""}`
+                      : null;
+                  const trophy = trophyRun(ofRelease)?.id === r.id && r.completedAt;
+                  return (
+                    <li key={r.id} className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-fg">
+                          {[r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(" · ")}
+                        </p>
+                        {elsewhere && <p className="text-fg-3">{elsewhere}</p>}
+                        {trophy && <p className="text-fg-2">Trophy earned {shortDate(trophy)}</p>}
+                      </div>
+                      <RunStatusControl run={r} size="sm" />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          {copies.length > 0 && (
+            <section className="border-b border-line pb-6">
+              <h2 className={blockLabel}>Your copies</h2>
+              <ul className="flex flex-col gap-2.5 text-sm">
+                {copies.map((copy) => (
+                  <li key={copy.id}>
+                    <Link href={productHref(copy.product.id)} className={cn(rowLink, "text-fg")}>
+                      {copy.product.name}
+                    </Link>
+                    <p className="text-fg-3">
+                      {[
+                        copy.product.format && FORMATS[copy.product.format],
+                        copy.product.region && REGIONS[copy.product.region],
+                        copy.product.variant,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

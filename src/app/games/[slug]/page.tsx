@@ -7,14 +7,16 @@ import { toast } from "sonner";
 import { Gamepad2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAdminMode } from "@/contexts/AdminModeContext";
-import { GET_GAME_PAGE, GET_GAME_RUNS, GET_RELEASE_LISTS } from "@/graphql/queries";
+import { GET_GAME_PAGE, GET_GAME_RUNS, GET_MY_COPIES, GET_RELEASE_LISTS } from "@/graphql/queries";
 import { CREATE_RUN } from "@/graphql/mutations";
 import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/components";
+import type { RunStatus } from "@/components/RunStatusControl";
 import { gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
 import {
   GameDetail,
   firstReleased,
+  type Copy,
   type GameDetailData,
   type ReleaseLists,
   type Run,
@@ -70,17 +72,21 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     variables: { id: release?.id },
     skip: !release || viewerPending,
   });
+  const { data: copiesData } = useQuery<{ myCollection: Copy[] | null }>(GET_MY_COPIES, { skip: !signedIn });
+  const copies = (copiesData?.myCollection ?? []).filter((copy) =>
+    copy.product.releases.some((r) => r.id === release?.id)
+  );
 
   const [createRun] = useMutation<CreateRunData>(CREATE_RUN, {
     refetchQueries: ["GameRuns"],
     awaitRefetchQueries: true,
   });
   // A run of the selected release on its own platform, which makes the method native
-  const startRun = async () => {
+  const startRun = async (status: RunStatus) => {
     if (!release) return undefined;
     try {
       const { data: created } = await createRun({
-        variables: { input: { releaseId: release.id, status: "PLAYING", deviceId: release.platform.id, method: "NATIVE" } },
+        variables: { input: { releaseId: release.id, status, deviceId: release.platform.id, method: "NATIVE" } },
       });
       const id = created?.createRun.run?.id;
       if (created?.createRun.success && id) {
@@ -100,7 +106,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     let runId = run?.id;
     if (!runId) {
       // The first tick starts a run; ticks made meanwhile wait for the same one
-      starting.current ??= startRun().finally(() => {
+      starting.current ??= startRun("PLAYING").finally(() => {
         starting.current = undefined;
       });
       runId = await starting.current;
@@ -156,8 +162,10 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           runs={runs}
           run={run}
           onSelectRun={setPickedRunId}
+          onStartRun={startRun}
           onToggle={toggle}
           pending={pending}
+          copies={copies}
         />
       )}
     </QueryState>

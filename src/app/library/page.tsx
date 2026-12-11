@@ -45,7 +45,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import type { GameStatus } from "@/components/GameStatusSelector";
+import type { RunStatus as GameStatus } from "@/components/RunStatusControl";
 
 interface UserGameItem {
   id: string;

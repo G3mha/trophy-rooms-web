@@ -107,13 +107,28 @@ export const CREATE_RUN = gql`
   }
 `;
 
-export const SET_GAME_STATUS = gql`
-  mutation SetGameStatus($gameId: ID!, $status: GameStatus!, $platformId: ID) {
-    setGameStatus(gameId: $gameId, status: $status, platformId: $platformId) {
+// A run's status, device and the rest; its release never changes
+export const UPDATE_RUN = gql`
+  mutation UpdateRun($id: ID!, $input: UpdateRunInput!) {
+    updateRun(id: $id, input: $input) {
       success
-      userGameId
-      status
-      platformId
+      run {
+        ...RunFields
+      }
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+  ${RUN_FIELDS}
+`;
+
+export const DELETE_RUN = gql`
+  mutation DeleteRun($id: ID!) {
+    deleteRun(id: $id) {
+      success
       error {
         code
         message
