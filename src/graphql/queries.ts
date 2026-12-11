@@ -351,7 +351,6 @@ export const USER_FRAGMENT = gql`
     role
     achievementCount
     trophyCount
-    gamesWithAchievementsCount
     createdAt
     stats {
       goldCount
