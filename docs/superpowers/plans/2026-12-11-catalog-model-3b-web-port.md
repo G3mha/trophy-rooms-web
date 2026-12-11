@@ -245,7 +245,7 @@
 **Interfaces:**
 - Consumes:
   - from backend Plan 3a Task 6: `deleteGame`, `deleteRelease`, `deleteEdition`, `deleteDlc`, `updatePlatform`, `deletePlatform`, the platform launch-date mutations, `achievementSets(gameId, search)`, `AchievementSet.game`, and `UpdateAchievementSetInput.type`
-  - plus the existing `createGame`, `updateGame`, `createEdition`, `updateEdition`, `createRelease`, `setReleaseDate`, `createDlc`, `createAchievementSet`, `updateAchievementSet` (with `releaseIds` and `dlcId`), the achievement CRUD, `createProduct`, `updateProduct`, `deleteProduct`, `mergeProducts`, `setUserRole`, `relateGames`, `setCompatibility`
+  - plus the existing `createGame`, `updateGame`, `createEdition`, `updateEdition`, `createRelease`, `setReleaseDate`, `createDlc`, `createAchievementSet` (with `releaseIds` and an optional `dlcId`, which is set at create only), `updateAchievementSet` (with `releaseIds`), the achievement CRUD, `createProduct`, `updateProduct`, `deleteProduct`, `mergeProducts`, `setUserRole`, `relateGames`, `setCompatibility`
 - Rules:
   - Tables use cursor paging with "Load more".
   - A delete that the API refuses shows the API's message.
