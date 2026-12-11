@@ -77,7 +77,7 @@ export default function GamesPage() {
     <PageShell className="py-10">
       <CatalogHero
         title="Games"
-        titleMeta={totalGames === 1 ? "1 game" : `${totalGames} games`}
+        titleMeta={data && (totalGames === 1 ? "1 game" : `${totalGames.toLocaleString("en-US")} games`)}
         action={isSignedIn && isAdmin ? <Button href="/games/new" size="sm">Add game</Button> : undefined}
       />
 
@@ -89,10 +89,12 @@ export default function GamesPage() {
         <CatalogFilterRow>
           <CatalogSearchField
             placeholder="Search games..."
+            aria-label="Search games"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <CatalogSelectField
+            aria-label="Platform"
             value={platformSlug}
             onChange={(e) => setPlatformSlug(e.target.value)}
           >
@@ -104,6 +106,7 @@ export default function GamesPage() {
             ))}
           </CatalogSelectField>
           <CatalogSelectField
+            aria-label="Trophies"
             value={hasAchievements}
             onChange={(e) =>
               setHasAchievements(e.target.value as "all" | "with" | "without")
@@ -113,7 +116,7 @@ export default function GamesPage() {
             <option value="with">With trophies</option>
             <option value="without">Without trophies</option>
           </CatalogSelectField>
-          <CatalogSelectField value={orderBy || DEFAULT_ORDER} onChange={(e) => setOrderBy(e.target.value)}>
+          <CatalogSelectField aria-label="Sort by" value={orderBy || DEFAULT_ORDER} onChange={(e) => setOrderBy(e.target.value)}>
             <option value="TITLE_ASC">Title (A → Z)</option>
             <option value="TITLE_DESC">Title (Z → A)</option>
             <option value="CREATED_AT_DESC">Newest</option>
