@@ -41,6 +41,8 @@ export default function LibraryPage() {
 
   const { data, loading, error, refetch } = useQuery<{ myRuns: LibraryRun[] }>(GET_MY_RUNS, {
     skip: !isSignedIn,
+    // So "Try again" shows the skeleton while it retries
+    notifyOnNetworkStatusChange: true,
   });
 
   if (!isLoaded || (isSignedIn && loading && !data)) {
@@ -73,9 +75,12 @@ export default function LibraryPage() {
         titleMeta={error ? undefined : runs.length === 1 ? "1 run" : `${runs.length} runs`}
       />
 
-      <CatalogFilterPanel>
-        <FilterTabs tabs={tabs} value={status} onChange={setStatus} label="Status" className="w-full" />
-      </CatalogFilterPanel>
+      {/* Without the runs, every count would read 0 */}
+      {!error && (
+        <CatalogFilterPanel>
+          <FilterTabs tabs={tabs} value={status} onChange={setStatus} label="Status" className="w-full" />
+        </CatalogFilterPanel>
+      )}
 
       {error ? (
         <ErrorState
