@@ -18,13 +18,12 @@ import { AdminConfirmDialog } from "@/components/admin";
 import { DELETE_GAME } from "@/graphql/admin_mutations";
 import { GameEditModal } from "@/components/admin/GameEditModal";
 import { GameCloneModal } from "@/components/admin/GameCloneModal";
-import styles from "./AdminFloatingToolbar.module.css";
+import { Button } from "@/components/ui/button";
 
 interface ActionButton {
   icon: React.ReactNode;
   label: string;
   onClick: () => void;
-  danger?: boolean;
 }
 
 function getEntityLabel(type: EntityType): string {
@@ -124,7 +123,6 @@ export function AdminFloatingToolbar() {
             icon: <Trash2 size={16} />,
             label: "Delete",
             onClick: () => setIsDeleteConfirmOpen(true),
-            danger: true,
           },
         ];
       case "bundle":
@@ -163,9 +161,10 @@ export function AdminFloatingToolbar() {
   if (isCollapsed) {
     return (
       <button
-        className={styles.collapsedButton}
+        type="button"
+        className="fixed bottom-6 right-6 z-50 flex size-11 items-center justify-center rounded-full border border-line-strong bg-surface text-fg transition-colors duration-150 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         onClick={() => setIsCollapsed(false)}
-        title="Expand admin toolbar"
+        aria-label="Open admin toolbar"
       >
         <Settings size={20} />
       </button>
@@ -174,33 +173,37 @@ export function AdminFloatingToolbar() {
 
   return (
     <>
-      <div className={styles.toolbar}>
-        <div className={styles.header}>
-          <div className={styles.headerContent}>
-            <span className={styles.entityType}>{getEntityLabel(currentEntity.type)}</span>
-            <span className={styles.entityTitle}>{currentEntity.title}</span>
+      <div className="fixed bottom-6 right-6 z-50 w-72 max-w-[calc(100vw-3rem)] rounded-lg border border-line bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
+        <div className="flex items-start justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <span className="block text-xs uppercase tracking-[0.1em] text-fg-3">
+              {getEntityLabel(currentEntity.type)}
+            </span>
+            <span className="mt-1 line-clamp-2 text-sm font-medium text-fg">
+              {currentEntity.title}
+            </span>
           </div>
-          <button
-            className={styles.collapseButton}
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setIsCollapsed(true)}
-            title="Collapse toolbar"
+            aria-label="Collapse admin toolbar"
           >
-            <ChevronDown size={18} />
-          </button>
+            <ChevronDown size={16} />
+          </Button>
         </div>
 
-        <div className={styles.divider} />
-
-        <div className={styles.actions}>
-          {actions.map((action, index) => (
-            <button
-              key={index}
-              className={`${styles.actionButton} ${action.danger ? styles.danger : ""}`}
+        <div className="divide-y divide-line border-t border-line">
+          {actions.map((action) => (
+            <Button
+              key={action.label}
+              variant="ghost"
               onClick={action.onClick}
+              className="h-10 w-full justify-start rounded-none px-4 text-sm font-normal first:rounded-none last:rounded-b-lg"
             >
               {action.icon}
               <span>{action.label}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>

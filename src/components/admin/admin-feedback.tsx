@@ -13,10 +13,9 @@ interface AdminFeedbackProps {
 }
 
 const toneStyles: Record<FeedbackTone, string> = {
-  success:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-100",
-  error: "border-red-500/30 bg-red-500/10 text-red-100",
-  info: "border-sky-500/30 bg-sky-500/10 text-sky-100",
+  success: "border-line text-fg-2",
+  error: "border-destructive/40 text-destructive",
+  info: "border-line text-fg-2",
 };
 
 const toneIcons = {
@@ -36,7 +35,7 @@ export function AdminFeedback({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "mb-4 flex items-start gap-3 rounded-[var(--border-radius)] border px-4 py-3 text-sm",
+        "mb-4 flex items-start gap-3 rounded-md border px-4 py-3 text-sm",
         toneStyles[tone],
         className
       )}
