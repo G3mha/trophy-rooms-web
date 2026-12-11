@@ -60,6 +60,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   const { isSignedIn } = useAuth();
   const signedIn = Boolean(isSignedIn);
   const [editingProduct, setEditingProduct] = useState(false);
+  const [productSaving, setProductSaving] = useState(false);
   const [editingCopy, setEditingCopy] = useState<Copy>();
 
   const { data, loading, error, refetch } = useQuery<{ product: ProductData | null }>(GET_PRODUCT, {
@@ -223,7 +224,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             </div>
 
             {editingProduct && (
-              <Dialog open onOpenChange={(open) => !open && setEditingProduct(false)}>
+              <Dialog open onOpenChange={(open) => !open && !productSaving && setEditingProduct(false)}>
                 <DialogContent className="sm:max-w-[560px]">
                   <DialogHeader>
                     <DialogTitle>Edit product</DialogTitle>
@@ -236,6 +237,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                       refetch();
                     }}
                     onCancel={() => setEditingProduct(false)}
+                    onSavingChange={setProductSaving}
                   />
                 </DialogContent>
               </Dialog>

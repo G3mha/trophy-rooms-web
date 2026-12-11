@@ -105,6 +105,7 @@ export function AddCopyFlow({
   const [step, setStep] = useState<Step>(copy || givenProduct ? "details" : "find");
   const [product, setProduct] = useState(copy?.product ?? givenProduct);
   const [newBarcode, setNewBarcode] = useState<string>();
+  const [productSaving, setProductSaving] = useState(false);
   const pick = (picked: CopyProduct) => {
     setProduct(picked);
     setStep("details");
@@ -253,7 +254,7 @@ export function AddCopyFlow({
   const searchSettled = search.trim() === term && searchData;
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onDone()}>
+    <Dialog open onOpenChange={(open) => !open && !busy && !productSaving && onDone()}>
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>{step === "create" ? "Add a product" : copy ? "Edit copy" : "Add to collection"}</DialogTitle>
@@ -369,7 +370,13 @@ export function AddCopyFlow({
         )}
 
         {step === "create" && (
-          <ProductForm release={release} barcode={newBarcode} onSaved={pick} onCancel={() => setStep("find")} />
+          <ProductForm
+            release={release}
+            barcode={newBarcode}
+            onSaved={pick}
+            onCancel={() => setStep("find")}
+            onSavingChange={setProductSaving}
+          />
         )}
 
         {step === "details" && product && (

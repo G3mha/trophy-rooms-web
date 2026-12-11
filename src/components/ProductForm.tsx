@@ -108,6 +108,7 @@ export function ProductForm({
   barcode: givenBarcode,
   onSaved,
   onCancel,
+  onSavingChange,
 }: {
   product?: EditableProduct;
   // A new product holds this release to start with
@@ -115,6 +116,8 @@ export function ProductForm({
   barcode?: string;
   onSaved: (saved: SavedProduct) => void;
   onCancel: () => void;
+  // Tells the dialog around it when a save starts and ends, so it can stay open meanwhile
+  onSavingChange?: (saving: boolean) => void;
 }) {
   const id = useId();
   const [name, setName] = useState(product?.name ?? release?.edition.game.title ?? "");
@@ -131,6 +134,10 @@ export function ProductForm({
   const [photoError, setPhotoError] = useState<Partial<Record<Side, string>>>({});
   const [reading, setReading] = useState(0);
   const [busy, setBusy] = useState(false);
+  const saving = (value: boolean) => {
+    setBusy(value);
+    onSavingChange?.(value);
+  };
 
   // Release picker: a game by title, then one of its releases
   const [pickedGame, setPickedGame] = useState<SearchGame & { platform: { name: string } }>();
@@ -204,7 +211,7 @@ export function ProductForm({
       includedDlcIds: dlcIds.filter((dlcId) => dlcOptions.some((dlc) => dlc.id === dlcId)),
     };
     const failure = product ? "Couldn’t save the product." : "Couldn’t add the product.";
-    setBusy(true);
+    saving(true);
     try {
       const result = product
         ? (await updateProduct({ variables: { id: product.id, input } })).data?.updateProduct
@@ -230,7 +237,7 @@ export function ProductForm({
     } catch (error) {
       toast.error((error as Error).message || failure);
     } finally {
-      setBusy(false);
+      saving(false);
     }
   };
 
