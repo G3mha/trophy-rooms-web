@@ -21,6 +21,8 @@ import {
   X,
 } from "lucide-react";
 
+const FOCUSABLE = "a[href], button:not([disabled])";
+
 const adminLinks = [
   {
     section: "Content",
@@ -78,15 +80,25 @@ export default function AdminLayout({
     };
   }, [sidebarOpen]);
 
+  // The drawer only exists below 1024px, so widening the window closes it
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setSidebarOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   // Escape closes the drawer; focus moves in on open and back to the button on close
   useEffect(() => {
     if (sidebarOpen) {
-      sidebarRef.current?.querySelector("a")?.focus();
+      sidebarRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
       const onKey = (e: KeyboardEvent) => {
         if (e.key === "Escape") setSidebarOpen(false);
         if (e.key !== "Tab") return;
         // Keep Tab inside the open drawer
-        const links = sidebarRef.current?.querySelectorAll("a");
+        const links = sidebarRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
         if (!links?.length) return;
         const first = links[0];
         const last = links[links.length - 1];
@@ -163,6 +175,11 @@ export default function AdminLayout({
         <aside
           id="admin-sidebar"
           ref={sidebarRef}
+          {...(sidebarOpen && {
+            role: "dialog",
+            "aria-modal": true,
+            "aria-label": "Admin menu",
+          })}
           className={cn(
             "lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-line lg:py-8 lg:pr-6",
             sidebarOpen
