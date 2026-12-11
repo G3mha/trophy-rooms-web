@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Gamepad2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAdminMode } from "@/contexts/AdminModeContext";
-import { GET_GAME_PAGE, GET_GAME_RUNS, GET_MY_COPIES, GET_RELEASE_LISTS } from "@/graphql/queries";
+import { GET_GAME_HOLDERS, GET_GAME_PAGE, GET_GAME_RUNS, GET_MY_COPIES, GET_RELEASE_LISTS } from "@/graphql/queries";
 import { CREATE_RUN } from "@/graphql/mutations";
 import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/components";
 import type { RunStatus } from "@/components/RunStatusControl";
@@ -16,8 +16,11 @@ import { useRunTick } from "@/lib/use-run-tick";
 import {
   GameDetail,
   firstReleased,
+  runsOf,
+  trophyRun,
   type Copy,
   type GameDetailData,
+  type Holder,
   type ReleaseLists,
   type Run,
 } from "./GameDetail";
@@ -72,6 +75,10 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     variables: { id: release?.id },
     skip: !release || viewerPending,
   });
+  const { data: holdersData, refetch: refetchHolders } = useQuery<{ game: { trophyHolders: Holder[] } | null }>(
+    GET_GAME_HOLDERS,
+    { variables: { slug } }
+  );
   const { data: copiesData } = useQuery<{ myCollection: Copy[] | null }>(GET_MY_COPIES, { skip: !signedIn });
   const copies = (copiesData?.myCollection ?? []).filter((copy) =>
     copy.product.releases.some((r) => r.id === release?.id)
@@ -102,6 +109,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
 
   const { tick, pending } = useRunTick(run?.id);
   const starting = useRef<Promise<string | undefined>>(undefined);
+  const holderRunId = trophyRun(runsOf(runs, release?.id))?.id ?? null;
   const toggle = async (achievementId: string) => {
     let runId = run?.id;
     if (!runId) {
@@ -113,7 +121,9 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
       if (!runId) return;
     }
     const earned = !run?.achievements.some((a) => a.achievement.id === achievementId);
-    await tick(achievementId, earned, runId);
+    const trophy = await tick(achievementId, earned, runId);
+    // The holders list doesn't see a trophy the tick added, moved or took
+    if (trophy !== undefined && (trophy?.run?.id ?? null) !== holderRunId) refetchHolders();
   };
 
   // Register current entity for admin toolbar
@@ -163,8 +173,10 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           run={run}
           onSelectRun={setPickedRunId}
           onStartRun={startRun}
+          onRunDeleted={() => refetchHolders()}
           onToggle={toggle}
           pending={pending}
+          holders={holdersData?.game?.trophyHolders ?? []}
           copies={copies}
         />
       )}

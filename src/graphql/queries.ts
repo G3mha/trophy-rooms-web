@@ -88,7 +88,7 @@ export const PRODUCT_CARD_FIELDS = gql`
   }
 `;
 
-// The Game page: the game, its editions and releases, and DLC
+// The Game page: the game, its editions and releases, DLC and relations
 export const GET_GAME_PAGE = gql`
   query GamePage($slug: String!) {
     game(slug: $slug) {
@@ -116,6 +116,20 @@ export const GET_GAME_PAGE = gql`
         id
         name
         coverUrl
+      }
+      relations {
+        id
+        kind
+        fromGame {
+          id
+          slug
+          title
+        }
+        toGame {
+          id
+          slug
+          title
+        }
       }
     }
   }
@@ -161,6 +175,24 @@ export const GET_GAME_RUNS = gql`
     }
   }
   ${RUN_FIELDS}
+`;
+
+// Its own query, so a tick that moves a trophy refetches only this
+export const GET_GAME_HOLDERS = gql`
+  query GameHolders($slug: String!) {
+    game(slug: $slug) {
+      id
+      trophyHolders(first: 50) {
+        id
+        earnedAt
+        user {
+          id
+          name
+          avatarUrl
+        }
+      }
+    }
+  }
 `;
 
 export const GET_MY_COPIES = gql`

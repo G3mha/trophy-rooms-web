@@ -19,6 +19,7 @@ import {
   TrophyGrid,
   TrophySet,
   TrophyToolbar,
+  UserAvatar,
   notPlatinum,
   showsUnderFilter,
   sortTrophies,
@@ -31,7 +32,8 @@ import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
 import type { RunStatus } from "@/components/RunStatusControl";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { dlcHref, productHref } from "@/lib/links";
+import { getDisplayName } from "@/lib/avatar-utils";
+import { dlcHref, gameHref, productHref, userHref } from "@/lib/links";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
 interface Platform {
@@ -48,6 +50,12 @@ export interface Release {
   releaseDates: { date: string; region: string }[];
 }
 
+interface GameLink {
+  id: string;
+  slug: string;
+  title: string;
+}
+
 export interface GameDetailData {
   id: string;
   slug: string;
@@ -61,6 +69,8 @@ export interface GameDetailData {
   // The default edition first
   editions: { id: string; name: string; includedDlcs: { id: string; name: string }[]; releases: Release[] }[];
   dlcs: { id: string; name: string; coverUrl?: string | null }[];
+  // fromGame is a remake of, or based on, toGame; this game is one of the two
+  relations: { id: string; kind: "REMAKE_OF" | "BASED_ON"; fromGame: GameLink; toGame: GameLink }[];
 }
 
 interface Achievement {
@@ -87,6 +97,12 @@ export interface Run {
   device?: Platform | null;
   method?: string | null;
   achievements: { id: string; earnedAt?: string | null; achievement: { id: string } }[];
+}
+
+export interface Holder {
+  id: string;
+  earnedAt: string;
+  user: { id: string; name?: string | null; avatarUrl?: string | null };
 }
 
 export interface Copy {
@@ -159,6 +175,9 @@ const startDate = (iso: string) =>
 const runLabel = (run: Run, number: number) =>
   [`Run ${number}`, run.startedAt && `started ${startDate(run.startedAt)}`, run.device?.name].filter(Boolean).join(" · ");
 
+// trophyHolders stops at the API's page cap
+const HOLDERS_CAP = 50;
+
 const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
 const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 // As wide as its longest label, within the screen
@@ -182,13 +201,13 @@ function Thumb({ src, title }: { src?: string | null; title: string }) {
   );
 }
 
-function InfoBlock({ label, rows }: { label: string; rows: [string, string][] }) {
+function InfoBlock({ label, rows }: { label: string; rows: [string, React.ReactNode][] }) {
   return (
     <section className="border-b border-line pb-6">
       <h2 className={blockLabel}>{label}</h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-        {rows.map(([term, value]) => (
-          <div key={term} className="contents">
+        {rows.map(([term, value], index) => (
+          <div key={index} className="contents">
             <dt className="text-fg-2">{term}</dt>
             <dd className="text-right text-fg">{value}</dd>
           </div>
@@ -211,8 +230,10 @@ export function GameDetail({
   run,
   onSelectRun,
   onStartRun,
+  onRunDeleted,
   onToggle,
   pending,
+  holders,
   copies,
 }: {
   game: GameDetailData;
@@ -228,9 +249,11 @@ export function GameDetail({
   run?: Run;
   onSelectRun: (runId: string) => void;
   onStartRun: (status: RunStatus) => Promise<unknown>;
+  onRunDeleted: () => void;
   onToggle: (achievementId: string) => void;
   // Achievements whose tick is being saved
   pending: Set<string>;
+  holders: Holder[];
   // The viewer's copies of products holding the release
   copies: Copy[];
 }) {
@@ -297,6 +320,13 @@ export function GameDetail({
     ["Publisher", game.publisher],
     ["Genre", game.genre],
   ].filter((row): row is [string, string] => Boolean(row[1]));
+  const related = game.relations.map((relation): [string, React.ReactNode] => {
+    const isFrom = relation.fromGame.id === game.id;
+    const other = isFrom ? relation.toGame : relation.fromGame;
+    const term =
+      relation.kind === "REMAKE_OF" ? (isFrom ? "Remake of" : "Remade as") : isFrom ? "Based on" : "Fan work";
+    return [term, <Link key={relation.id} href={gameHref(other.slug)} className={rowLink}>{other.title}</Link>];
+  });
 
   const renderAchievement = (achievement: ReturnType<typeof withTicks>) => (
     <AchievementCard
@@ -359,7 +389,7 @@ export function GameDetail({
             )}
             {isSignedIn && release && (
               <>
-                <RunStatusControl run={run} onStart={onStartRun} />
+                <RunStatusControl run={run} onStart={onStartRun} onDeleted={onRunDeleted} />
                 <BuylistSelector releaseId={release.id} />
               </>
             )}
@@ -550,6 +580,32 @@ export function GameDetail({
                   {platinumLine && <p className="mt-1 text-sm text-fg-2">{platinumLine}</p>}
                 </div>
               </div>
+              {holders.length > 0 && (
+                <div className="mt-5">
+                  <p className="text-sm text-fg-2">
+                    {holders.length >= HOLDERS_CAP ? `${HOLDERS_CAP}+` : holders.length}{" "}
+                    {holders.length === 1 ? "holder" : "holders"}
+                  </p>
+                  <ul className="mt-2 flex flex-col gap-2 text-sm">
+                    {holders.slice(0, 5).map((trophy) => (
+                      <li key={trophy.id}>
+                        <Link href={userHref(trophy.user.id)} className={cn("group flex items-center gap-2.5 rounded-sm", focusRing)}>
+                          <UserAvatar
+                            name={trophy.user.name}
+                            userId={trophy.user.id}
+                            avatarUrl={trophy.user.avatarUrl}
+                            className="size-6 text-[10px]"
+                          />
+                          <span className="min-w-0 flex-1 truncate decoration-line-strong underline-offset-4 group-hover:underline">
+                            {getDisplayName(trophy.user.name, trophy.user.id)}
+                          </span>
+                          <span className="shrink-0 tabular-nums text-fg-3">{shortDate(trophy.earnedAt)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
           )}
 
@@ -575,7 +631,7 @@ export function GameDetail({
                         {elsewhere && <p className="text-fg-3">{elsewhere}</p>}
                         {trophy && <p className="text-fg-2">Trophy earned {shortDate(trophy)}</p>}
                       </div>
-                      <RunStatusControl run={r} size="sm" />
+                      <RunStatusControl run={r} size="sm" onDeleted={onRunDeleted} />
                     </li>
                   );
                 })}
@@ -608,6 +664,7 @@ export function GameDetail({
           )}
 
           {details.length > 0 && <InfoBlock label="Details" rows={details} />}
+          {related.length > 0 && <InfoBlock label="Related" rows={related} />}
         </aside>
       </PageShell>
     </>
