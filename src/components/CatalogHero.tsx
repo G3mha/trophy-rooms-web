@@ -31,12 +31,12 @@ function CatalogHero({ title, titleMeta, action, stats = [] }: CatalogHeroProps)
   return (
     <header className="mb-6 border-b border-line pb-6">
       <div className="flex items-baseline justify-between gap-4">
-        <div className="flex min-w-0 items-baseline gap-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
           <h1 className="heading-display min-w-0 break-words pb-1 text-[32px] text-fg sm:text-[40px]">
             {title}
           </h1>
           {titleMeta ? (
-            <span className="shrink-0 whitespace-nowrap text-sm text-fg-3">{titleMeta}</span>
+            <span className="whitespace-nowrap text-sm text-fg-3">{titleMeta}</span>
           ) : null}
         </div>
         {action ? <div className="shrink-0 self-center">{action}</div> : null}
