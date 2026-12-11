@@ -127,7 +127,7 @@ export function RunStatusControl({
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Delete this run?</DialogTitle>
-            <DialogDescription>Its ticks go with it. This can’t be undone.</DialogDescription>
+            <DialogDescription>Its ticks and logged sessions go with it. This can’t be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>

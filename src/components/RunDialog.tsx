@@ -466,7 +466,7 @@ export function RunDialog({
             {confirmingDelete ? (
               <>
                 <p id={`${id}-confirm`} className="text-sm text-fg-2 sm:mr-auto sm:self-center">
-                  Delete this run? Its ticks go with it. This can’t be undone.
+                  Delete this run? Its ticks and logged sessions go with it. This can’t be undone.
                 </p>
                 <Button
                   type="button"
