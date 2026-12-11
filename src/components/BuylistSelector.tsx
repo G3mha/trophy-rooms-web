@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useId, useState, useRef } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
@@ -58,7 +58,7 @@ export function BuylistSelector({
   className = "",
 }: BuylistSelectorProps) {
   const itemId = releaseId || productId;
-  const itemType = releaseId ? "release" : "product";
+  const formId = useId();
   const { isSignedIn } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -147,7 +147,7 @@ export function BuylistSelector({
         }
       >
         <ShoppingCart size={16} />
-        <span>{isInBuylist ? "In Buylist" : "Add to Buylist"}</span>
+        <span>{isInBuylist ? "In buylist" : "Add to buylist"}</span>
         <ChevronDown size={14} className="text-fg-3" />
       </Popover.Trigger>
 
@@ -180,8 +180,9 @@ export function BuylistSelector({
                   </div>
                 </FormField>
 
-                <FormField label="Target price (optional)">
+                <FormField label="Target price (optional)" htmlFor={`${formId}-price`}>
                   <Input
+                    id={`${formId}-price`}
                     type="number"
                     placeholder="0.00"
                     value={targetPrice}
@@ -192,8 +193,9 @@ export function BuylistSelector({
                   />
                 </FormField>
 
-                <FormField label="Notes (optional)">
+                <FormField label="Notes (optional)" htmlFor={`${formId}-notes`}>
                   <Textarea
+                    id={`${formId}-notes`}
                     className="min-h-0"
                     placeholder="Gift idea, preferred store, etc."
                     value={notes}
@@ -205,14 +207,14 @@ export function BuylistSelector({
 
                 <Button onClick={handleAdd} disabled={loading}>
                   <Plus size={16} />
-                  <span>Add to Buylist</span>
+                  <span>Add to buylist</span>
                 </Button>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2 text-sm text-fg-2">
                   <Check size={16} />
-                  <span>This {itemType} is in your buylist</span>
+                  <span>It’s on your buylist</span>
                 </div>
                 <Button
                   variant="ghost"
@@ -221,7 +223,7 @@ export function BuylistSelector({
                   disabled={loading}
                 >
                   <Trash2 size={16} />
-                  <span>Remove from Buylist</span>
+                  <span>Remove from buylist</span>
                 </Button>
               </div>
             )}
