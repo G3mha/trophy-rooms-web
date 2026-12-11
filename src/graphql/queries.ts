@@ -11,6 +11,7 @@ export const GAME_CARD_FIELDS = gql`
     releases {
       id
       platform {
+        id
         slug
         name
       }
@@ -23,6 +24,7 @@ export const RELEASE_FIELDS = gql`
     id
     coverUrl
     platform {
+      id
       slug
       name
     }
@@ -47,6 +49,7 @@ export const RUN_FIELDS = gql`
     release {
       id
       platform {
+        id
         slug
         name
       }
@@ -61,6 +64,7 @@ export const RUN_FIELDS = gql`
       }
     }
     device {
+      id
       slug
       name
     }
@@ -77,6 +81,7 @@ export const PRODUCT_CARD_FIELDS = gql`
     variant
     frontImageUrl
     platform {
+      id
       slug
       name
     }
