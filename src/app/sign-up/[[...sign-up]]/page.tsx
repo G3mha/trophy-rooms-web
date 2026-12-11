@@ -12,7 +12,6 @@ import {
   VerificationCodeInput,
 } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import styles from "./page.module.css";
 
 type SignUpStep = "form" | "verification";
 type OAuthProvider = "google" | "apple";
@@ -157,7 +156,7 @@ export default function SignUpPage() {
           <p>
             Already have an account? <Link href="/sign-in">Sign in</Link>
           </p>
-          <p className={styles.legal}>
+          <p className="text-[13px] text-fg-3">
             By creating an account you agree to the{" "}
             <Link href="/terms">Terms of Service</Link> and{" "}
             <Link href="/privacy">Privacy Policy</Link>.
@@ -180,7 +179,7 @@ export default function SignUpPage() {
         onSubmit={handleEmailSignUp}
         loading={loading}
         error={error}
-        submitLabel="Create Account"
+        submitLabel="Create account"
         showPasswordRequirements
       />
     </AuthCard>

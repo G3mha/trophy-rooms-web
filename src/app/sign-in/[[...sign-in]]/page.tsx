@@ -78,7 +78,7 @@ export default function SignInPage() {
         onSubmit={handleEmailSignIn}
         loading={loading}
         error={error}
-        submitLabel="Sign In"
+        submitLabel="Sign in"
       />
     </AuthCard>
   );
