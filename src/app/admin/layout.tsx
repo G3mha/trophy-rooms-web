@@ -244,7 +244,7 @@ export default function AdminLayout({
           </nav>
         </aside>
 
-        <main className="min-w-0 py-8 lg:pl-10">{children}</main>
+        <div className="min-w-0 py-8 lg:pl-10">{children}</div>
       </div>
     </PageShell>
   );
