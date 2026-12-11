@@ -146,19 +146,6 @@ export const DELETE_RUN = gql`
   }
 `;
 
-export const CLEAR_GAME_STATUS = gql`
-  mutation ClearGameStatus($gameId: ID!) {
-    clearGameStatus(gameId: $gameId) {
-      success
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
 // Collection mutations
 export const ADD_TO_COLLECTION = gql`
   mutation AddToCollection($input: AddToCollectionInput!) {

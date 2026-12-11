@@ -1,21 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation } from "@apollo/client";
-import { toast } from "sonner";
+import { useQuery } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
-import Link from "next/link";
-import {
-  Library,
-  BookMarked,
-  Gamepad2,
-  Pause,
-  Trophy,
-  XCircle,
-  Trash2,
-} from "lucide-react";
-import { GET_MY_GAMES_BY_STATUS } from "@/graphql/queries";
-import { CLEAR_GAME_STATUS } from "@/graphql/mutations";
+import { Library, Pencil } from "lucide-react";
+import { GET_MY_RUNS } from "@/graphql/queries";
 import {
   PageShell,
   PageSkeleton,
@@ -25,72 +14,36 @@ import {
   FilterTabs,
   CatalogFilterPanel,
   CatalogHero,
+  GameProgressCard,
   type FilterTab,
 } from "@/components";
-import {
-  CardCover,
-  cardActionClass,
-  cardLinkClass,
-  cardSubClass,
-  cardTitleClass,
-  coverGridClass,
-} from "@/components/CardCover";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
-import { Button as ShadcnButton } from "@/components/ui/button";
-import type { RunStatus as GameStatus } from "@/components/RunStatusControl";
+import { cardActionClass, coverGridClass } from "@/components/CardCover";
+import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
+import { RunDialog, playedOn, type DialogRun } from "@/components/RunDialog";
+import { runsOf } from "@/app/games/[slug]/GameDetail";
+import { gameHref } from "@/lib/links";
 
-interface UserGameItem {
-  id: string;
-  gameId: string;
-  gameTitle: string;
-  gameCoverUrl: string | null;
-  platformName: string | null;
-  status: GameStatus;
+interface LibraryRun extends DialogRun {
+  startedAt?: string | null;
+  progress: { ticked: number; total: number };
+  release: DialogRun["release"] & {
+    coverUrl: string | null;
+    edition: { name: string; game: { slug: string; title: string; coverUrl: string | null } };
+  };
 }
 
-type FilterStatus = GameStatus | "ALL";
-
-const STATUS_TABS: FilterTab<FilterStatus>[] = [
-  { label: "All", icon: Library, value: "ALL" },
-  { label: "Backlog", icon: BookMarked, value: "BACKLOG" },
-  { label: "Playing", icon: Gamepad2, value: "PLAYING" },
-  { label: "Paused", icon: Pause, value: "PAUSED" },
-  { label: "Completed", icon: Trophy, value: "COMPLETED" },
-  { label: "Dropped", icon: XCircle, value: "DROPPED" },
-];
-
-const getStatusLabel = (status: FilterStatus): string =>
-  STATUS_TABS.find((t) => t.value === status)?.label ?? status;
+const STATUSES: RunStatus[] = ["PLAYING", "BACKLOG", "PAUSED", "COMPLETED", "DROPPED"];
 
 export default function LibraryPage() {
   const { isSignedIn, isLoaded } = useAuth();
-  const [activeFilter, setActiveFilter] = useState<FilterStatus>("ALL");
-  const [gameToRemove, setGameToRemove] = useState<UserGameItem | null>(null);
+  const [status, setStatus] = useState<RunStatus>("PLAYING");
+  const [editing, setEditing] = useState<LibraryRun>();
 
-  const { data, loading, error, refetch } = useQuery(GET_MY_GAMES_BY_STATUS, {
+  const { data, loading, error, refetch } = useQuery<{ myRuns: LibraryRun[] }>(GET_MY_RUNS, {
     skip: !isSignedIn,
   });
 
-  const [clearGameStatus, { loading: removing }] = useMutation(
-    CLEAR_GAME_STATUS,
-    {
-      onCompleted: () => {
-        refetch();
-        toast.success("Game removed from library.");
-      },
-      onError: (error) => toast.error(error.message || "Failed to remove game."),
-    }
-  );
-
-  if (!isLoaded || (isSignedIn && loading)) {
+  if (!isLoaded || (isSignedIn && loading && !data)) {
     return (
       <PageShell className="py-10">
         <PageSkeleton variant="cards" label="Loading your library" />
@@ -102,35 +55,26 @@ export default function LibraryPage() {
     return <RedirectToSignIn />;
   }
 
-  const games: UserGameItem[] = data?.myGamesByStatus || [];
-  const shown = activeFilter === "ALL" ? games : games.filter((g) => g.status === activeFilter);
-  const tabs = STATUS_TABS.map((tab) =>
-    tab.value === "ALL" ? tab : { ...tab, count: games.filter((g) => g.status === tab.value).length }
-  );
-
-  const handleRemove = async () => {
-    if (!gameToRemove) return;
-    await clearGameStatus({ variables: { gameId: gameToRemove.gameId } });
-    setGameToRemove(null);
-  };
-
-  const EmptyIcon = STATUS_TABS.find((t) => t.value === activeFilter)?.icon ?? Library;
+  // A release can show twice: each run is one playthrough
+  const runs = data?.myRuns ?? [];
+  const shown = runs.filter((run) => run.status === status);
+  const tabs: FilterTab<RunStatus>[] = STATUSES.map((value) => ({
+    value,
+    label: RUN_STATUS[value].label,
+    icon: RUN_STATUS[value].icon,
+    count: runs.filter((run) => run.status === value).length,
+  }));
+  const { label, icon: StatusIcon } = RUN_STATUS[status];
 
   return (
     <PageShell className="py-10">
       <CatalogHero
         title="My Library"
-        titleMeta={error ? undefined : games.length === 1 ? "1 game" : `${games.length} games`}
+        titleMeta={error ? undefined : runs.length === 1 ? "1 run" : `${runs.length} runs`}
       />
 
       <CatalogFilterPanel>
-        <FilterTabs
-          tabs={tabs}
-          value={activeFilter}
-          onChange={setActiveFilter}
-          label="Status"
-          className="w-full"
-        />
+        <FilterTabs tabs={tabs} value={status} onChange={setStatus} label="Status" className="w-full" />
       </CatalogFilterPanel>
 
       {error ? (
@@ -142,78 +86,49 @@ export default function LibraryPage() {
             </Button>
           }
         />
-      ) : shown.length > 0 ? (
-        <div className={coverGridClass}>
-          {shown.map((item) => (
-            <div key={item.id} className="min-w-0">
-              <Link href={`/games/${item.gameId}`} className={cardLinkClass}>
-                <CardCover src={item.gameCoverUrl} title={item.gameTitle} />
-                <h3 className={cardTitleClass}>{item.gameTitle}</h3>
-              </Link>
-              <p className={cardSubClass}>
-                {item.platformName
-                  ? `${item.platformName} · ${getStatusLabel(item.status)}`
-                  : getStatusLabel(item.status)}
-              </p>
-              <button
-                type="button"
-                className={`${cardActionClass} mt-1 -ml-1`}
-                onClick={() => setGameToRemove(item)}
-                disabled={removing}
-                aria-label={`Remove ${item.gameTitle} from library`}
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
-        </div>
-      ) : (
+      ) : runs.length === 0 ? (
         <EmptyState
-          icon={<EmptyIcon size={48} />}
-          title={
-            activeFilter === "ALL"
-              ? "Your library is empty"
-              : `No ${getStatusLabel(activeFilter).toLowerCase()} games`
-          }
-          description={
-            activeFilter === "ALL"
-              ? "Browse games and add them to your library to track your gaming journey."
-              : `You don't have any games marked as ${getStatusLabel(activeFilter).toLowerCase()}.`
-          }
-          action={
-            activeFilter === "ALL" ? (
-              <Button href="/games">Browse games</Button>
-            ) : (
-              <Button onClick={() => setActiveFilter("ALL")} variant="secondary">
-                View all games
-              </Button>
-            )
-          }
+          icon={<Library size={48} />}
+          title="Your library is empty"
+          description="Browse games and add them to your library to track your gaming journey."
+          action={<Button href="/games">Browse games</Button>}
         />
+      ) : shown.length === 0 ? (
+        <EmptyState icon={<StatusIcon size={48} />} title={`No ${label.toLowerCase()} runs`} />
+      ) : (
+        <div className={coverGridClass}>
+          {shown.map((run) => {
+            const game = run.release.edition.game;
+            const ofRelease = runsOf(runs, run.release.id);
+            const number = ofRelease.length > 1 ? `Run ${ofRelease.indexOf(run) + 1}` : null;
+            const where = [run.release.platform.name, number].filter(Boolean).join(" · ");
+            return (
+              <div key={run.id} className="min-w-0">
+                <GameProgressCard
+                  href={gameHref(game.slug, run.release.id)}
+                  gameTitle={game.title}
+                  gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
+                  lines={[where, playedOn(run)].filter((line): line is string => Boolean(line))}
+                  earnedCount={run.progress.ticked}
+                  totalCount={run.progress.total}
+                  percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
+                  hasTrophy={false}
+                />
+                <button
+                  type="button"
+                  className={`${cardActionClass} mt-1 -ml-1`}
+                  onClick={() => setEditing(run)}
+                  aria-label={`Edit ${game.title}, ${where}`}
+                >
+                  <Pencil size={14} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
       )}
 
-      <Dialog open={!!gameToRemove} onOpenChange={(open) => !open && setGameToRemove(null)}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>Remove from library?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove <strong>{gameToRemove?.gameTitle}</strong> from your library? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<ShadcnButton variant="secondary" />}>
-              Cancel
-            </DialogClose>
-            <ShadcnButton
-              variant="destructive"
-              onClick={handleRemove}
-              disabled={removing}
-            >
-              {removing ? "Removing..." : "Remove"}
-            </ShadcnButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {editing && <RunDialog run={editing} onDone={() => setEditing(undefined)} />}
     </PageShell>
   );
 }

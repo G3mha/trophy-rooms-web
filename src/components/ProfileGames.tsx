@@ -4,6 +4,7 @@ import { coverGridClass } from "./CardCover";
 import { EmptyState } from "./EmptyState";
 import { GameProgressCard } from "./GameProgressCard";
 import { SectionHeading } from "./SectionHeading";
+import { titleSlug } from "@/lib/slug-utils";
 
 export type GameProgress = {
   gameFamilyId: string;
@@ -23,6 +24,8 @@ function ProgressGrid({ games }: { games: GameProgress[] }) {
       {games.map((game) => (
         <GameProgressCard
           key={game.gameFamilyId}
+          // shortcut: the old family link, until Task 8 moves profiles to runs and game slugs
+          href={`/games/title/${titleSlug(game.gameTitle)}`}
           gameTitle={game.gameTitle}
           gameCoverUrl={game.gameCoverUrl}
           earnedCount={game.earnedCount}
