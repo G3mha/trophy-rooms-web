@@ -106,6 +106,7 @@ export function ShowcaseEditor({
             excludeIds={pickedIds}
             disabled={disabled}
             placeholder="Add a game..."
+            label="Add a game"
           />
         </div>
       )}
@@ -152,6 +153,7 @@ function CatalogGamePicker({
       excludeIds={pickedIds}
       disabled={disabled}
       placeholder="Add a game..."
+      label="Add a game"
     />
   );
 }
