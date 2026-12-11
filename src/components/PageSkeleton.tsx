@@ -1,10 +1,11 @@
 import { coverGridClass } from "./CardCover";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "./Skeleton";
 
 type PageSkeletonProps = {
   // covers: game cover grid; cards: covers with two text lines under each;
   // rows: stacked list or table rows; detail: one game, bundle or DLC;
-  // profile: a user's header card
+  // profile: a user's header, then two rows of covers
   variant: "covers" | "cards" | "rows" | "detail" | "profile";
   label?: string;
   // Off when the page already shows its own heading while loading
@@ -84,16 +85,36 @@ export function PageSkeleton({
       {variant === "rows" && <Rows items={items} />}
 
       {variant === "profile" && (
-        <>
-          <div className="flex flex-col items-center gap-5 sm:flex-row">
-            <Skeleton className="size-20 flex-none rounded-full" />
-            <div className="flex min-w-0 flex-col items-center gap-3 sm:items-start">
-              <Skeleton className="h-6 w-[200px]" />
-              <Skeleton className="h-3 w-[280px] max-w-full" />
+        <div className="flex flex-col gap-12">
+          <div className="border-b border-line pb-8">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <Skeleton className="size-16 flex-none rounded-full sm:size-[88px]" />
+              <div className="flex min-w-0 flex-col gap-2">
+                <Skeleton className="h-10 w-[200px] max-w-full" />
+                <Skeleton className="h-[13px] w-[140px]" />
+              </div>
             </div>
+            <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-[52px] w-20" />
+              ))}
+            </div>
+            <Skeleton className="mt-6 h-1.5 max-w-md" />
           </div>
-          <Rows items={items} />
-        </>
+          {[0, 1].map((row) => (
+            <div key={row} className={coverGridClass}>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <Skeleton
+                  key={i}
+                  className={cn(
+                    "aspect-[3/4] w-full",
+                    i >= 4 ? "max-lg:hidden" : i >= 2 ? "max-sm:hidden" : ""
+                  )}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       )}
 
       {variant === "detail" && (
