@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { Library, Pencil } from "lucide-react";
@@ -38,6 +38,8 @@ export default function LibraryPage() {
   const { isSignedIn, isLoaded } = useAuth();
   const [status, setStatus] = useState<RunStatus>("PLAYING");
   const [editing, setEditing] = useState<LibraryRun>();
+  // Where focus goes after a delete takes the card it came from: the next card, else this region
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const { data, loading, error, refetch } = useQuery<{ myRuns: LibraryRun[] }>(GET_MY_RUNS, {
     skip: !isSignedIn,
@@ -82,58 +84,60 @@ export default function LibraryPage() {
         </CatalogFilterPanel>
       )}
 
-      {error ? (
-        <ErrorState
-          title="Couldn’t load your library"
-          action={
-            <Button onClick={() => refetch()} variant="secondary">
-              Try again
-            </Button>
-          }
-        />
-      ) : runs.length === 0 ? (
-        <EmptyState
-          icon={<Library size={48} />}
-          title="Your library is empty"
-          description="Browse games and add them to your library to track your gaming journey."
-          action={<Button href="/games">Browse games</Button>}
-        />
-      ) : shown.length === 0 ? (
-        <EmptyState icon={<StatusIcon size={48} />} title={`No ${label.toLowerCase()} runs`} />
-      ) : (
-        <div className={coverGridClass}>
-          {shown.map((run) => {
-            const game = run.release.edition.game;
-            const ofRelease = runsOf(runs, run.release.id);
-            const number = ofRelease.length > 1 ? `Run ${ofRelease.indexOf(run) + 1}` : null;
-            const where = [run.release.platform.name, number].filter(Boolean).join(" · ");
-            return (
-              <div key={run.id} className="min-w-0">
-                <GameProgressCard
-                  href={gameHref(game.slug, run.release.id, run.id)}
-                  gameTitle={game.title}
-                  gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
-                  lines={[where, playedOn(run)].filter((line): line is string => Boolean(line))}
-                  earnedCount={run.progress.ticked}
-                  totalCount={run.progress.total}
-                  percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
-                  hasTrophy={false}
-                />
-                <button
-                  type="button"
-                  className={`${cardActionClass} mt-1 -ml-1`}
-                  onClick={() => setEditing(run)}
-                  aria-label={`Edit ${game.title}, ${where}`}
-                >
-                  <Pencil size={14} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <div ref={resultsRef} tabIndex={-1} className="outline-none">
+        {error ? (
+          <ErrorState
+            title="Couldn’t load your library"
+            action={
+              <Button onClick={() => refetch()} variant="secondary">
+                Try again
+              </Button>
+            }
+          />
+        ) : runs.length === 0 ? (
+          <EmptyState
+            icon={<Library size={48} />}
+            title="Your library is empty"
+            description="Browse games and add them to your library to track your gaming journey."
+            action={<Button href="/games">Browse games</Button>}
+          />
+        ) : shown.length === 0 ? (
+          <EmptyState icon={<StatusIcon size={48} />} title={`No ${label.toLowerCase()} runs`} />
+        ) : (
+          <div className={coverGridClass}>
+            {shown.map((run) => {
+              const game = run.release.edition.game;
+              const ofRelease = runsOf(runs, run.release.id);
+              const number = ofRelease.length > 1 ? `Run ${ofRelease.indexOf(run) + 1}` : null;
+              const where = [run.release.platform.name, number].filter(Boolean).join(" · ");
+              return (
+                <div key={run.id} className="min-w-0">
+                  <GameProgressCard
+                    href={gameHref(game.slug, run.release.id, run.id)}
+                    gameTitle={game.title}
+                    gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
+                    lines={[where, playedOn(run)].filter((line): line is string => Boolean(line))}
+                    earnedCount={run.progress.ticked}
+                    totalCount={run.progress.total}
+                    percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
+                    hasTrophy={false}
+                  />
+                  <button
+                    type="button"
+                    className={`${cardActionClass} mt-1 -ml-1`}
+                    onClick={() => setEditing(run)}
+                    aria-label={`Edit ${game.title}, ${where}`}
+                  >
+                    <Pencil size={14} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-      {editing && <RunDialog run={editing} onDone={() => setEditing(undefined)} />}
+      {editing && <RunDialog run={editing} onDone={() => setEditing(undefined)} focusAfterDelete={resultsRef} />}
     </PageShell>
   );
 }

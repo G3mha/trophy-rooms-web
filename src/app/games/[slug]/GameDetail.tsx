@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Info, Pencil, Plus, Star } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
@@ -252,6 +252,8 @@ export function GameDetail({
   const [sort, setSort] = useState<TrophySort>("tier");
   // The run the dialog edits, or "new" to start one
   const [dialogRun, setDialogRun] = useState<Run | "new">();
+  // Still there after a delete, unlike the deleted run's edit button
+  const startRunRef = useRef<HTMLButtonElement>(null);
 
   const releases = game.editions.flatMap((edition) => edition.releases);
   const editionOf = new Map(game.editions.flatMap((edition) => edition.releases.map((r) => [r.id, edition.name])));
@@ -630,7 +632,7 @@ export function GameDetail({
                   })}
                 </ul>
               )}
-              <Button variant="secondary" size="sm" onClick={() => setDialogRun("new")}>
+              <Button ref={startRunRef} variant="secondary" size="sm" onClick={() => setDialogRun("new")}>
                 <Plus size={16} />
                 Start a run
               </Button>
@@ -669,6 +671,7 @@ export function GameDetail({
           start={onStartRun}
           onDone={() => setDialogRun(undefined)}
           onDeleted={onRunDeleted}
+          focusAfterDelete={startRunRef}
         />
       )}
     </>

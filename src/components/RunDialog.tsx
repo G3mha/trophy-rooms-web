@@ -109,6 +109,8 @@ export const fromDay = (day: string) => (day ? `${day}T00:00:00.000Z` : null);
  * starts a run of that release; with neither the player picks a game and
  * release first. start, when given, creates the run instead of the dialog's
  * own createRun. onDone gets the saved run's id, or nothing on cancel or delete.
+ * After a delete, focus goes to focusAfterDelete, since the button that opened
+ * the dialog went with the run; it's tabIndex -1 or holds a tabbable element.
  */
 export function RunDialog({
   run,
@@ -116,16 +118,19 @@ export function RunDialog({
   start,
   onDone,
   onDeleted,
+  focusAfterDelete,
 }: {
   run?: DialogRun;
   releaseId?: string;
   start?: (fields: RunFields) => Promise<string | undefined>;
   onDone: (runId?: string) => void;
   onDeleted?: () => void;
+  focusAfterDelete?: React.RefObject<HTMLElement | null>;
 }) {
   const id = useId();
   const [pickedGame, setPickedGame] = useState<SearchGame & { platform: { name: string } }>();
   const [releaseId, setReleaseId] = useState(run?.release.id ?? givenReleaseId ?? "");
+  const deletedRef = useRef(false);
   const [status, setStatus] = useState<RunStatus>(run?.status ?? "PLAYING");
   // Undefined until picked, so a new run follows its release's platform
   const [deviceId, setDeviceId] = useState(run ? (run.device?.id ?? "") : undefined);
@@ -270,6 +275,7 @@ export function RunDialog({
       "Couldn’t delete the run."
     );
     if (deleted) {
+      deletedRef.current = true;
       onDeleted?.();
       onDone();
     }
@@ -281,7 +287,10 @@ export function RunDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onDone()}>
-      <DialogContent className="sm:max-w-[560px]">
+      <DialogContent
+        className="sm:max-w-[560px]"
+        finalFocus={() => (deletedRef.current && focusAfterDelete?.current) || true}
+      >
         <form
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
