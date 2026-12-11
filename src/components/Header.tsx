@@ -21,7 +21,7 @@ import { PageShell } from "./PageShell";
 
 const navLinks = [
   { href: "/games", label: "Games" },
-  { href: "/bundles", label: "Bundles" },
+  { href: "/products", label: "Products" },
   { href: "/leaderboards", label: "Leaderboards" },
   { href: "/activity", label: "Activity" },
 ];

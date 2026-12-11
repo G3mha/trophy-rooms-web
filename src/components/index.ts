@@ -34,7 +34,6 @@ export { BuylistSelector } from "./BuylistSelector";
 export { CollectionSelector } from "./CollectionSelector";
 export { CollectionItemCard } from "./CollectionItemCard";
 export { BuylistItemCard, type BuylistCardItem } from "./BuylistItemCard";
-export { BundleCard } from "./BundleCard";
 export { Pagination } from "./Pagination";
 export { FilterTabs, type FilterTab } from "./FilterTabs";
 export {
