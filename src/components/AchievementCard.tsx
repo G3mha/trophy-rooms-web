@@ -17,12 +17,14 @@ interface AchievementCardProps {
   isCompleted?: boolean;
   // When the viewer earned it. Null for old bulk imports, whose date is the import.
   earnedAt?: string | null;
-  // Share of the game's players who earned it. Null until enough people have the game.
+  // Percent of the list's players who earned it, 0 to 100. Null when nobody plays it yet.
   earnedPercent?: number | null;
   gameName?: string;
   // Shows the description without the per-trophy reveal
   revealDescription?: boolean;
   onToggle?: (id: string) => void;
+  // While its tick is being saved
+  disabled?: boolean;
 }
 
 export const TIER_STYLES: Record<AchievementTier, { label: string; ring: string; text: string }> = {
@@ -56,6 +58,7 @@ export function AchievementCard({
   gameName,
   revealDescription = false,
   onToggle,
+  disabled = false,
 }: AchievementCardProps) {
   const tierInfo = TIER_STYLES[tier];
   // Descriptions can spoil the game, so each one stays hidden until asked for
@@ -101,7 +104,7 @@ export function AchievementCard({
         {(earnedPercent != null || gameName) && (
           <p className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-fg-3">
             {gameName && <span>{gameName}</span>}
-            {earnedPercent != null && <span>{earnedPercent}% of players</span>}
+            {earnedPercent != null && <span>{Math.round(earnedPercent * 10) / 10}% of players</span>}
           </p>
         )}
       </div>
@@ -130,8 +133,10 @@ export function AchievementCard({
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-150",
             isCompleted ? "border-fg bg-fg text-bg" : "border-line-strong text-transparent hover:border-fg-3",
+            "disabled:opacity-60",
             focusRing
           )}
+          disabled={disabled}
           onClick={() => onToggle(id)}
           aria-pressed={isCompleted}
           aria-label={`${title} earned`}

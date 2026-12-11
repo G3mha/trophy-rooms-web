@@ -91,6 +91,22 @@ export const UNMARK_ACHIEVEMENT_COMPLETE = gql`
 `;
 
 // Game status / library mutations
+export const CREATE_RUN = gql`
+  mutation CreateRun($input: CreateRunInput!) {
+    createRun(input: $input) {
+      success
+      run {
+        id
+      }
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
 export const SET_GAME_STATUS = gql`
   mutation SetGameStatus($gameId: ID!, $status: GameStatus!, $platformId: ID) {
     setGameStatus(gameId: $gameId, status: $status, platformId: $platformId) {

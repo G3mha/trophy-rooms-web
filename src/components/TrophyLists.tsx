@@ -113,6 +113,8 @@ export function TrophyToolbar({
 
 interface TrophySetProps<T extends Trophy> {
   title: string;
+  // A line under the title, e.g. why the list doesn't count
+  note?: string;
   achievements: T[];
   filter: TrophyFilter;
   isSignedIn: boolean;
@@ -124,6 +126,7 @@ interface TrophySetProps<T extends Trophy> {
 // One trophy list, folded behind its name and count
 export function TrophySet<T extends Trophy>({
   title,
+  note,
   achievements,
   filter,
   isSignedIn,
@@ -142,7 +145,10 @@ export function TrophySet<T extends Trophy>({
         )}
       >
         <ChevronRight size={18} className="shrink-0 text-fg-3 group-open:rotate-90" aria-hidden />
-        <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{title}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium">{title}</span>
+          {note && <span className="block text-[13px] text-fg-3">{note}</span>}
+        </span>
         <span className="shrink-0 text-[13px] tabular-nums text-fg-3">
           {isSignedIn
             ? `${counted.filter((a) => a.isCompleted).length} of ${counted.length}`

@@ -1,15 +1,28 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
+import { toast } from "sonner";
 import { Gamepad2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import { GET_GAME_PAGE, GET_GAME_RUNS, GET_RELEASE_LISTS } from "@/graphql/queries";
+import { CREATE_RUN } from "@/graphql/mutations";
 import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/components";
 import { gameHref } from "@/lib/links";
-import { GameDetail, firstReleased, type GameDetailData, type ReleaseLists } from "./GameDetail";
+import { useRunTick } from "@/lib/use-run-tick";
+import {
+  GameDetail,
+  firstReleased,
+  type GameDetailData,
+  type ReleaseLists,
+  type Run,
+} from "./GameDetail";
+
+interface CreateRunData {
+  createRun: { success: boolean; run: { id: string } | null; error: { message: string } | null };
+}
 
 export default function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -18,13 +31,14 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   const { isLoaded, isSignedIn } = useAuth();
   const signedIn = Boolean(isSignedIn);
   const { setCurrentEntity, clearEntity } = useAdminMode();
+  const [pickedRunId, setPickedRunId] = useState<string>();
   // The release first shown stays for the visit, so runs changing order don't switch it
   const [pinned, setPinned] = useState<{ gameId: string; releaseId: string }>();
 
   const { data, loading, error } = useQuery<{ game: GameDetailData | null }>(GET_GAME_PAGE, { variables: { slug } });
   const game = data?.game ?? undefined;
 
-  const { data: runsData, loading: runsLoading } = useQuery<{ myRuns: { release: { id: string } }[] }>(GET_GAME_RUNS, {
+  const { data: runsData, loading: runsLoading } = useQuery<{ myRuns: Run[] }>(GET_GAME_RUNS, {
     variables: { gameId: game?.id },
     skip: !signedIn || !game,
   });
@@ -47,11 +61,54 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
       setPinned((current) => (current?.gameId === gameId ? current : { gameId, releaseId }));
     }
   }, [gameId, releaseId, viewerPending]);
+  // The run picked in the switcher, else the release's run updated last that isn't dropped
+  const run =
+    runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??
+    runs.find((r) => r.release.id === release?.id && r.status !== "DROPPED");
 
   const { data: listsData, error: listsError } = useQuery<{ release: ReleaseLists | null }>(GET_RELEASE_LISTS, {
     variables: { id: release?.id },
     skip: !release || viewerPending,
   });
+
+  const [createRun] = useMutation<CreateRunData>(CREATE_RUN, {
+    refetchQueries: ["GameRuns"],
+    awaitRefetchQueries: true,
+  });
+  // A run of the selected release on its own platform, which makes the method native
+  const startRun = async () => {
+    if (!release) return undefined;
+    try {
+      const { data: created } = await createRun({
+        variables: { input: { releaseId: release.id, status: "PLAYING", deviceId: release.platform.id, method: "NATIVE" } },
+      });
+      const id = created?.createRun.run?.id;
+      if (created?.createRun.success && id) {
+        setPickedRunId(id);
+        return id;
+      }
+      toast.error(created?.createRun.error?.message || "Couldn’t start a run.");
+    } catch (createError) {
+      toast.error((createError as Error).message || "Couldn’t start a run.");
+    }
+    return undefined;
+  };
+
+  const { tick, pending } = useRunTick(run?.id);
+  const starting = useRef<Promise<string | undefined>>(undefined);
+  const toggle = async (achievementId: string) => {
+    let runId = run?.id;
+    if (!runId) {
+      // The first tick starts a run; ticks made meanwhile wait for the same one
+      starting.current ??= startRun().finally(() => {
+        starting.current = undefined;
+      });
+      runId = await starting.current;
+      if (!runId) return;
+    }
+    const earned = !run?.achievements.some((a) => a.achievement.id === achievementId);
+    await tick(achievementId, earned, runId);
+  };
 
   // Register current entity for admin toolbar
   const platformId = release?.platform.id;
@@ -95,6 +152,12 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           onSelectRelease={(id) => router.replace(gameHref(slug, id), { scroll: false })}
           lists={listsData?.release}
           listsFailed={Boolean(listsError)}
+          isSignedIn={signedIn}
+          runs={runs}
+          run={run}
+          onSelectRun={setPickedRunId}
+          onToggle={toggle}
+          pending={pending}
         />
       )}
     </QueryState>

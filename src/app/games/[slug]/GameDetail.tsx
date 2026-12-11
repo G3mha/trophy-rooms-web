@@ -18,6 +18,7 @@ import {
   TrophySet,
   TrophyToolbar,
   notPlatinum,
+  showsUnderFilter,
   sortTrophies,
   type FilterTab,
   type TierCount,
@@ -74,11 +75,45 @@ export interface ReleaseLists {
   achievementSets: { id: string; title: string; achievements: Achievement[] }[];
 }
 
+export interface Run {
+  id: string;
+  status: string;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  release: { id: string; platform: Platform; edition: { name: string } };
+  device?: Platform | null;
+  method?: string | null;
+  achievements: { id: string; earnedAt?: string | null; achievement: { id: string } }[];
+}
+
 const releasedOn = (release: Release) => release.releaseDates[0]?.date;
 
 /** The release that came out first; undated ones go last. */
 export const firstReleased = (releases: Release[]) =>
   [...releases].sort((a, b) => (releasedOn(a) ?? "~").localeCompare(releasedOn(b) ?? "~"))[0];
+
+// shortcut: the server breaks a tie on completedAt by when a run was created,
+// which the API doesn't expose; ask for Run.holdsTrophy if ties show up.
+/** The run holding a release's trophy: the server gives it to the earliest run to reach 100%. */
+export function trophyRun<T extends { completedAt?: string | null }>(runsOfRelease: T[]): T | undefined {
+  return runsOfRelease
+    .filter((run) => run.completedAt)
+    .sort((a, b) => a.completedAt!.localeCompare(b.completedAt!))[0];
+}
+
+/** One release's runs, oldest start first, so "Run 1" is the first one started. */
+export const runsOf = (runs: Run[], releaseId?: string) =>
+  runs.filter((run) => run.release.id === releaseId).sort((a, b) => (a.startedAt ?? "~").localeCompare(b.startedAt ?? "~"));
+
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+// A start date is a picked day, saved at 00:00 UTC like release dates, so read it in UTC
+const startDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const runLabel = (run: Run, number: number) =>
+  [`Run ${number}`, run.startedAt && `started ${startDate(run.startedAt)}`, run.device?.name].filter(Boolean).join(" · ");
 
 const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
 const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
@@ -126,6 +161,12 @@ export function GameDetail({
   onSelectRelease,
   lists,
   listsFailed,
+  isSignedIn,
+  runs,
+  run,
+  onSelectRun,
+  onToggle,
+  pending,
 }: {
   game: GameDetailData;
   release?: Release;
@@ -133,6 +174,15 @@ export function GameDetail({
   // Undefined while the release's lists load
   lists?: ReleaseLists | null;
   listsFailed: boolean;
+  isSignedIn: boolean;
+  // The viewer's runs of the game, most recently updated first
+  runs: Run[];
+  // The run ticks go to; none until the viewer has a run of the release that isn't dropped
+  run?: Run;
+  onSelectRun: (runId: string) => void;
+  onToggle: (achievementId: string) => void;
+  // Achievements whose tick is being saved
+  pending: Set<string>;
 }) {
   const [tab, setTab] = useState<Tab>("trophies");
   const [filter, setFilter] = useState<TrophyFilter>("all");
@@ -143,27 +193,44 @@ export function GameDetail({
   const editionOf = new Map(game.editions.flatMap((edition) => edition.releases.map((r) => [r.id, edition.name])));
   const releaseLabel = (r?: Release) => (r ? `${r.platform.name} · ${editionOf.get(r.id)}` : "");
 
+  const earned = new Map(run?.achievements.map((tick) => [tick.achievement.id, tick.earnedAt]));
+  const withTicks = (achievement: Achievement) => ({
+    ...achievement,
+    isCompleted: isSignedIn ? earned.has(achievement.id) : undefined,
+    earnedAt: earned.get(achievement.id),
+  });
   const gatingIds = new Set(lists?.gatingAchievementSets.map((set) => set.id));
   const gatingSets = lists?.achievementSets.filter((set) => gatingIds.has(set.id)) ?? [];
   const extraSets = lists?.achievementSets.filter((set) => !gatingIds.has(set.id)) ?? [];
-  const all = gatingSets.flatMap((set) => set.achievements);
+  const all = gatingSets.flatMap((set) => set.achievements).map(withTicks);
   // The Platinum stands for the release's trophy: the backend awards it, so it's neither ticked nor counted
   const platinum = all.find((a) => a.tier === "PLATINUM");
   const trophies = all.filter(notPlatinum);
 
   const total = trophies.length;
-  const tiers: TierCount[] = (["GOLD", "SILVER", "BRONZE"] as const).map((tier) => ({
-    tier,
-    total: trophies.filter((a) => (a.tier ?? "BRONZE") === tier).length,
-    earned: 0,
-  }));
-  const visibleTrophies = sortTrophies(trophies, sort);
+  const completed = trophies.filter((a) => a.isCompleted).length;
+  const left = total - completed;
+  const tiers: TierCount[] = (["GOLD", "SILVER", "BRONZE"] as const).map((tier) => {
+    const inTier = trophies.filter((a) => (a.tier ?? "BRONZE") === tier);
+    return { tier, total: inTier.length, earned: inTier.filter((a) => a.isCompleted).length };
+  });
+  const visibleTrophies = sortTrophies(trophies, sort).filter((a) => showsUnderFilter(filter, a));
   const hasDescriptions = lists?.achievementSets.some((set) => set.achievements.some((a) => a.description));
 
+  const releaseRuns = runsOf(runs, release?.id);
+  // The trophy shows as this run's only when this run holds it
+  const holder = trophyRun(releaseRuns);
+  const runHoldsTrophy = Boolean(holder && holder.id === run?.id);
   const showPlatinum = Boolean(platinum) || total > 0;
   const cover = release?.coverUrl ?? game.coverUrl;
   const platinumArt = platinum?.iconUrl ?? cover;
-  const platinumLine = total > 0 && "Earn every trophy";
+  // The frame stays dark until the player has earned something toward it
+  const platinumDim = isSignedIn && completed === 0 && !runHoldsTrophy;
+  const platinumLine = !isSignedIn
+    ? total > 0 && "Earn every trophy"
+    : runHoldsTrophy
+      ? `Earned ${shortDate(holder!.completedAt!)}`
+      : total > 0 && (left === 0 ? "All earned" : left === 1 ? "1 trophy to go" : `${left} trophies to go`);
 
   const tabs: FilterTab<Tab>[] = [
     { label: "Trophies", value: "trophies" },
@@ -181,7 +248,7 @@ export function GameDetail({
     ["Genre", game.genre],
   ].filter((row): row is [string, string] => Boolean(row[1]));
 
-  const renderAchievement = (achievement: Achievement) => (
+  const renderAchievement = (achievement: ReturnType<typeof withTicks>) => (
     <AchievementCard
       key={achievement.id}
       id={achievement.id}
@@ -189,8 +256,13 @@ export function GameDetail({
       description={achievement.description}
       iconUrl={achievement.iconUrl}
       tier={achievement.tier}
+      isCompleted={achievement.isCompleted}
+      earnedAt={achievement.earnedAt}
       earnedPercent={achievement.earnedPercent}
       revealDescription={revealAll}
+      // The backend awards the Platinum, so an extra list shows it without a tick
+      onToggle={isSignedIn && achievement.tier !== "PLATINUM" ? onToggle : undefined}
+      disabled={pending.has(achievement.id)}
     />
   );
 
@@ -244,11 +316,11 @@ export function GameDetail({
           <div className="grid gap-5 border-b border-line pb-7 md:grid-cols-[200px_1fr] md:gap-9">
             <p className="text-sm text-fg-2">
               <strong className="heading-display block text-[34px] font-[560] tabular-nums text-fg">
-                {total}
+                {isSignedIn ? `${completed} / ${total}` : total}
               </strong>
-              trophies
+              {isSignedIn ? "trophies earned" : "trophies"}
             </p>
-            <TierProgress tiers={tiers} showEarned={false} />
+            <TierProgress tiers={tiers} showEarned={isSignedIn} />
           </div>
         </PageShell>
       )}
@@ -263,6 +335,25 @@ export function GameDetail({
 
           {tab === "trophies" && (
             <>
+              {isSignedIn && releaseRuns.length > 1 && (
+                <Select value={run?.id ?? null} onValueChange={(id) => id && onSelectRun(id as string)}>
+                  <SelectTrigger aria-label="Run" className="mt-4 w-auto max-w-full">
+                    <SelectValue placeholder="Pick a run">
+                      {(id: string) => {
+                        const index = releaseRuns.findIndex((r) => r.id === id);
+                        return index < 0 ? "Pick a run" : runLabel(releaseRuns[index], index + 1);
+                      }}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
+                    {releaseRuns.map((r, index) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {runLabel(r, index + 1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               {listsFailed ? (
                 <p className="py-6 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>
               ) : lists === undefined ? (
@@ -274,7 +365,7 @@ export function GameDetail({
               ) : (
                 <>
                   <TrophyToolbar
-                    showFilter={false}
+                    showFilter={isSignedIn}
                     filter={filter}
                     onFilterChange={setFilter}
                     showReveal={Boolean(hasDescriptions)}
@@ -296,15 +387,15 @@ export function GameDetail({
                   )}
                   {extraSets.length > 0 && (
                     <div className="mt-10">
-                      <h2 className="text-[15px] font-medium">Extra lists</h2>
-                      <p className="mb-3 mt-0.5 text-sm text-fg-3">These don&apos;t count toward the Platinum.</p>
+                      <h2 className="mb-3 text-[15px] font-medium">Extra lists</h2>
                       {extraSets.map((set) => (
                         <TrophySet
                           key={set.id}
                           title={set.title}
-                          achievements={set.achievements}
+                          note="Doesn't count toward the trophy"
+                          achievements={set.achievements.map(withTicks)}
                           filter={filter}
-                          isSignedIn={false}
+                          isSignedIn={isSignedIn}
                           sort={sort}
                           renderAchievement={renderAchievement}
                         />
@@ -369,7 +460,7 @@ export function GameDetail({
                   <AppImage
                     src={platinumArt}
                     alt=""
-                    className="size-full rounded-sm object-cover"
+                    className={cn("size-full rounded-sm object-cover", platinumDim && "grayscale brightness-[0.6]")}
                     fallback={
                       <span aria-hidden className="heading-display flex size-full items-center justify-center rounded-sm bg-surface text-3xl text-fg-3">
                         {game.title.trim().charAt(0).toUpperCase()}
