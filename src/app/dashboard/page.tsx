@@ -94,11 +94,15 @@ function DashboardSkeleton() {
         </div>
         <div className="mt-10 grid gap-12 lg:grid-cols-2">
           <div>
-            <SectionHeading title={<Skeleton className="h-[29px] w-40" />} />
+            <div className="border-b border-line pb-4">
+              <Skeleton className="h-[29px] w-40" />
+            </div>
             <PageSkeleton variant="rows" header={false} count={5} />
           </div>
           <div>
-            <SectionHeading title={<Skeleton className="h-[29px] w-40" />} />
+            <div className="border-b border-line pb-4">
+              <Skeleton className="h-[29px] w-40" />
+            </div>
             <div className="divide-y divide-line">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="flex items-center gap-4 py-3">
