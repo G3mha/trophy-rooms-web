@@ -1,5 +1,88 @@
 import { gql } from "@apollo/client";
 
+// Catalog API fragments, shared by every page so each shape is defined once
+export const GAME_CARD_FIELDS = gql`
+  fragment GameCardFields on Game {
+    id
+    slug
+    title
+    coverUrl
+    firstReleaseDate
+    releases {
+      id
+      platform {
+        slug
+        name
+      }
+    }
+  }
+`;
+
+export const RELEASE_FIELDS = gql`
+  fragment ReleaseFields on Release {
+    id
+    coverUrl
+    platform {
+      slug
+      name
+    }
+    releaseDates {
+      date
+      region
+    }
+  }
+`;
+
+export const RUN_FIELDS = gql`
+  fragment RunFields on Run {
+    id
+    status
+    progress {
+      ticked
+      total
+    }
+    startedAt
+    finishedAt
+    completedAt
+    release {
+      id
+      platform {
+        slug
+        name
+      }
+      edition {
+        name
+        game {
+          id
+          slug
+          title
+          coverUrl
+        }
+      }
+    }
+    device {
+      slug
+      name
+    }
+    method
+  }
+`;
+
+export const PRODUCT_CARD_FIELDS = gql`
+  fragment ProductCardFields on Product {
+    id
+    name
+    format
+    region
+    variant
+    frontImageUrl
+    platform {
+      slug
+      name
+    }
+  }
+`;
+
 // Game fragments
 export const GAME_FRAGMENT = gql`
   fragment GameFields on Game {

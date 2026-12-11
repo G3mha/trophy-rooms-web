@@ -43,28 +43,23 @@ function createApolloClientWithAuth(getToken: () => Promise<string | null>) {
       typePolicies: {
         Query: {
           fields: {
+            // "Load more" pages append; a first page (no cursor) starts the list over
             games: {
-              keyArgs: ["filter", "orderBy"],
+              keyArgs: ["search", "platformSlug", "orderBy", "hasAchievements"],
               merge(existing, incoming, { args }) {
                 if (!args?.after) {
                   return incoming;
                 }
                 return {
                   ...incoming,
-                  edges: [...(existing?.edges || []), ...incoming.edges],
+                  edges: [...(existing?.edges || []), ...(incoming.edges || [])],
                 };
               },
             },
-            achievements: {
-              keyArgs: ["filter", "orderBy"],
-              merge(existing, incoming, { args }) {
-                if (!args?.after) {
-                  return incoming;
-                }
-                return {
-                  ...incoming,
-                  edges: [...(existing?.edges || []), ...incoming.edges],
-                };
+            products: {
+              keyArgs: ["releaseId", "search", "platformSlug"],
+              merge(existing = [], incoming, { args }) {
+                return args?.after ? [...existing, ...incoming] : incoming;
               },
             },
           },
