@@ -2,19 +2,25 @@
 
 import Link from "next/link";
 import { ArrowUp, ArrowRight, ArrowDown, Check, Trash2 } from "lucide-react";
+import { gameHref, productHref } from "@/lib/links";
+import { productLine } from "@/lib/product-labels";
+import type { CopyProduct } from "./AddCopyFlow";
 import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
-export type BuylistCardItem = {
-  gameId: string | null;
-  dlcId: string | null;
-  bundleId: string | null;
+/** A buylist item as BuylistItemFields selects it: exactly one of release and product is set */
+export interface BuylistCardItem {
+  id: string;
   priority: "HIGH" | "MEDIUM" | "LOW";
-  notes: string | null;
-  estimatedPrice: number | null;
-  itemType: "GAME" | "DLC" | "BUNDLE";
-  displayTitle: string;
-  displayCoverUrl: string | null;
-};
+  targetPrice?: number | null;
+  notes?: string | null;
+  release?: {
+    id: string;
+    coverUrl?: string | null;
+    platform: { name: string };
+    edition: { name: string; game: { slug: string; title: string } };
+  } | null;
+  product?: CopyProduct | null;
+}
 
 const PRIORITIES = {
   HIGH: { Icon: ArrowUp, label: "High priority" },
@@ -22,13 +28,22 @@ const PRIORITIES = {
   LOW: { Icon: ArrowDown, label: "Low priority" },
 };
 
-const TYPE_PREFIX = { GAME: "", DLC: "DLC · ", BUNDLE: "Bundle · " };
-
-function itemHref(item: BuylistCardItem) {
-  if (item.gameId) return `/games/${item.gameId}`;
-  if (item.dlcId) return `/dlcs/${item.dlcId}`;
-  if (item.bundleId) return `/bundles/${item.bundleId}`;
-  return "#";
+/** Where the item links, its art and name, and the lines under the name */
+function describe({ release, product }: BuylistCardItem) {
+  if (product) {
+    return {
+      href: productHref(product.id),
+      cover: product.frontImageUrl ?? product.releases?.[0]?.coverUrl,
+      title: product.name,
+      lines: [product.platform?.name, productLine(product)],
+    };
+  }
+  return {
+    href: gameHref(release!.edition.game.slug, release!.id),
+    cover: release!.coverUrl,
+    title: release!.edition.game.title,
+    lines: [`${release!.platform.name} · ${release!.edition.name}`],
+  };
 }
 
 export function BuylistItemCard({
@@ -42,22 +57,26 @@ export function BuylistItemCard({
   onRemove?: () => void;
   removing?: boolean;
 }) {
-  const title = item.displayTitle;
+  const { href, cover, title, lines } = describe(item);
   const { Icon, label } = PRIORITIES[item.priority];
 
   return (
     <div className="min-w-0">
-      <Link href={itemHref(item)} className={cardLinkClass}>
-        <CardCover src={item.displayCoverUrl} title={title} />
+      <Link href={href} className={cardLinkClass}>
+        <CardCover src={cover} title={title} />
         <h3 className={cardTitleClass}>{title}</h3>
       </Link>
+      {lines.filter(Boolean).map((line) => (
+        <p key={line} className={cardSubClass}>
+          {line}
+        </p>
+      ))}
       <p className={`${cardSubClass} flex items-center gap-1 text-fg-2`}>
-        {TYPE_PREFIX[item.itemType] && <span>{TYPE_PREFIX[item.itemType]}</span>}
         <Icon size={13} aria-hidden className="shrink-0" />
         <span className="truncate">{label}</span>
       </p>
-      {item.estimatedPrice !== null && (
-        <p className="mt-0.5 text-[13px] tabular-nums text-fg-2">${item.estimatedPrice.toFixed(2)}</p>
+      {item.targetPrice != null && (
+        <p className="mt-0.5 text-[13px] tabular-nums text-fg-2">Target ${item.targetPrice.toFixed(2)}</p>
       )}
       {item.notes && <p className="mt-1 line-clamp-2 text-[13px] text-fg-3">{item.notes}</p>}
 

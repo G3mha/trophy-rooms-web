@@ -1087,56 +1087,44 @@ export const GET_USER_GAME_PROGRESS = gql`
   }
 `;
 
-// Buylist fragments
+// A buylist item is a release (any copy of it will do) or one product.
+// release has run fields' shape, so the two don't overwrite each other.
 export const BUYLIST_ITEM_FRAGMENT = gql`
   fragment BuylistItemFields on BuylistItem {
     id
-    userId
-    gameId
-    game {
+    priority
+    targetPrice
+    notes
+    addedAt
+    release {
       id
-      title
       coverUrl
       platform {
         id
+        slug
         name
-        slug
+      }
+      edition {
+        name
+        game {
+          id
+          slug
+          title
+          coverUrl
+        }
       }
     }
-    gameVersionId
-    gameVersion {
-      id
-      name
-    }
-    dlcId
-    dlc {
-      id
-      name
-      effectiveCoverUrl
-      game: gameFamily {
+    product {
+      ...ProductCardFields
+      releases {
         id
-        title
-        slug
+        coverUrl
       }
     }
-    bundleId
-    bundle {
-      id
-      name
-      coverUrl
-    }
-    priority
-    notes
-    estimatedPrice
-    itemType
-    displayTitle
-    displayCoverUrl
-    addedAt
-    updatedAt
   }
+  ${PRODUCT_CARD_FIELDS}
 `;
 
-// Buylist queries
 export const GET_MY_BUYLIST = gql`
   query GetMyBuylist($filter: BuylistFilterInput, $orderBy: BuylistOrderBy) {
     myBuylist(filter: $filter, orderBy: $orderBy) {
@@ -1155,17 +1143,26 @@ export const GET_USER_BUYLIST = gql`
   ${BUYLIST_ITEM_FRAGMENT}
 `;
 
+// Whose public buylist it is
+export const GET_BUYLIST_OWNER = gql`
+  query BuylistOwner($id: ID!) {
+    user(id: $id) {
+      id
+      name
+    }
+  }
+`;
+
 export const GET_BUYLIST_STATS = gql`
   query GetBuylistStats {
     buylistStats {
       totalItems
-      totalEstimatedCost
+      totalTargetCost
       highPriorityCount
       mediumPriorityCount
       lowPriorityCount
-      gameCount
-      dlcCount
-      bundleCount
+      productCount
+      releaseCount
     }
   }
 `;

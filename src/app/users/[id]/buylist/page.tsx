@@ -3,11 +3,12 @@
 import { use } from "react";
 import { useQuery } from "@apollo/client";
 import { ShoppingCart, User, DollarSign, ArrowUp } from "lucide-react";
-import { GET_USER_BUYLIST, GET_USER } from "@/graphql/queries";
+import { GET_USER_BUYLIST, GET_BUYLIST_OWNER } from "@/graphql/queries";
 import {
   PageShell,
   PageSkeleton,
   EmptyState,
+  ErrorState,
   Button,
   BuylistItemCard,
   CatalogHero,
@@ -15,8 +16,7 @@ import {
 } from "@/components";
 import { coverGridClass } from "@/components/CardCover";
 import { getDisplayName } from "@/lib/avatar-utils";
-
-type BuylistItem = BuylistCardItem & { id: string };
+import { userHref } from "@/lib/links";
 
 export default function PublicBuylistPage({
   params,
@@ -29,11 +29,16 @@ export default function PublicBuylistPage({
     data: userData,
     loading: userLoading,
     error: userError,
-  } = useQuery(GET_USER, {
+  } = useQuery<{ user: { id: string; name?: string | null } | null }>(GET_BUYLIST_OWNER, {
     variables: { id },
   });
 
-  const { data: buylistData, loading: buylistLoading } = useQuery(
+  const {
+    data: buylistData,
+    loading: buylistLoading,
+    error: buylistError,
+    refetch,
+  } = useQuery<{ userBuylist: BuylistCardItem[] | null }>(
     GET_USER_BUYLIST,
     {
       variables: { userId: id, orderBy: "PRIORITY_DESC" },
@@ -42,13 +47,10 @@ export default function PublicBuylistPage({
 
   const loading = userLoading || buylistLoading;
   const user = userData?.user;
-  const items: BuylistItem[] = buylistData?.userBuylist || [];
+  const items = buylistData?.userBuylist ?? [];
 
   const totalItems = items.length;
-  const totalEstimatedCost = items.reduce(
-    (sum, item) => sum + (item.estimatedPrice || 0),
-    0
-  );
+  const totalTargetCost = items.reduce((sum, item) => sum + (item.targetPrice ?? 0), 0);
   const highPriorityCount = items.filter((i) => i.priority === "HIGH").length;
 
   if (loading) {
@@ -73,9 +75,9 @@ export default function PublicBuylistPage({
   }
 
   const stats = [
-    totalEstimatedCost > 0 && {
+    totalTargetCost > 0 && {
       icon: <DollarSign size={16} />,
-      label: `$${totalEstimatedCost.toFixed(2)} estimated total`,
+      label: `$${totalTargetCost.toFixed(2)} in target prices`,
     },
     highPriorityCount > 0 && {
       icon: <ArrowUp size={16} />,
@@ -86,17 +88,27 @@ export default function PublicBuylistPage({
   return (
     <PageShell className="py-10">
       <CatalogHero
-        title={`${getDisplayName(user.name, id)}'s Buylist`}
-        titleMeta={totalItems === 1 ? "1 item" : `${totalItems} items`}
+        title={`${getDisplayName(user.name, id)}’s buylist`}
+        titleMeta={buylistError ? undefined : totalItems === 1 ? "1 item" : `${totalItems} items`}
         action={
-          <Button variant="ghost" size="sm" href={`/users/${id}`}>
+          <Button variant="ghost" size="sm" href={userHref(id)}>
             View profile
           </Button>
         }
         stats={stats}
       />
 
-      {items.length > 0 ? (
+      {buylistError ? (
+        <ErrorState
+          title="Couldn’t load this buylist"
+          description={buylistError.message}
+          action={
+            <Button onClick={() => refetch()} variant="secondary">
+              Try again
+            </Button>
+          }
+        />
+      ) : items.length > 0 ? (
         <div className={coverGridClass}>
           {items.map((item) => (
             <BuylistItemCard key={item.id} item={item} />

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery, useMutation } from "@apollo/client";
+import { useRef, useState } from "react";
+import { NetworkStatus, useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { ShoppingCart, Check, Share2, DollarSign } from "lucide-react";
@@ -16,82 +16,96 @@ import {
   BuylistItemCard,
   FilterTabs,
   CatalogHero,
+  type BuylistCardItem,
   type FilterTab,
 } from "@/components";
-import { MarkAsPurchasedModal } from "@/components/MarkAsPurchasedModal";
 import { coverGridClass } from "@/components/CardCover";
-
-interface BuylistItem {
-  id: string;
-  userId: string;
-  gameId: string | null;
-  dlcId: string | null;
-  bundleId: string | null;
-  priority: "HIGH" | "MEDIUM" | "LOW";
-  notes: string | null;
-  estimatedPrice: number | null;
-  itemType: "GAME" | "DLC" | "BUNDLE";
-  displayTitle: string;
-  displayCoverUrl: string | null;
-  addedAt: string;
-  updatedAt: string;
-}
+import { userHref } from "@/lib/links";
 
 interface BuylistStats {
   totalItems: number;
-  totalEstimatedCost: number;
+  totalTargetCost: number;
   highPriorityCount: number;
   mediumPriorityCount: number;
   lowPriorityCount: number;
-  gameCount: number;
-  dlcCount: number;
-  bundleCount: number;
+  productCount: number;
+  releaseCount: number;
 }
 
-type PriorityFilter = "HIGH" | "MEDIUM" | "LOW" | "ALL";
-type ItemTypeFilter = "GAME" | "DLC" | "BUNDLE" | "ALL";
+interface RemoveData {
+  removeFromBuylist: { success: boolean; error: { message: string } | null } | null;
+}
+
+type PriorityFilter = BuylistCardItem["priority"] | "ALL";
+type KindFilter = "RELEASE" | "PRODUCT" | "ALL";
 
 export default function BuylistPage() {
   const { isSignedIn, isLoaded } = useAuth();
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("ALL");
-  const [itemTypeFilter, setItemTypeFilter] = useState<ItemTypeFilter>("ALL");
+  const [kindFilter, setKindFilter] = useState<KindFilter>("ALL");
   const [copiedLink, setCopiedLink] = useState(false);
-  const [showPurchasedModal, setShowPurchasedModal] = useState(false);
-  const [selectedItemForPurchase, setSelectedItemForPurchase] =
-    useState<BuylistItem | null>(null);
+  const [removing, setRemoving] = useState<Set<string>>(() => new Set());
+  // Where focus goes once a removed item's card, and the button in it, goes away
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const queryVariables = {
     filter: {
       ...(priorityFilter !== "ALL" && { priority: priorityFilter }),
-      ...(itemTypeFilter !== "ALL" && { itemType: itemTypeFilter }),
+      ...(kindFilter !== "ALL" && { kind: kindFilter }),
     },
     orderBy: "ADDED_AT_DESC",
   };
 
-  const { data, previousData, loading, error, refetch } = useQuery(GET_MY_BUYLIST, {
+  const { data, previousData, loading, error, refetch, networkStatus } = useQuery<{
+    myBuylist: BuylistCardItem[] | null;
+  }>(GET_MY_BUYLIST, {
     variables: queryVariables,
     skip: !isSignedIn,
+    // So "Try again" shows the skeleton while it retries
+    notifyOnNetworkStatusChange: true,
   });
 
-  const { data: statsData } = useQuery(GET_BUYLIST_STATS, {
-    skip: !isSignedIn,
-  });
+  const { data: statsData, refetch: refetchStats } = useQuery<{ buylistStats: BuylistStats | null }>(
+    GET_BUYLIST_STATS,
+    { skip: !isSignedIn }
+  );
 
   // The public share URL is keyed by the database user id, not the auth id
   const { data: meData } = useQuery(GET_ME, { skip: !isSignedIn });
   const publicUserId = meData?.me?.id;
 
-  const [removeFromBuylist, { loading: removing }] = useMutation(
-    REMOVE_FROM_BUYLIST,
-    {
-      refetchQueries: [{ query: GET_BUYLIST_STATS }],
-      onCompleted: () => {
-        refetch();
-        toast.success("Item removed from buylist.");
-      },
-      onError: (error) => toast.error(error.message || "Failed to remove item."),
+  const [removeFromBuylist] = useMutation<RemoveData>(REMOVE_FROM_BUYLIST, {
+    // Gone from every filter's list at once; the counts come from the server
+    update: (cache, { data: removed }, { variables }) => {
+      if (!removed?.removeFromBuylist?.success) return;
+      cache.evict({ id: cache.identify({ __typename: "BuylistItem", id: variables?.id }) });
+      cache.gc();
+    },
+    refetchQueries: ["GetBuylistStats"],
+  });
+
+  const remove = async (item: BuylistCardItem) => {
+    const failure = "Couldn’t remove it from your buylist.";
+    setRemoving((ids) => new Set(ids).add(item.id));
+    try {
+      const { data: removed } = await removeFromBuylist({ variables: { id: item.id } });
+      const result = removed?.removeFromBuylist;
+      if (result?.success) {
+        toast.success("Removed from your buylist.");
+        resultsRef.current?.focus();
+      } else {
+        toast.error(result?.error?.message || failure);
+      }
+    } catch (removeError) {
+      toast.error((removeError as Error).message || failure);
+    } finally {
+      setRemoving((ids) => {
+        const next = new Set(ids);
+        next.delete(item.id);
+        return next;
+      });
     }
-  );
+  };
 
   // A filter change refetches: keep the page and grid up so focus stays on the tab
   const shown = data ?? previousData;
@@ -108,30 +122,23 @@ export default function BuylistPage() {
     return <RedirectToSignIn />;
   }
 
-  const items: BuylistItem[] = shown?.myBuylist || [];
-  const stats: BuylistStats | null = statsData?.buylistStats || null;
+  const items = shown?.myBuylist ?? [];
+  // Without the stats the tabs show no counts rather than zeros
+  const stats = statsData?.buylistStats ?? undefined;
+  const filtered = priorityFilter !== "ALL" || kindFilter !== "ALL";
+  const retrying = networkStatus === NetworkStatus.refetch;
 
   const priorityTabs: FilterTab<PriorityFilter>[] = [
     { label: "All", value: "ALL" },
-    { label: "High", value: "HIGH", count: stats?.highPriorityCount ?? 0 },
-    { label: "Medium", value: "MEDIUM", count: stats?.mediumPriorityCount ?? 0 },
-    { label: "Low", value: "LOW", count: stats?.lowPriorityCount ?? 0 },
+    { label: "High", value: "HIGH", count: stats?.highPriorityCount },
+    { label: "Medium", value: "MEDIUM", count: stats?.mediumPriorityCount },
+    { label: "Low", value: "LOW", count: stats?.lowPriorityCount },
   ];
-  const typeTabs: FilterTab<ItemTypeFilter>[] = [
+  const kindTabs: FilterTab<KindFilter>[] = [
     { label: "All", value: "ALL" },
-    { label: "Games", value: "GAME", count: stats?.gameCount ?? 0 },
-    { label: "DLCs", value: "DLC", count: stats?.dlcCount ?? 0 },
-    { label: "Bundles", value: "BUNDLE", count: stats?.bundleCount ?? 0 },
+    { label: "Games", value: "RELEASE", count: stats?.releaseCount },
+    { label: "Products", value: "PRODUCT", count: stats?.productCount },
   ];
-
-  const handleRemove = async (id: string) => {
-    await removeFromBuylist({ variables: { id } });
-  };
-
-  const handleMarkPurchased = (item: BuylistItem) => {
-    setSelectedItemForPurchase(item);
-    setShowPurchasedModal(true);
-  };
 
   const handleShare = async () => {
     if (!publicUserId) {
@@ -139,7 +146,7 @@ export default function BuylistPage() {
       return;
     }
 
-    const shareUrl = `${window.location.origin}/users/${publicUserId}/buylist`;
+    const shareUrl = `${window.location.origin}${userHref(publicUserId)}/buylist`;
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
@@ -153,10 +160,8 @@ export default function BuylistPage() {
   return (
     <PageShell className="py-10">
       <CatalogHero
-        title="My Buylist"
-        titleMeta={
-          stats ? (stats.totalItems === 1 ? "1 item" : `${stats.totalItems} items`) : undefined
-        }
+        title="My buylist"
+        titleMeta={stats?.totalItems ? (stats.totalItems === 1 ? "1 item" : `${stats.totalItems} items`) : undefined}
         action={
           <Button variant="secondary" size="sm" onClick={handleShare}>
             {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
@@ -164,96 +169,80 @@ export default function BuylistPage() {
           </Button>
         }
         stats={
-          stats && stats.totalEstimatedCost > 0
-            ? [
-                {
-                  icon: <DollarSign size={16} />,
-                  label: `$${stats.totalEstimatedCost.toFixed(2)} estimated total`,
-                },
-              ]
+          stats && stats.totalTargetCost > 0
+            ? [{ icon: <DollarSign size={16} />, label: `$${stats.totalTargetCost.toFixed(2)} in target prices` }]
             : []
         }
       />
 
-      <div className="mb-6 flex flex-wrap gap-x-8 border-b border-line">
-        <FilterTabs
-          tabs={priorityTabs}
-          value={priorityFilter}
-          onChange={setPriorityFilter}
-          label="Priority"
-          className="border-b-0"
-        />
-        <FilterTabs
-          tabs={typeTabs}
-          value={itemTypeFilter}
-          onChange={setItemTypeFilter}
-          label="Type"
-          className="border-b-0"
-        />
-      </div>
-
-      {error ? (
-        <ErrorState
-          title="Couldn’t load your buylist"
-          action={
-            <Button onClick={() => refetch()} variant="secondary">
-              Try again
-            </Button>
-          }
-        />
-      ) : items.length > 0 ? (
-        <div className={coverGridClass}>
-          {items.map((item) => (
-            <BuylistItemCard
-              key={item.id}
-              item={item}
-              onPurchased={() => handleMarkPurchased(item)}
-              onRemove={() => handleRemove(item.id)}
-              removing={removing}
-            />
-          ))}
+      {!error && (filtered || items.length > 0) && (
+        <div className="mb-6 flex flex-wrap gap-x-8 border-b border-line">
+          <FilterTabs
+            tabs={priorityTabs}
+            value={priorityFilter}
+            onChange={setPriorityFilter}
+            label="Priority"
+            className="border-b-0"
+          />
+          <FilterTabs tabs={kindTabs} value={kindFilter} onChange={setKindFilter} label="Type" className="border-b-0" />
         </div>
-      ) : (
-        <EmptyState
-          icon={<ShoppingCart size={48} />}
-          title={
-            priorityFilter === "ALL" && itemTypeFilter === "ALL"
-              ? "Your buylist is empty"
-              : "No items match your filters"
-          }
-          description={
-            priorityFilter === "ALL" && itemTypeFilter === "ALL"
-              ? "Browse games, DLCs, and bundles to add them to your buylist."
-              : "Try adjusting your filters to see more items."
-          }
-          action={
-            priorityFilter === "ALL" && itemTypeFilter === "ALL" ? (
-              <Button href="/games">Browse games</Button>
-            ) : (
+      )}
+
+      <div ref={resultsRef} tabIndex={-1} className="outline-none">
+        {retrying ? (
+          <PageSkeleton variant="covers" header={false} label="Loading your buylist" gridClassName={coverGridClass} />
+        ) : error ? (
+          <ErrorState
+            title="Couldn’t load your buylist"
+            description={error.message}
+            action={
+              <Button
+                onClick={() => {
+                  refetch();
+                  refetchStats();
+                }}
+                variant="secondary"
+              >
+                Try again
+              </Button>
+            }
+          />
+        ) : items.length > 0 ? (
+          <div className={coverGridClass}>
+            {items.map((item) => (
+              <BuylistItemCard
+                key={item.id}
+                item={item}
+                onRemove={() => remove(item)}
+                removing={removing.has(item.id)}
+              />
+            ))}
+          </div>
+        ) : filtered ? (
+          <EmptyState
+            icon={<ShoppingCart size={48} />}
+            title="No items match your filters"
+            action={
               <Button
                 onClick={() => {
                   setPriorityFilter("ALL");
-                  setItemTypeFilter("ALL");
+                  setKindFilter("ALL");
                 }}
                 variant="secondary"
               >
                 Clear filters
               </Button>
-            )
-          }
-        />
-      )}
-
-      {selectedItemForPurchase && (
-        <MarkAsPurchasedModal
-          isOpen={showPurchasedModal}
-          onClose={() => {
-            setShowPurchasedModal(false);
-            setSelectedItemForPurchase(null);
-          }}
-          item={selectedItemForPurchase}
-        />
-      )}
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={<ShoppingCart size={48} />}
+            title="Your buylist is empty"
+            description="Add a game to it from the game’s page."
+            action={<Button href="/games">Browse games</Button>}
+          />
+        )}
+      </div>
     </PageShell>
   );
 }
