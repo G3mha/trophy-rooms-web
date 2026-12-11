@@ -53,6 +53,14 @@ These were triaged as safe to wait. Pick each up when its page or component is r
 
 ## Left by Plan 4 (player pages, landed 2026-12-10 as c312c0b..960bb5c)
 
+**Split on 2026-12-11 (owner approved).** The backend is moving to a new catalog model (`G3mha/trophy-rooms-backend#2`). That session ports the web app on its own `catalog-model` branch, and it owns bundles, bundles/[id], games/title/[slug], games/new and dlcs/[id]. So these items go with that port, not with Plans 5 or 6:
+- the title-link bug below
+- `useTrophyTick`'s browser-clock `earnedAt`
+- the DLC page's `earnedAt`
+- `BundleCard` truncation
+
+Plan 5 (`2026-12-11-web-redesign-5-account-auth-legal.md`) covers account, the profile editor, auth and the legal pages, plus the shared section heading. Plan 6 takes admin, `Pagination`, `PlatformPicker` and the rest of the smaller items below.
+
 **Do first in Plan 5:**
 - **Title links break on hyphens and punctuation.**
   - `/games/title/[slug]` turns every `-` back into a space and looks the game up by exact title.
