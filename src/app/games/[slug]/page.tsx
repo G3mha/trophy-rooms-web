@@ -166,7 +166,8 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           game={game}
           release={release}
           onSelectRelease={(id) => router.replace(gameHref(slug, id), { scroll: false })}
-          lists={listsData?.release}
+          // No release means no lists to wait for
+          lists={release ? listsData?.release : null}
           listsFailed={Boolean(listsError)}
           isSignedIn={signedIn}
           runs={runs}
