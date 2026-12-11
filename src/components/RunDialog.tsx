@@ -97,9 +97,9 @@ export const playedOn = (run: { device?: Platform | null; method?: string | null
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-// A run's dates are picked days, saved at 00:00 UTC, so they're read back in UTC too
-const toDay = (iso?: string | null) => iso?.slice(0, 10) ?? "";
-const fromDay = (day: string) => (day ? `${day}T00:00:00.000Z` : null);
+// Picked days (a run's dates, a copy's purchase date) are saved at 00:00 UTC, so they're read back in UTC too
+export const toDay = (iso?: string | null) => iso?.slice(0, 10) ?? "";
+export const fromDay = (day: string) => (day ? `${day}T00:00:00.000Z` : null);
 
 /**
  * Creates or edits one run. With run it edits that run; with releaseId it
