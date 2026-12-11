@@ -105,7 +105,7 @@ export default function LibraryPage() {
             return (
               <div key={run.id} className="min-w-0">
                 <GameProgressCard
-                  href={gameHref(game.slug, run.release.id)}
+                  href={gameHref(game.slug, run.release.id, run.id)}
                   gameTitle={game.title}
                   gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
                   lines={[where, playedOn(run)].filter((line): line is string => Boolean(line))}
