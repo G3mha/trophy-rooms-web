@@ -36,6 +36,7 @@ import { PLAY_METHODS, RunDialog, type PlayMethod, type RunFields } from "@/comp
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { dlcHref, gameHref, productHref, userHref } from "@/lib/links";
+import { productLine } from "@/lib/product-labels";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
 interface Platform {
@@ -147,26 +148,6 @@ export const runsOf = <R extends { id: string; startedAt?: string | null; releas
   runs
     .filter((run) => run.release.id === releaseId)
     .sort((a, b) => ascending(a.startedAt, b.startedAt) || ascending(a.id, b.id));
-
-const FORMATS: Record<string, string> = {
-  CARD: "Game card",
-  CARTRIDGE: "Cartridge",
-  DISC: "Disc",
-  DIGITAL: "Digital",
-  DOWNLOAD_CODE: "Download code",
-};
-
-const REGIONS: Record<string, string> = {
-  NORTH_AMERICA: "North America",
-  EUROPE: "Europe",
-  JAPAN: "Japan",
-  ASIA: "Asia",
-  KOREA: "Korea",
-  AUSTRALIA: "Australia",
-  BRAZIL: "Brazil",
-  WORLDWIDE: "Worldwide",
-  OTHER: "Other region",
-};
 
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -668,15 +649,7 @@ export function GameDetail({
                     <Link href={productHref(copy.product.id)} className={cn(rowLink, "text-fg")}>
                       {copy.product.name}
                     </Link>
-                    <p className="text-fg-3">
-                      {[
-                        copy.product.format && FORMATS[copy.product.format],
-                        copy.product.region && REGIONS[copy.product.region],
-                        copy.product.variant,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
+                    <p className="text-fg-3">{productLine(copy.product)}</p>
                   </li>
                 ))}
               </ul>
