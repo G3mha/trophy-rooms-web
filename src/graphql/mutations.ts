@@ -52,44 +52,6 @@ export const SET_RUN_ACHIEVEMENT = gql`
   ${RUN_FIELDS}
 `;
 
-// User achievement mutations
-export const MARK_ACHIEVEMENT_COMPLETE = gql`
-  mutation MarkAchievementComplete($achievementId: ID!) {
-    markAchievementComplete(achievementId: $achievementId) {
-      success
-      userAchievement {
-        id
-        createdAt
-        achievement {
-          id
-          title
-          isCompleted
-          earnedAt
-          earnedPercent
-        }
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const UNMARK_ACHIEVEMENT_COMPLETE = gql`
-  mutation UnmarkAchievementComplete($achievementId: ID!) {
-    unmarkAchievementComplete(achievementId: $achievementId) {
-      success
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
 // Game status / library mutations
 export const CREATE_RUN = gql`
   mutation CreateRun($input: CreateRunInput!) {
