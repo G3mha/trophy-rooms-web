@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import { GET_GAMES, GET_MY_TROPHIES, GET_POPULAR_GAMES, GET_RECENT_TROPHY_ACTIVITY } from "@/graphql/queries";
+import { gameHref } from "@/lib/links";
+import { GET_GAMES, GET_MY_TROPHY_GAMES, GET_POPULAR_GAMES, GET_RECENT_TROPHY_ACTIVITY } from "@/graphql/queries";
 import { Button, GlobalSearch, PageShell, Skeleton } from "@/components";
 import { CoverWall, type WallCover } from "@/components/home/CoverWall";
 import { PopularShelf, type PopularGame } from "@/components/home/PopularShelf";
@@ -11,45 +12,21 @@ import { RecentPlatinums, type RecentPlatinum } from "@/components/home/RecentPl
 
 interface GameNode {
   id: string;
+  slug: string;
   title: string;
   coverUrl?: string | null;
-}
-
-interface GameGroup {
-  title: string;
-  slug: string;
-  coverUrl: string | null;
-  gameIds: string[];
-}
-
-// The API returns one row per platform; the wall shows each title once
-function groupGamesByTitle(games: GameNode[]): GameGroup[] {
-  const groups = new Map<string, GameNode[]>();
-
-  for (const game of games) {
-    const key = game.title.trim().toLowerCase();
-    const existing = groups.get(key) || [];
-    existing.push(game);
-    groups.set(key, existing);
-  }
-
-  return Array.from(groups.values()).map((gameList) => ({
-    title: gameList[0].title,
-    slug: encodeURIComponent(gameList[0].title.toLowerCase().replace(/\s+/g, "-")),
-    coverUrl: gameList.find((game) => game.coverUrl)?.coverUrl ?? null,
-    gameIds: gameList.map((game) => game.id),
-  }));
 }
 
 const WALL_SIZE = 8;
 
 export default function HomePage() {
   const { isSignedIn } = useAuth();
+  // The catalog's first page, so /games opens from the same cache entry
   const { data, loading } = useQuery(GET_GAMES, {
-    variables: { first: 60, orderBy: "ACHIEVEMENT_COUNT_DESC" },
+    variables: { first: 24, orderBy: "ACHIEVEMENT_COUNT_DESC" },
   });
   // shortcut: only the first 100 platinums mark covers; page through myTrophies if players pass that
-  const { data: trophyData } = useQuery(GET_MY_TROPHIES, {
+  const { data: trophyData } = useQuery(GET_MY_TROPHY_GAMES, {
     variables: { first: 100 },
     skip: !isSignedIn,
   });
@@ -58,17 +35,19 @@ export default function HomePage() {
 
   const covers: WallCover[] = useMemo(() => {
     const platinumed = new Set<string>(
-      trophyData?.myTrophies?.edges?.map((edge: { node: { game: { id: string } } }) => edge.node.game.id) ?? []
+      trophyData?.myTrophies?.edges?.map(
+        (edge: { node: { release: { edition: { game: { id: string } } } } }) => edge.node.release.edition.game.id
+      ) ?? []
     );
     const games: GameNode[] = data?.games?.edges?.map(({ node }: { node: GameNode }) => node) ?? [];
-    return groupGamesByTitle(games)
-      .filter((group): group is GameGroup & { coverUrl: string } => Boolean(group.coverUrl))
+    return games
+      .filter((game): game is GameNode & { coverUrl: string } => Boolean(game.coverUrl))
       .slice(0, WALL_SIZE)
-      .map((group) => ({
-        href: `/games/title/${group.slug}`,
-        title: group.title,
-        coverUrl: group.coverUrl,
-        platinumed: group.gameIds.some((id) => platinumed.has(id)),
+      .map((game) => ({
+        href: gameHref(game.slug),
+        title: game.title,
+        coverUrl: game.coverUrl,
+        platinumed: platinumed.has(game.id),
       }));
   }, [data, trophyData]);
 

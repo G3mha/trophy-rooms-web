@@ -535,6 +535,28 @@ export const GET_MY_TROPHIES = gql`
   }
 `;
 
+// The games the viewer holds a Platinum for, to mark their covers on home
+export const GET_MY_TROPHY_GAMES = gql`
+  query MyTrophyGames($first: Int) {
+    myTrophies(first: $first) {
+      edges {
+        node {
+          id
+          release {
+            id
+            edition {
+              id
+              game {
+                id
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 // Public profile queries
 // Bio, avatar, social links and the three pinned game lists
 export const PROFILE_FRAGMENT = gql`
@@ -727,9 +749,10 @@ export const GET_RECENT_TROPHY_ACTIVITY = gql`
       id
       userId
       userName
-      gameFamilyId
+      gameSlug
       gameTitle
-      earnedAt
+      releaseId
+      happenedAt
     }
   }
 `;
