@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect, KeyboardEvent, ClipboardEvent } from "react";
 import { FormAlert } from "@/components";
-import styles from "./VerificationCodeInput.module.css";
+import { cn } from "@/lib/utils";
 
 interface VerificationCodeInputProps {
   length?: number;
@@ -92,8 +92,8 @@ export function VerificationCodeInput({
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.inputGroup}>
+    <div className="flex flex-col gap-3">
+      <div role="group" aria-label="Verification code" className="flex gap-2">
         {values.map((value, index) => (
           <input
             key={index}
@@ -103,7 +103,11 @@ export function VerificationCodeInput({
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
-            className={`${styles.input} ${error ? styles.inputError : ""}`}
+            className={cn(
+              "h-12 w-11 rounded-md border border-line-strong bg-transparent text-center text-xl tabular-nums text-fg transition-colors duration-150 focus:border-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50",
+              error && "border-destructive focus:border-destructive"
+            )}
+            aria-invalid={error ? true : undefined}
             value={value}
             onChange={(e) => handleChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
