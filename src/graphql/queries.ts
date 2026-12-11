@@ -883,26 +883,6 @@ export const GET_USER_GAME_PROGRESS = gql`
   }
 `;
 
-// Game status / library queries
-export const GET_MY_GAMES_BY_STATUS = gql`
-  query GetMyGamesByStatus($status: GameStatus) {
-    myGamesByStatus(status: $status) {
-      id
-      gameId
-      gameTitle
-      gameCoverUrl
-      gameDescription
-      achievementCount
-      platformId
-      platformName
-      platformSlug
-      status
-      addedAt
-      updatedAt
-    }
-  }
-`;
-
 // Collection fragments
 export const COLLECTION_ITEM_FRAGMENT = gql`
   fragment CollectionItemFields on CollectionItem {
@@ -1097,29 +1077,35 @@ export const GLOBAL_SEARCH = gql`
   }
 `;
 
+// The viewer's sessions, newest day first, each on one of their runs
 export const GET_MY_PLAY_JOURNAL = gql`
   query GetMyPlayJournal {
     myPlaySessions {
       id
-      gameId
-      game {
-        id
-        title
-        coverUrl
-        platform {
-          id
-          name
-          slug
-        }
-      }
       playedOn
       minutes
       notes
+      run {
+        id
+        release {
+          id
+          coverUrl
+          platform {
+            id
+            name
+          }
+          edition {
+            game {
+              id
+              title
+              coverUrl
+            }
+          }
+        }
+      }
     }
     myPlayStats {
       totalMinutes
-      sessionCount
-      daysLogged
       currentStreakDays
       thisWeekMinutes
     }

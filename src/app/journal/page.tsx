@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { toast } from "sonner";
-import { CalendarClock, Minus, Plus, Trash2 } from "lucide-react";
-import { GET_MY_PLAY_JOURNAL, GET_MY_GAMES_BY_STATUS } from "@/graphql/queries";
-import { LOG_PLAY_SESSION, DELETE_PLAY_SESSION } from "@/graphql/mutations";
+import { CalendarClock, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { GET_MY_PLAY_JOURNAL, GET_MY_RUNS } from "@/graphql/queries";
+import { LOG_PLAY_SESSION, UPDATE_PLAY_SESSION, DELETE_PLAY_SESSION } from "@/graphql/mutations";
 import {
   PageShell,
   PageSkeleton,
@@ -19,26 +19,30 @@ import {
 import { CatalogSelectField } from "@/components/CatalogFilterPanel";
 import { cardActionClass } from "@/components/CardCover";
 import { Input } from "@/components/ui/input";
+import { RunDialog } from "@/components/RunDialog";
+import { runsOf } from "@/app/games/[slug]/GameDetail";
 
 interface PlaySessionData {
   id: string;
-  gameId: string;
-  game: {
-    id: string;
-    title: string;
-    coverUrl: string | null;
-    platform: { id: string; name: string; slug: string | null } | null;
-  };
   playedOn: string;
   minutes: number;
   notes: string | null;
+  run: {
+    id: string;
+    release: {
+      id: string;
+      coverUrl: string | null;
+      platform: { id: string; name: string };
+      edition: { game: { id: string; title: string; coverUrl: string | null } };
+    };
+  };
 }
 
-interface LibraryGameData {
+interface JournalRun {
   id: string;
-  gameId: string;
-  gameTitle: string;
   status: string;
+  startedAt?: string | null;
+  release: { id: string; platform: { name: string }; edition: { game: { title: string } } };
 }
 
 const DURATION_PRESETS = [15, 30, 45, 60, 90, 120, 180];
@@ -80,14 +84,19 @@ export default function JournalPage() {
   const { data, loading, refetch } = useQuery(GET_MY_PLAY_JOURNAL, {
     skip: !isSignedIn,
   });
-  const { data: libraryData } = useQuery(GET_MY_GAMES_BY_STATUS, {
+  const { data: runsData } = useQuery<{ myRuns: JournalRun[] }>(GET_MY_RUNS, {
     skip: !isSignedIn,
   });
 
   const [logPlaySession, { loading: logging }] = useMutation(LOG_PLAY_SESSION);
+  const [updatePlaySession, { loading: updating }] = useMutation(UPDATE_PLAY_SESSION);
   const [deletePlaySession] = useMutation(DELETE_PLAY_SESSION);
 
-  const [selectedGameId, setSelectedGameId] = useState("");
+  const [selectedRunId, setSelectedRunId] = useState("");
+  const [startingRun, setStartingRun] = useState(false);
+  // The session the form edits instead of logging a new one
+  const [editing, setEditing] = useState<PlaySessionData>();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [minutes, setMinutes] = useState(60);
   const [dayChoice, setDayChoice] = useState<"today" | "yesterday" | "other">("today");
   const [customDate, setCustomDate] = useState(localDayString(new Date()));
@@ -99,12 +108,13 @@ export default function JournalPage() {
   );
   const stats = data?.myPlayStats;
 
-  const libraryGames: LibraryGameData[] = useMemo(() => {
-    const items: LibraryGameData[] = libraryData?.myGamesByStatus ?? [];
-    const recent = sessions.slice(0, 30).map((s) => s.gameId);
-    const rank = (item: LibraryGameData): [number, number] => {
+  // Playing first, then the runs logged most recently, then A to Z
+  const runs: JournalRun[] = useMemo(() => {
+    const items = runsData?.myRuns ?? [];
+    const recent = sessions.slice(0, 30).map((s) => s.run.id);
+    const rank = (item: JournalRun): [number, number] => {
       if (item.status === "PLAYING") return [0, 0];
-      const idx = recent.indexOf(item.gameId);
+      const idx = recent.indexOf(item.id);
       if (idx >= 0) return [1, idx];
       return [2, 0];
     };
@@ -113,9 +123,9 @@ export default function JournalPage() {
       const [rb, ib] = rank(b);
       if (ra !== rb) return ra - rb;
       if (ia !== ib) return ia - ib;
-      return a.gameTitle.localeCompare(b.gameTitle);
+      return a.release.edition.game.title.localeCompare(b.release.edition.game.title);
     });
-  }, [libraryData, sessions]);
+  }, [runsData, sessions]);
 
   const dayGroups = useMemo(() => {
     const order: string[] = [];
@@ -152,37 +162,55 @@ export default function JournalPage() {
   };
 
   const handleLog = async () => {
-    if (!selectedGameId) {
-      toast.error("Pick a game first");
+    if (!editing && !selectedRunId) {
+      toast.error("Pick a run first");
       return;
     }
+    const fields = { playedOn: `${playedOn()}T00:00:00.000Z`, minutes, notes: notes.trim() || null };
     try {
-      const result = await logPlaySession({
-        variables: {
-          input: {
-            gameId: selectedGameId,
-            playedOn: `${playedOn()}T00:00:00.000Z`,
-            minutes,
-            notes: notes.trim() || null,
-          },
-        },
-      });
-      if (result.data?.logPlaySession?.success) {
-        toast.success(`Logged ${formatMinutes(minutes)}`);
+      const result = editing
+        ? (await updatePlaySession({ variables: { id: editing.id, input: fields } })).data?.updatePlaySession
+        : (await logPlaySession({ variables: { input: { runId: selectedRunId, ...fields } } })).data?.logPlaySession;
+      if (result?.success) {
+        toast.success(editing ? "Session saved" : `Logged ${formatMinutes(minutes)}`);
         setNotes("");
+        setEditing(undefined);
         refetch();
       } else {
-        toast.error(result.data?.logPlaySession?.error?.message ?? "Failed to log session");
+        toast.error(result?.error?.message ?? "Failed to save session");
       }
     } catch {
-      toast.error("Failed to log session");
+      toast.error("Failed to save session");
     }
+  };
+
+  // The form takes the session's minutes, day and notes; its run stays
+  const startEditing = (session: PlaySessionData) => {
+    const day = dayKey(session.playedOn);
+    setEditing(session);
+    setMinutes(session.minutes);
+    setNotes(session.notes ?? "");
+    if (day === localDayString(new Date())) setDayChoice("today");
+    else if (day === localDayString(new Date(Date.now() - 86400000))) setDayChoice("yesterday");
+    else {
+      setDayChoice("other");
+      setCustomDate(day);
+    }
+    headingRef.current?.scrollIntoView({ block: "nearest" });
+    headingRef.current?.focus();
+  };
+
+  const runLabel = (run: JournalRun) => {
+    const ofRelease = runsOf(runs, run.release.id);
+    const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(run) + 1}`;
+    return [run.release.edition.game.title, run.release.platform.name, number].filter(Boolean).join(" · ");
   };
 
   const handleDelete = async (id: string) => {
     try {
       const result = await deletePlaySession({ variables: { id } });
       if (result.data?.deletePlaySession?.success) {
+        if (editing?.id === id) setEditing(undefined);
         refetch();
       } else {
         toast.error("Failed to delete session");
@@ -192,8 +220,8 @@ export default function JournalPage() {
     }
   };
 
-  const playingGames = libraryGames.filter((g) => g.status === "PLAYING");
-  const otherGames = libraryGames.filter((g) => g.status !== "PLAYING");
+  const playingRuns = runs.filter((r) => r.status === "PLAYING");
+  const otherRuns = runs.filter((r) => r.status !== "PLAYING");
   const today = localDayString(new Date());
 
   return (
@@ -222,40 +250,54 @@ export default function JournalPage() {
             handleLog();
           }}
         >
-          <h2 id="log-session-heading" className="heading-display text-[24px]">
-            Log a session
+          <h2 id="log-session-heading" ref={headingRef} tabIndex={-1} className="heading-display text-[24px] outline-none">
+            {editing ? "Edit session" : "Log a session"}
           </h2>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="journal-game" className="text-sm text-fg-2">
-              Game
-            </label>
-            <CatalogSelectField
-              id="journal-game"
-              value={selectedGameId}
-              onChange={(e) => setSelectedGameId(e.target.value)}
-            >
-              <option value="">Select a game</option>
-              {playingGames.length > 0 && (
-                <optgroup label="Playing">
-                  {playingGames.map((game) => (
-                    <option key={game.id} value={game.gameId}>
-                      {game.gameTitle}
-                    </option>
-                  ))}
-                </optgroup>
+          {editing ? (
+            <p className="text-sm text-fg-2">
+              {editing.run.release.edition.game.title} · {editing.run.release.platform.name}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {runs.length > 0 && (
+                <>
+                  <label htmlFor="journal-run" className="text-sm text-fg-2">
+                    Run
+                  </label>
+                  <CatalogSelectField
+                    id="journal-run"
+                    value={selectedRunId}
+                    onChange={(e) => setSelectedRunId(e.target.value)}
+                  >
+                    <option value="">Select a run</option>
+                    {playingRuns.length > 0 && (
+                      <optgroup label="Playing">
+                        {playingRuns.map((run) => (
+                          <option key={run.id} value={run.id}>
+                            {runLabel(run)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {otherRuns.length > 0 && (
+                      <optgroup label="Library">
+                        {otherRuns.map((run) => (
+                          <option key={run.id} value={run.id}>
+                            {runLabel(run)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </CatalogSelectField>
+                </>
               )}
-              {otherGames.length > 0 && (
-                <optgroup label="Library">
-                  {otherGames.map((game) => (
-                    <option key={game.id} value={game.gameId}>
-                      {game.gameTitle}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </CatalogSelectField>
-          </div>
+              <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setStartingRun(true)}>
+                <Plus size={16} />
+                {runs.length > 0 ? "Start a new run" : "Start a run"}
+              </Button>
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <span id="journal-how-long" className="text-sm text-fg-2">
@@ -342,10 +384,23 @@ export default function JournalPage() {
           <Button
             type="submit"
             className="w-full"
-            disabled={logging || !selectedGameId || (dayChoice === "other" && !customDate)}
+            disabled={logging || updating || (!editing && !selectedRunId) || (dayChoice === "other" && !customDate)}
           >
-            Log {formatMinutes(minutes)}
+            {editing ? "Save" : `Log ${formatMinutes(minutes)}`}
           </Button>
+          {editing && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() => {
+                setEditing(undefined);
+                setNotes("");
+              }}
+            >
+              Cancel
+            </Button>
+          )}
         </form>
 
         <div>
@@ -365,42 +420,64 @@ export default function JournalPage() {
                   <span className="text-fg-3 tabular-nums">{formatMinutes(group.total)}</span>
                 </div>
                 <ul className="divide-y divide-line">
-                  {group.sessions.map((session) => (
-                    <li key={session.id} className="flex items-center gap-3 py-3">
-                      {session.game.coverUrl ? (
-                        <AppImage
-                          src={session.game.coverUrl}
-                          alt=""
-                          width={40}
-                          height={54}
-                          className="w-10 aspect-[3/4] shrink-0 rounded-sm object-cover ring-1 ring-white/[0.06]"
-                        />
-                      ) : (
-                        <div className="w-10 aspect-[3/4] shrink-0 rounded-sm bg-surface ring-1 ring-white/[0.06]" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-fg">{session.game.title}</div>
-                        <div className="line-clamp-2 text-[13px] text-fg-3">
-                          {[session.game.platform?.name, session.notes].filter(Boolean).join(" · ")}
+                  {group.sessions.map((session) => {
+                    const { release } = session.run;
+                    const game = release.edition.game;
+                    const cover = release.coverUrl ?? game.coverUrl;
+                    return (
+                      <li key={session.id} className="flex items-center gap-3 py-3">
+                        {cover ? (
+                          <AppImage
+                            src={cover}
+                            alt=""
+                            width={40}
+                            height={54}
+                            className="w-10 aspect-[3/4] shrink-0 rounded-sm object-cover ring-1 ring-white/[0.06]"
+                          />
+                        ) : (
+                          <div className="w-10 aspect-[3/4] shrink-0 rounded-sm bg-surface ring-1 ring-white/[0.06]" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-fg">{game.title}</div>
+                          <div className="line-clamp-2 text-[13px] text-fg-3">
+                            {[release.platform.name, session.notes].filter(Boolean).join(" · ")}
+                          </div>
                         </div>
-                      </div>
-                      <span className="tabular-nums">{formatMinutes(session.minutes)}</span>
-                      <button
-                        type="button"
-                        className={cardActionClass}
-                        onClick={() => handleDelete(session.id)}
-                        aria-label={`Delete ${session.game.title} session from ${group.label}`}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </li>
-                  ))}
+                        <span className="tabular-nums">{formatMinutes(session.minutes)}</span>
+                        <button
+                          type="button"
+                          className={cardActionClass}
+                          onClick={() => startEditing(session)}
+                          aria-label={`Edit ${game.title} session from ${group.label}`}
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className={cardActionClass}
+                          onClick={() => handleDelete(session.id)}
+                          aria-label={`Delete ${game.title} session from ${group.label}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ))
           )}
         </div>
       </div>
+
+      {startingRun && (
+        <RunDialog
+          onDone={(runId) => {
+            setStartingRun(false);
+            if (runId) setSelectedRunId(runId);
+          }}
+        />
+      )}
     </PageShell>
   );
 }

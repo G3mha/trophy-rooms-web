@@ -302,6 +302,18 @@ export const LOG_PLAY_SESSION = gql`
   }
 `;
 
+// The run stays; null clears the notes
+export const UPDATE_PLAY_SESSION = gql`
+  mutation UpdatePlaySession($id: ID!, $input: UpdatePlaySessionInput!) {
+    updatePlaySession(id: $id, input: $input) {
+      success
+      error {
+        message
+      }
+    }
+  }
+`;
+
 export const DELETE_PLAY_SESSION = gql`
   mutation DeletePlaySession($id: ID!) {
     deletePlaySession(id: $id) {
