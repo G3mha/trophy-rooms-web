@@ -1,6 +1,6 @@
 ---
 name: trophy-cabinet-design
-description: Trophy Rooms' "trophy cabinet" visual identity. Use when styling ANY Trophy Rooms visual surface - web pages, iOS views, App Store assets, marketing cards, email templates, or empty states - so every surface stays on the approved brand.
+description: Trophy Rooms' "trophy cabinet" visual identity. Use it when styling the iOS app, App Store assets and marketing cards, or the auth emails, until each gets its own redesign. Web visual work uses trophy-rooms-design instead.
 ---
 
 # Trophy Cabinet Design System
