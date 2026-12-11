@@ -104,7 +104,7 @@ export function VerificationCodeInput({
             inputMode="numeric"
             autoComplete="one-time-code"
             className={cn(
-              "h-12 w-11 rounded-md border border-line-strong bg-transparent text-center text-xl tabular-nums text-fg transition-colors duration-150 focus:border-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50",
+              "h-12 min-w-0 max-w-11 flex-1 rounded-md border border-line-strong bg-transparent text-center text-xl tabular-nums text-fg transition-colors duration-150 focus:border-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50",
               error && "border-destructive focus:border-destructive"
             )}
             aria-invalid={error ? true : undefined}
