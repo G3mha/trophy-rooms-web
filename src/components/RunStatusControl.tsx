@@ -44,12 +44,10 @@ export function RunStatusControl({
   run,
   onStart,
   onDeleted,
-  size = "md",
 }: {
   run?: { id: string; status: RunStatus };
   onStart?: (status: RunStatus) => Promise<unknown>;
   onDeleted?: () => void;
-  size?: "sm" | "md";
 }) {
   const [confirming, setConfirming] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -95,7 +93,7 @@ export function RunStatusControl({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger disabled={busy} render={<Button variant="secondary" size={size} />}>
+        <DropdownMenuTrigger disabled={busy} render={<Button variant="secondary" />}>
           <TriggerIcon size={16} />
           <span>{current?.label ?? "Add to library"}</span>
           <ChevronDown size={14} className="text-fg-3" />
