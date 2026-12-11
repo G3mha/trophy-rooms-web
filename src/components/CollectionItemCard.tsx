@@ -1,75 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { Disc, Package, BookOpen, Gift, Lock, Pencil, Trash2 } from "lucide-react";
+import { Disc, Package, BookOpen, Gift, Lock, Pencil } from "lucide-react";
+import { productHref } from "@/lib/links";
+import { CONDITIONS, mediumLabel, productLine } from "@/lib/product-labels";
+import type { Copy } from "./AddCopyFlow";
 import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
 
-export type GameRegion = "NTSC_U" | "PAL" | "NTSC_J" | "OTHER";
-
-const REGION_LABELS: Record<GameRegion, string> = {
-  NTSC_U: "NTSC-U",
-  PAL: "PAL",
-  NTSC_J: "NTSC-J",
-  OTHER: "Other",
-};
-
-interface Platform {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface CollectionItemCardProps {
-  // A game or a bundle: the card only needs what to show and where it links
-  title: string;
-  coverUrl?: string | null;
-  href: string;
-  platform?: Platform | null;
-  hasDisc: boolean;
-  hasBox: boolean;
-  hasManual: boolean;
-  hasExtras: boolean;
-  isSealed: boolean;
-  region: GameRegion;
-  notes?: string | null;
-  onEdit?: () => void;
-  onRemove?: () => void;
-}
-
-export function CollectionItemCard({
-  title,
-  coverUrl,
-  href,
-  platform,
-  hasDisc,
-  hasBox,
-  hasManual,
-  hasExtras,
-  isSealed,
-  region,
-  notes,
-  onEdit,
-  onRemove,
-}: CollectionItemCardProps) {
-  const isComplete = hasDisc && hasBox && hasManual;
+/** One copy in the collection grid: its product's art, what came with it, and an edit button */
+export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () => void }) {
+  const { product } = copy;
+  const isComplete = copy.hasDisc && copy.hasBox && copy.hasManual;
   const parts = [
-    { has: hasDisc, label: "Disc", Icon: Disc },
-    { has: hasBox, label: "Box", Icon: Package },
-    { has: hasManual, label: "Manual", Icon: BookOpen },
-    { has: hasExtras, label: "Extras", Icon: Gift },
+    { has: copy.hasDisc, label: mediumLabel(product.format), Icon: Disc },
+    { has: copy.hasBox, label: "Box", Icon: Package },
+    { has: copy.hasManual, label: "Manual", Icon: BookOpen },
+    { has: copy.hasExtras, label: "Extras", Icon: Gift },
   ].filter((p) => p.has);
 
   return (
     <div className="min-w-0">
-      <Link href={href} className={cardLinkClass}>
-        <CardCover src={coverUrl} title={title} />
-        <h3 className={cardTitleClass}>{title}</h3>
+      <Link href={productHref(product.id)} className={cardLinkClass}>
+        <CardCover src={product.frontImageUrl ?? product.releases[0]?.coverUrl} title={product.name} />
+        <h3 className={cardTitleClass}>{product.name}</h3>
       </Link>
-      <p className={cardSubClass}>
-        {[platform?.name, REGION_LABELS[region]].filter(Boolean).join(" · ")}
-      </p>
+      <p className={cardSubClass}>{product.platform?.name}</p>
+      <p className={cardSubClass}>{productLine(product)}</p>
 
-      {(parts.length > 0 || isSealed || isComplete) && (
+      {(parts.length > 0 || copy.isSealed || copy.condition) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-2">
           {parts.map(({ label, Icon }) => (
             <span key={label} className="inline-flex items-center gap-1">
@@ -77,30 +35,24 @@ export function CollectionItemCard({
               {label}
             </span>
           ))}
-          {isSealed && (
+          {copy.isSealed && (
             <span className="inline-flex items-center gap-1">
               <Lock size={13} aria-hidden />
               Sealed
             </span>
           )}
           {isComplete && <span>Complete</span>}
+          {copy.condition && <span>{CONDITIONS[copy.condition]}</span>}
         </div>
       )}
 
-      {notes && <p className={`${cardSubClass} mt-1 line-clamp-2 whitespace-normal`}>{notes}</p>}
+      {copy.notes && <p className={`${cardSubClass} mt-1 line-clamp-2 whitespace-normal`}>{copy.notes}</p>}
 
-      {(onEdit || onRemove) && (
+      {onEdit && (
         <div className="mt-1 -ml-1 flex gap-1">
-          {onEdit && (
-            <button className={cardActionClass} onClick={onEdit} aria-label={`Edit ${title}`}>
-              <Pencil size={14} />
-            </button>
-          )}
-          {onRemove && (
-            <button className={cardActionClass} onClick={onRemove} aria-label={`Remove ${title}`}>
-              <Trash2 size={14} />
-            </button>
-          )}
+          <button className={cardActionClass} onClick={onEdit} aria-label={`Edit your copy of ${product.name}`}>
+            <Pencil size={14} />
+          </button>
         </div>
       )}
     </div>
