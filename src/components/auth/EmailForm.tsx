@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { FormAlert } from "@/components";
-import styles from "./EmailForm.module.css";
+import { Button, FormAlert } from "@/components";
+import { Input } from "@/components/ui/input";
 
 interface EmailFormProps {
   onSubmit: (email: string, password: string) => void;
@@ -30,15 +30,14 @@ export function EmailForm({
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="email">
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-medium" htmlFor="email">
           Email
         </label>
-        <input
+        <Input
           id="email"
           type="email"
-          className={styles.input}
           placeholder="Enter your email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -48,15 +47,15 @@ export function EmailForm({
         />
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="password">
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-medium" htmlFor="password">
           Password
         </label>
-        <div className={styles.passwordWrapper}>
-          <input
+        <div className="relative">
+          <Input
             id="password"
             type={showPassword ? "text" : "password"}
-            className={styles.input}
+            className="pr-12"
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -65,30 +64,32 @@ export function EmailForm({
             disabled={loading}
             minLength={showPasswordRequirements ? 8 : undefined}
           />
-          <button
+          <Button
             type="button"
-            className={styles.togglePassword}
+            variant="ghost"
+            size="icon-sm"
+            className="absolute right-2 top-1/2 -translate-y-1/2"
             onClick={() => setShowPassword(!showPassword)}
-            tabIndex={-1}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </Button>
         </div>
         {showPasswordRequirements && (
-          <p className={styles.hint}>Must be at least 8 characters</p>
+          <p className="text-[13px] text-fg-3">Must be at least 8 characters</p>
         )}
       </div>
 
       {error && <FormAlert message={error} />}
 
-      <button
+      <Button
         type="submit"
-        className={styles.submitButton}
-        disabled={loading || !email || !password}
+        className="w-full"
+        loading={loading}
+        disabled={!email || !password}
       >
-        {loading ? <span className={styles.spinner} /> : submitLabel}
-      </button>
+        {submitLabel}
+      </Button>
     </form>
   );
 }

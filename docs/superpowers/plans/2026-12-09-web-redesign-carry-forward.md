@@ -93,6 +93,39 @@ Plan 5 (`2026-12-11-web-redesign-5-account-auth-legal.md`) covers account, the p
   - Scrolling tab rows show a scrollbar in browsers with classic scrollbars.
 - **The preview harness was deleted.** Plan 4's Task 1 describes how to rebuild it. It renders a real page with a fake Apollo link keyed by operation name, plus a faked `AuthContext`, which `src/lib/auth.tsx` exports for this. It ignores query variables, so check server-side filtering by reading the code.
 
+## Left by Plan 5 (account, auth and legal pages, landed 2026-12-11 as 3647f4a..1b7244d)
+
+**For Plan 6.** These touch shared components, so agree any prop change with the catalog session first:
+- **`GameCombobox` can't be used by keyboard and has no label.**
+  - The trigger is a clickable `div` with no `tabIndex`, the options are click-only `div`s, and the search input has only a placeholder.
+  - So keyboard users can't add a pinned game on `/profile`.
+  - It's used by the profile editor (twice) and `admin/trophy-lists`.
+- **`CatalogHero`'s `titleMeta` squeezes long titles on phones.** It's `nowrap` and `shrink-0`, so at 375px a long `h1` breaks mid-word. The legal pages avoid it by putting the date in `stats`.
+- **Label weights differ.** `EmailForm` labels are `font-medium` and `FormField` labels are `font-semibold`; the account page shows both. Pick one.
+- **`FormField` hints aren't tied to their input** by `aria-describedby`. That covers the bio counter and every other hint.
+- **`SectionHeading` renders both `count` and `link` if both are passed.** It also has no `min-w-0` for very long titles.
+
+**Smaller items:**
+- **Profile editor:**
+  - The sticky save bar can cover a field reached by Tab. Try `scroll-margin`.
+  - The avatar lost its "Your profile picture" name, because `UserAvatar` renders `alt=""`.
+- **Account:**
+  - The disabled Disconnect's visible reason isn't tied to the button by `aria-describedby`.
+  - The password code step is left-aligned, where it used to be centered.
+- **Auth:**
+  - `AuthDivider`'s `role="separator"` may hide "or" from screen readers.
+  - The brand buttons' hover and disabled shades were approximated from the old CSS.
+- **Legal pages:**
+  - Two whitespace-only lines are left inside the privacy page's external links.
+  - The sections keep an extra indent level.
+  - The date isn't a `<time>`.
+
+**The preview harness** is saved outside git, in `.superpowers/preview-harness/` (`harness.tsx` and `page.tsx`). It now also has:
+- `stubSupabase(overrides)`, which replaces methods on the shared Supabase client so auth and account pages can be previewed without reaching the real project
+- `{ __error: "message" }` values, to fail an operation
+
+Copy both files to `src/app/games/zz-preview/` to use them, and never commit that folder.
+
 ## Process notes for the next plans
 
 - Check keyboard focus by tabbing in a real browser, not by reading class names. In Tailwind 4, `outline-none` together with `focus-visible:outline-*` gives no outline, and Plan 1 shipped that once. Grep for the pair before committing.

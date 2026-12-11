@@ -5,6 +5,7 @@ import { Trophy } from "lucide-react";
 import { formatTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { TIER_STYLES, type AchievementTier } from "./AchievementCard";
+import { SectionHeading } from "./SectionHeading";
 
 interface RecentAchievement {
   id: string;
@@ -33,11 +34,7 @@ export function RecentActivity({ achievements }: { achievements: RecentAchieveme
 
   return (
     <section aria-labelledby="recent-activity">
-      <div className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
-        <h2 id="recent-activity" className="heading-display text-[24px]">
-          Recent activity
-        </h2>
-      </div>
+      <SectionHeading id="recent-activity" title="Recent activity" />
       <ul className="divide-y divide-line">
         {rows.map(({ id, createdAt, achievement, game }) => {
           const tier = TIER_STYLES[achievement.tier ?? "BRONZE"];

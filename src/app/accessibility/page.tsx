@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import styles from "./page.module.css";
+import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Accessibility - Trophy Rooms",
@@ -9,16 +9,10 @@ export const metadata: Metadata = {
 
 export default function Accessibility() {
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Accessibility</h1>
-        <p className={styles.lastUpdated}>Last Updated: August 20, 2026</p>
-      </header>
-
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Our Approach</h2>
-          <p className={styles.paragraph}>
+    <LegalPage title="Accessibility" updated="August 20, 2026">
+        <section>
+          <h2>Our Approach</h2>
+          <p>
             Trophy Rooms is built with SwiftUI and uses the system&apos;s own
             accessibility features rather than working around them. This page lists what
             the app supports today and, just as importantly, what it does not yet. We
@@ -26,10 +20,10 @@ export default function Accessibility() {
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Supported</h2>
+        <section>
+          <h2>Supported</h2>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>VoiceOver.</strong> Every control is reachable and named. Game
             covers announce the game&apos;s title along with its status, region and
             condition, so the browsing grid is usable without seeing the artwork.
@@ -38,37 +32,37 @@ export default function Accessibility() {
             rather than read out as noise.
           </p>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>Voice Control.</strong> Because every control carries a name, the
             same labels VoiceOver reads can be spoken to activate them.
           </p>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>Reduce Motion.</strong> When the setting is on, animated
             transitions are replaced by an instant change of state. Nothing slides,
             pulses or repeats. The change still happens; only the frames in between are
             dropped.
           </p>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>Dark Interface.</strong> The app is dark by design, so it does not
             depend on a bright display to be readable.
           </p>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>Sufficient Contrast.</strong> Text colours are measured against the
             surfaces they sit on and meet the WCAG AA ratio of 4.5:1. Where a colour in
             our palette fell short, the text is lightened until it passes, while the
             surrounding fill keeps the original colour.
           </p>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>Differentiate Without Color Alone.</strong> Status, condition and
             ownership are never signalled by colour on its own. Each carries a distinct
             icon and a text label as well.
           </p>
 
-          <p className={styles.paragraph}>
+          <p>
             <strong>Larger Text.</strong> Text scales with the Dynamic Type setting,
             including the small labels on game covers, and layouts are built to hold at
             the largest accessibility sizes. Rows of tags wrap onto another line rather
@@ -77,41 +71,40 @@ export default function Accessibility() {
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Known Gaps</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>Known Gaps</h2>
+          <p>
             <strong>Labels on cover art.</strong> The small badges drawn over a game&apos;s
             cover — status, region, condition — scale with your text size but stop at a
             ceiling, because the artwork underneath is a fixed size and they would
             otherwise cover it. Everything they show is also on the game&apos;s own screen
             at full size, and VoiceOver reads all of it aloud.
           </p>
-          <p className={styles.paragraph}>
+          <p>
             <strong>Captions and Audio Descriptions.</strong> Not applicable. Trophy
             Rooms contains no video or audio content.
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Reporting a Problem</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>Reporting a Problem</h2>
+          <p>
             If something in Trophy Rooms is difficult or impossible to use, we want to
             hear about it. Email us at{" "}
-            <a href="mailto:support@trophyrooms.org" className={styles.link}>
+            <a href="mailto:support@trophyrooms.org">
               support@trophyrooms.org
             </a>
             . It helps if you can include:
           </p>
-          <ul className={styles.list}>
+          <ul>
             <li>Which screen or control the problem is on</li>
             <li>Which accessibility features you have turned on</li>
             <li>Your device and iOS version</li>
           </ul>
-          <p className={styles.paragraph}>
+          <p>
             Accessibility reports are treated as bugs, not feature requests.
           </p>
         </section>
-      </div>
-    </div>
+    </LegalPage>
   );
 }

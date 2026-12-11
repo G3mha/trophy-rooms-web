@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import styles from "./page.module.css";
+import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Age Suitability - Trophy Rooms",
@@ -9,25 +9,19 @@ export const metadata: Metadata = {
 
 export default function AgeSuitability() {
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Age Suitability</h1>
-        <p className={styles.lastUpdated}>Last Updated: October 5, 2026</p>
-      </header>
-
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Rating</h2>
-          <p className={styles.paragraph}>
+    <LegalPage title="Age Suitability" updated="October 5, 2026">
+        <section>
+          <h2>Rating</h2>
+          <p>
             Trophy Rooms is rated <strong>4+</strong>. The app contains no violence, no
             profanity, no sexual content, no gambling, no alcohol, tobacco or drug
             references, and no horror or fear themes of its own.
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>What Trophy Rooms Is</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>What Trophy Rooms Is</h2>
+          <p>
             Trophy Rooms is a catalog and tracker for video game collections. You record
             which games you own, which you are playing, the condition of your physical
             copies, and how long you played. Nothing in the app is playable, and no game
@@ -35,23 +29,23 @@ export default function AgeSuitability() {
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>About the Game Catalog</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>About the Game Catalog</h2>
+          <p>
             The app searches a reference catalog of more than 28,000 video games. That
             catalog spans every age rating, so it includes titles rated
             Mature by the ESRB or PEGI 18 alongside titles rated Everyone.
           </p>
-          <p className={styles.paragraph}>
+          <p>
             For each game the app may display factual reference data:
           </p>
-          <ul className={styles.list}>
+          <ul>
             <li>Title, platform, release date, and edition</li>
             <li>Publisher-issued cover art</li>
             <li>A short factual description of the game</li>
             <li>The game&apos;s own content rating, where available</li>
           </ul>
-          <p className={styles.paragraph}>
+          <p>
             This is the same kind of catalog information found in a retail listing or an
             encyclopedia entry. Cover art is publisher marketing artwork, already approved
             for public retail display. The app does not show gameplay footage, screenshots
@@ -59,23 +53,23 @@ export default function AgeSuitability() {
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Social Features</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>Social Features</h2>
+          <p>
             Trophy Rooms has a deliberately narrow social surface. Leaderboards and an
             activity feed show other users&apos; display names alongside the games they have
             completed. A user may also share a read-only link to their own buylist.
           </p>
-          <p className={styles.paragraph}>
+          <p>
             There is <strong>no chat, no direct messaging, no comments, no forums, and no
             ability to upload images</strong>. Users cannot send content to one another.
             Free-text notes on a play session are private to the account that wrote them.
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Commerce and Advertising</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>Commerce and Advertising</h2>
+          <p>
             The app is free. There are no in-app purchases, no subscriptions, no
             advertising, and no third-party advertising or analytics SDKs. The
             &ldquo;buylist&rdquo; and &ldquo;sell list&rdquo; features are personal planning
@@ -84,9 +78,9 @@ export default function AgeSuitability() {
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Accounts</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>Accounts</h2>
+          <p>
             An account is required, because everything the app displays is the
             user&apos;s own data. Accounts can be created with Sign in with Apple, Google, or
             an email address and password. An account and all of its data can be
@@ -95,17 +89,16 @@ export default function AgeSuitability() {
           </p>
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Questions</h2>
-          <p className={styles.paragraph}>
+        <section>
+          <h2>Questions</h2>
+          <p>
             Contact us at{" "}
-            <a href="mailto:support@trophyrooms.org" className={styles.link}>
+            <a href="mailto:support@trophyrooms.org">
               support@trophyrooms.org
             </a>
             .
           </p>
         </section>
-      </div>
-    </div>
+    </LegalPage>
   );
 }

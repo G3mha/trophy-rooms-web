@@ -3,6 +3,7 @@ import { Button } from "./Button";
 import { coverGridClass } from "./CardCover";
 import { EmptyState } from "./EmptyState";
 import { GameProgressCard } from "./GameProgressCard";
+import { SectionHeading } from "./SectionHeading";
 
 export type GameProgress = {
   gameFamilyId: string;
@@ -15,8 +16,6 @@ export type GameProgress = {
   trophyEarnedAt: string | null;
   lastActivityAt: string | null;
 };
-
-const headingRowClass = "flex items-baseline justify-between gap-4 border-b border-line pb-4";
 
 function ProgressGrid({ games }: { games: GameProgress[] }) {
   return (
@@ -47,24 +46,17 @@ export function ProfileGames({ progress, isOwnProfile }: { progress: GameProgres
       {platinums.length > 0 && (
         <section aria-labelledby="profile-platinums">
           {/* No count: the header's Platinums stat already shows it */}
-          <div className={headingRowClass}>
-            <h2 id="profile-platinums" className="heading-display text-[24px]">
-              Platinums
-            </h2>
-          </div>
+          <SectionHeading id="profile-platinums" title="Platinums" />
           <ProgressGrid games={platinums} />
         </section>
       )}
 
       <section aria-labelledby="profile-in-progress">
-        <div className={headingRowClass}>
-          <h2 id="profile-in-progress" className="heading-display text-[24px]">
-            In progress
-          </h2>
-          <span className="text-sm text-fg-3 tabular-nums">
-            {inProgress.length === 1 ? "1 game" : `${inProgress.length} games`}
-          </span>
-        </div>
+        <SectionHeading
+          id="profile-in-progress"
+          title="In progress"
+          count={inProgress.length === 1 ? "1 game" : `${inProgress.length} games`}
+        />
 
         {inProgress.length > 0 ? (
           <ProgressGrid games={inProgress} />

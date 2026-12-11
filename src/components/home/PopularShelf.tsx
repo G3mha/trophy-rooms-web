@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { GameCard } from "../GameCard";
+import { SectionHeading } from "../SectionHeading";
 
 export interface PopularGame {
   id: string;
@@ -14,15 +14,7 @@ export function PopularShelf({ games }: { games: PopularGame[] }) {
   if (games.length === 0) return null;
   return (
     <section>
-      <div className="flex items-baseline justify-between border-b border-line pb-4">
-        <h2 className="heading-display text-[24px]">Popular this week</h2>
-        <Link
-          href="/games"
-          className="rounded-sm text-[13px] text-fg-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-        >
-          All games
-        </Link>
-      </div>
+      <SectionHeading title="Popular this week" link={{ href: "/games", label: "All games" }} />
       <div className="grid grid-cols-2 gap-5 pt-5 md:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
         {games.map((game) => (
           <GameCard

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { formatTimeAgo } from "@/lib/format";
+import { SectionHeading } from "../SectionHeading";
 
 export interface RecentPlatinum {
   id: string;
@@ -14,15 +15,7 @@ export function RecentPlatinums({ items }: { items: RecentPlatinum[] }) {
   if (items.length === 0) return null;
   return (
     <section>
-      <div className="flex items-baseline justify-between border-b border-line pb-4">
-        <h2 className="heading-display text-[24px]">Recent platinums</h2>
-        <Link
-          href="/activity"
-          className="rounded-sm text-[13px] text-fg-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-        >
-          Activity
-        </Link>
-      </div>
+      <SectionHeading title="Recent platinums" link={{ href: "/activity", label: "Activity" }} />
       <ul className="divide-y divide-line">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-3 text-sm">

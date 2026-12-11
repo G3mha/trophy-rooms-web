@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getMutationMessage } from "@/lib/mutation-utils";
-import { getInitials } from "@/lib/avatar-utils";
 import {
   BIO_MAX_LENGTH,
   NAME_MAX_LENGTH,
@@ -17,7 +16,7 @@ import {
   type SocialLink,
   type SocialNetwork,
 } from "@/lib/profile";
-import { AppImage, Button, FormAlert, PageSkeleton } from "@/components";
+import { Button, CatalogHero, FormAlert, PageShell, PageSkeleton, SectionHeading, UserAvatar } from "@/components";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
@@ -28,7 +27,6 @@ import {
   UPDATE_MY_PROFILE,
 } from "@/graphql";
 import { ShowcaseEditor } from "./ShowcaseEditor";
-import styles from "./page.module.css";
 
 const AVATAR_SIZE = 512;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -137,9 +135,9 @@ export default function EditProfilePage() {
 
   if (!isLoaded || (isSignedIn && (loading || !profile))) {
     return (
-      <div className={styles.container}>
+      <PageShell width="reading" className="py-10">
         <PageSkeleton variant="rows" label="Loading your profile" />
-      </div>
+      </PageShell>
     );
   }
   if (!isSignedIn || !profile || !supabaseId) return <RedirectToSignIn />;
@@ -234,38 +232,40 @@ export default function EditProfilePage() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.pageHeader}>
-        <h1 className={styles.title}>Edit Profile</h1>
-        <Button variant="secondary" size="sm" href={`/users/${profile.id}`}>
-          View profile
-        </Button>
-      </div>
+    <PageShell width="reading" className="py-10">
+      <CatalogHero
+        title="Edit profile"
+        action={
+          <Button variant="secondary" size="sm" href={`/users/${profile.id}`}>
+            View profile
+          </Button>
+        }
+      />
 
       <form onSubmit={handleSave}>
-        <section className={styles.panel} aria-labelledby="profile-heading">
-          <h2 id="profile-heading" className={styles.groupTitle}>
-            Profile
-          </h2>
-          <div className={styles.profileGrid}>
-            <div className={styles.avatarColumn}>
-              <span className={styles.avatar}>
-                <AppImage
-                  src={profile.avatarUrl}
-                  alt="Your profile picture"
-                  fallback={<span className={styles.initials}>{getInitials(profile.name, profile.id)}</span>}
-                />
-              </span>
+        <section aria-labelledby="profile-heading" className="pt-4">
+          <SectionHeading id="profile-heading" title="Profile" />
+          <div className="mt-6 flex flex-col gap-6 sm:flex-row">
+            <div className="flex shrink-0 flex-col items-start gap-3 sm:items-center">
+              <UserAvatar
+                name={profile.name}
+                userId={profile.id}
+                avatarUrl={profile.avatarUrl}
+                className="size-24 text-2xl"
+              />
               <input
                 ref={fileInput}
                 type="file"
                 accept={AVATAR_TYPES.join(",")}
                 className="sr-only"
+                tabIndex={-1}
                 id="avatar-file"
+                aria-label="Profile picture file"
                 onChange={(e) => handleAvatarFile(e.target.files?.[0])}
               />
-              <div className={styles.avatarActions}>
+              <div className="flex gap-2">
                 <Button
+                  type="button"
                   variant="secondary"
                   size="sm"
                   loading={avatarBusy}
@@ -274,15 +274,16 @@ export default function EditProfilePage() {
                   {profile.avatarUrl ? "Change" : "Upload picture"}
                 </Button>
                 {profile.avatarUrl && (
-                  <Button variant="ghost" size="sm" disabled={avatarBusy} onClick={handleRemoveAvatar}>
+                  <Button type="button" variant="ghost" size="sm" disabled={avatarBusy} onClick={handleRemoveAvatar}>
                     Remove
                   </Button>
                 )}
               </div>
             </div>
-            <div className={styles.fields}>
-              <FormField label="Display name">
+            <div className="flex min-w-0 flex-1 flex-col gap-5">
+              <FormField label="Display name" htmlFor="profile-name">
                 <Input
+                  id="profile-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={NAME_MAX_LENGTH}
@@ -290,8 +291,9 @@ export default function EditProfilePage() {
                   disabled={saving}
                 />
               </FormField>
-              <FormField label="Bio" hint={`${bio.length}/${BIO_MAX_LENGTH}`}>
+              <FormField label="Bio" htmlFor="profile-bio" hint={`${bio.length}/${BIO_MAX_LENGTH}`}>
                 <Textarea
+                  id="profile-bio"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   maxLength={BIO_MAX_LENGTH}
@@ -301,19 +303,20 @@ export default function EditProfilePage() {
               </FormField>
             </div>
           </div>
-          {avatarError && <FormAlert message={avatarError} />}
+          {avatarError && (
+            <div className="mt-4">
+              <FormAlert message={avatarError} />
+            </div>
+          )}
         </section>
 
-        <section className={styles.panel} aria-labelledby="social-heading">
-          <h2 id="social-heading" className={styles.groupTitle}>
-            Social networks
-          </h2>
-          <div className={styles.socialGrid}>
+        <section aria-labelledby="social-heading" className="mt-10">
+          <SectionHeading id="social-heading" title="Social links" />
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {SOCIAL_NETWORKS.map(({ network, label, placeholder }) => (
-              <label key={network} className={styles.socialField}>
-                <span className={styles.socialLabel}>{label}</span>
-                <input
-                  className={styles.socialInput}
+              <FormField key={network} label={label} htmlFor={`social-${network}`}>
+                <Input
+                  id={`social-${network}`}
                   value={handles[network] ?? ""}
                   onChange={(e) => setHandles({ ...handles, [network]: e.target.value })}
                   placeholder={placeholder}
@@ -323,31 +326,30 @@ export default function EditProfilePage() {
                   autoCorrect="off"
                   spellCheck={false}
                 />
-              </label>
+              </FormField>
             ))}
           </div>
         </section>
 
-        <section className={styles.panel} aria-label="Pinned games">
-          {SHOWCASE_LISTS.map(({ key, title }) => (
-            <ShowcaseEditor
-              key={key}
-              title={title}
-              games={showcases[key]}
-              onChange={(games) => setShowcases({ ...showcases, [key]: games })}
-              candidates={candidates[key]}
-              emptyCandidatesText={EMPTY_CANDIDATES[key]}
-              disabled={saving}
-            />
-          ))}
-        </section>
+        {SHOWCASE_LISTS.map(({ key, title }) => (
+          <ShowcaseEditor
+            key={key}
+            id={`showcase-${key}`}
+            title={title}
+            games={showcases[key]}
+            onChange={(games) => setShowcases({ ...showcases, [key]: games })}
+            candidates={candidates[key]}
+            emptyCandidatesText={EMPTY_CANDIDATES[key]}
+            disabled={saving}
+          />
+        ))}
 
-        <div className={styles.saveBar}>
-          <div className={styles.saveBarInner}>
+        <div className="sticky bottom-0 mt-10 border-t border-line bg-bg py-3">
+          <div className="flex items-center justify-between gap-4">
             {error ? (
               <FormAlert message={error} />
             ) : (
-              <span className={styles.saveStatus} aria-live="polite">
+              <span className="text-sm text-fg-3" aria-live="polite">
                 {dirty ? "Unsaved changes" : "All changes saved"}
               </span>
             )}
@@ -357,6 +359,6 @@ export default function EditProfilePage() {
           </div>
         </div>
       </form>
-    </div>
+    </PageShell>
   );
 }

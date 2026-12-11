@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { ArrowDown, ArrowUp, Gamepad2, X } from "lucide-react";
-import { AppImage, Button } from "@/components";
+import { AppImage, Button, SectionHeading } from "@/components";
 import { GameCombobox } from "@/components/ui/game-combobox";
 import { GLOBAL_SEARCH } from "@/graphql/queries";
 import { SHOWCASE_MAX_GAMES, type ShowcaseGame } from "@/lib/profile";
-import styles from "./page.module.css";
 
 interface ShowcaseEditorProps {
+  id: string;
   title: string;
   games: ShowcaseGame[];
   onChange: (games: ShowcaseGame[]) => void;
@@ -20,6 +20,7 @@ interface ShowcaseEditorProps {
 }
 
 export function ShowcaseEditor({
+  id,
   title,
   games,
   onChange,
@@ -41,25 +42,21 @@ export function ShowcaseEditor({
   };
 
   return (
-    <section className={styles.showcase} aria-label={title}>
-      <div className={styles.showcaseHeader}>
-        <h2 className={styles.groupTitle}>{title}</h2>
-        <span className={styles.counter}>
-          {games.length}/{SHOWCASE_MAX_GAMES}
-        </span>
-      </div>
+    <section aria-labelledby={`${id}-heading`} className="mt-10">
+      <SectionHeading id={`${id}-heading`} title={title} count={`${games.length}/${SHOWCASE_MAX_GAMES}`} />
 
       {games.length > 0 && (
-        <ol className={styles.showcaseList}>
+        <ol className="divide-y divide-line">
           {games.map((game, index) => (
-            <li key={game.id} className={styles.showcaseRow}>
-              <span className={styles.rank}>{index + 1}</span>
-              <span className={styles.thumb}>
-                <AppImage src={game.coverUrl} alt="" fallback={<Gamepad2 size={18} aria-hidden />} />
+            <li key={game.id} className="flex items-center gap-3 py-3">
+              <span className="w-5 shrink-0 text-sm tabular-nums text-fg-3">{index + 1}</span>
+              <span className="flex aspect-[3/4] w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface text-fg-3 ring-1 ring-white/[0.06]">
+                <AppImage src={game.coverUrl} alt="" className="size-full object-cover" fallback={<Gamepad2 size={18} aria-hidden />} />
               </span>
-              <span className={styles.showcaseTitle}>{game.title}</span>
-              <div className={styles.rowActions}>
+              <span className="min-w-0 flex-1 truncate">{game.title}</span>
+              <div className="flex shrink-0 gap-1">
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Move ${game.title} up`}
@@ -69,6 +66,7 @@ export function ShowcaseEditor({
                   <ArrowUp size={16} />
                 </Button>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Move ${game.title} down`}
@@ -78,6 +76,7 @@ export function ShowcaseEditor({
                   <ArrowDown size={16} />
                 </Button>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Remove ${game.title}`}
@@ -93,18 +92,22 @@ export function ShowcaseEditor({
       )}
 
       {full ? null : candidates === undefined ? (
-        <CatalogGamePicker pickedIds={pickedIds} onPick={add} disabled={disabled} />
+        <div className="mt-4">
+          <CatalogGamePicker pickedIds={pickedIds} onPick={add} disabled={disabled} />
+        </div>
       ) : candidates.length === 0 ? (
-        <p className={styles.hint}>{emptyCandidatesText}</p>
+        <p className="mt-4 text-[13px] text-fg-3">{emptyCandidatesText}</p>
       ) : (
-        <GameCombobox
-          games={candidates}
-          value=""
-          onChange={(id) => add(candidates.find((game) => game.id === id))}
-          excludeIds={pickedIds}
-          disabled={disabled}
-          placeholder="Add a game..."
-        />
+        <div className="mt-4">
+          <GameCombobox
+            games={candidates}
+            value=""
+            onChange={(id) => add(candidates.find((game) => game.id === id))}
+            excludeIds={pickedIds}
+            disabled={disabled}
+            placeholder="Add a game..."
+          />
+        </div>
       )}
     </section>
   );
