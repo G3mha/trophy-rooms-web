@@ -12,6 +12,7 @@ import {
 import {
   AppImage,
   PageShell,
+  SectionHeading,
   SummaryStats,
   AchievementCard,
   PageSkeleton,
@@ -70,10 +71,6 @@ interface TrophyNode {
   };
 }
 
-const headingRowClass = "flex items-baseline justify-between gap-4 border-b border-line pb-4";
-const linkClass =
-  "rounded-sm text-[13px] text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
-
 // Loading placeholder in the page's own layout, so the heading, stats and
 // columns sit where the real ones will
 function DashboardSkeleton() {
@@ -97,15 +94,11 @@ function DashboardSkeleton() {
         </div>
         <div className="mt-10 grid gap-12 lg:grid-cols-2">
           <div>
-            <div className={headingRowClass}>
-              <Skeleton className="h-[29px] w-40" />
-            </div>
+            <SectionHeading title={<Skeleton className="h-[29px] w-40" />} />
             <PageSkeleton variant="rows" header={false} count={5} />
           </div>
           <div>
-            <div className={headingRowClass}>
-              <Skeleton className="h-[29px] w-40" />
-            </div>
+            <SectionHeading title={<Skeleton className="h-[29px] w-40" />} />
             <div className="divide-y divide-line">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="flex items-center gap-4 py-3">
@@ -199,12 +192,7 @@ export default function Dashboard() {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <section>
-          <div className={headingRowClass}>
-            <h2 className="heading-display text-[24px]">Trophies</h2>
-            <Link href="/activity" className={linkClass}>
-              View feed
-            </Link>
-          </div>
+          <SectionHeading title="Trophies" link={{ href: "/activity", label: "View feed" }} />
 
           {achievements.length > 0 ? (
             <div className="divide-y divide-line">
@@ -231,12 +219,7 @@ export default function Dashboard() {
         </section>
 
         <section>
-          <div className={headingRowClass}>
-            <h2 className="heading-display text-[24px]">Your Platinums</h2>
-            <Link href="/trophy-room" className={linkClass}>
-              Open room
-            </Link>
-          </div>
+          <SectionHeading title="Your Platinums" link={{ href: "/trophy-room", label: "Open room" }} />
 
           {trophies.length > 0 ? (
             <ul className="divide-y divide-line">

@@ -1,6 +1,7 @@
 export { Header } from "./Header";
 export { Footer } from "./Footer";
 export { PageShell } from "./PageShell";
+export { SectionHeading } from "./SectionHeading";
 export { AppImage } from "./AppImage";
 export { UserAvatar } from "./UserAvatar";
 export { PlatformIcon } from "./PlatformIcon";
