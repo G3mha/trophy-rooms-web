@@ -55,12 +55,12 @@
 **Interfaces:**
 - Produces:
   - `codegen.ts` reads `CODEGEN_SCHEMA`. It defaults to `../trophy-rooms-backend-catalog/schema.graphql` when that file exists, and otherwise uses `NEXT_PUBLIC_GRAPHQL_URL`. It writes `src/generated/graphql.ts` as today, and that output stays uncommitted.
-  - `Preview({ data, signedIn, pending, children })`, the harness from the redesign's Plan 4 Task 1: `docs/superpowers/plans/2026-12-10-web-redesign-4-player-pages.md`, "Task 1", Step 2. `data` is keyed by GraphQL operation name. `src/lib/auth.tsx` already exports `AuthContext`.
+  - `Preview({ data, signedIn, pending, children })`: copy the redesign session's harness (it has `stubSupabase` and `{ __error }` responses) from `~/Developer/trophy-rooms/trophy-rooms-web/.superpowers/preview-harness/` into `src/app/zz-preview/`, outside git. `data` is keyed by GraphQL operation name.
   - `/zz-preview?case=<name>` picks a case. Later tasks add their own cases.
 
 - [ ] **Step 1:** Merge `origin/main`. Write `.env.local`. Change `codegen.ts` as described.
 - [ ] **Step 2:** Run `npm run codegen` and record which documents fail against the new schema. It's expected to fail almost everywhere, and this list is the baseline. Put it in the task report.
-- [ ] **Step 3:** Write the harness and one case, `smoke`, that renders a `Preview` holding a `<p>`. Open `/zz-preview?case=smoke` on port 3100.
+- [ ] **Step 3:** Copy the harness and add one case, `smoke`, that renders a `Preview` holding a `<p>`. Open `/zz-preview?case=smoke` on port 3100.
 - [ ] **Step 4:** Lint and build, then commit `codegen.ts` only: `chore: check GraphQL documents against the backend's committed schema`.
 
 ### Task 2: Data foundation, links and the tick hook
