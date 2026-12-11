@@ -35,7 +35,7 @@ They're defined in `:root` in `src/app/globals.css` and mapped to Tailwind in `@
 - Every text color passes 4.5:1 on `bg`. The lowest is `text-3`.
 - The tier colors are the only accents. They show on trophies and on the top three leaderboard medals, nowhere else.
 - White at low alpha is fine for hovers and rings: `hover:bg-white/5`, `ring-white/[0.06]`.
-- Hex values live only in `globals.css`, plus the Google and Apple sign-in buttons and their logos, which follow their brand rules.
+- In new code, hex values live only in `globals.css`, plus the Google and Apple sign-in buttons and their logos, which follow their brand rules. The legacy `src/app/admin/page.module.css` still has hex fallbacks until the catalog session rebuilds it.
 - The old names still in `:root` (`--text-primary`, `--bg-secondary`, `--nintendo-red` and so on) are there for pages the catalog session hasn't rebuilt. Don't use them in new code. Delete one only when a whole-token search of `src` finds no use.
 
 ## Type
@@ -50,7 +50,8 @@ They're defined in `:root` in `src/app/globals.css` and mapped to Tailwind in `@
 | Page title (`CatalogHero`, profile name, dashboard) | `heading-display text-[32px] sm:text-[40px]` |
 | Section heading (`SectionHeading`) | `heading-display text-[24px]` |
 | Legal page section | `heading-display text-[22px]` |
-| Big stat number | `heading-display text-[28px] tabular-nums` |
+| Big stat number (`StatCard`, `SummaryStats`, profile header) | `heading-display text-[28px] tabular-nums` |
+| Game page progress total | `heading-display text-[34px] tabular-nums` |
 
 Uppercase appears in two places only:
 - tier names: `text-[11px] font-semibold uppercase tracking-[0.1em]` in the tier color
@@ -105,9 +106,9 @@ Import from `@/components` unless a path is given. Check the file before adding 
   - Never pass `onToggle` for the Platinum.
 - **`EmptyState`**: `title`, `icon?`, `description?`, `action?`, `className?`. The icon is a Lucide icon, drawn at 32px.
 - **`ErrorState`**: `title?`, `description?`, `action?`.
-- **`QueryState`**: `isLoading`, `skeleton`, `error`, `errorTitle`, `errorDescription`, `errorAction`, `isEmpty`, `emptyState`, `children`. It shows loading, then error, then empty, then the content.
+- **`QueryState`**: `isLoading?`, `skeleton?`, `error?`, `errorTitle?`, `errorDescription?`, `errorAction?`, `isEmpty?`, `emptyState?`, `children`. It shows loading, then error, then empty, then the content.
 - **`PageSkeleton`**: `variant: "covers" | "cards" | "rows" | "detail" | "profile"`, `label?`, `header?`, `count?`, `gridClassName?`. Set `header={false}` when the page already shows its heading while loading.
-- **`FormField`** (`@/components/ui/form-field`): `label`, `htmlFor`, `required?`, `hint?`, `error?`, `className?`, `children`. Give the input the matching `id`. With `htmlFor` and a single child, it ties the hint to the input through `aria-describedby`.
+- **`FormField`** (`@/components/ui/form-field`): `label`, `htmlFor?`, `required?`, `hint?`, `error?`, `className?`, `children`. Always pass `htmlFor`, and give the input the matching `id`. With `htmlFor` and a single child, it ties the hint to the input through `aria-describedby`.
 - **`LegalPage`** (`@/components/LegalPage`): `title`, `updated`, `children`. It renders at reading width with the date in the hero's stats. The children are `section`s holding `h2`, `p` and `ul`.
 - **`GameCombobox`** (`@/components/ui/game-combobox`): `games`, `value`, `onChange`, `label?`, `placeholder?`, `disabled?`, `excludeIds?`, `onSearchChange?`, `loading?`.
   - Pass `label` unless a visible label already sits beside it.
@@ -188,7 +189,7 @@ Other sessions edit and commit in this same folder.
 
 - Never run `git stash`.
 - Don't start a second `next dev`. Reuse the running one.
-- `npm run build` clobbers `.next` under a running `next dev`. So stop the preview first, or build from a clean copy: `git archive HEAD | tar -x -C <scratch>`, copy in `.env*`, symlink `node_modules`, then run `npx next build` there.
+- `npm run build` clobbers `.next` under a running `next dev`. So stop the preview first, or build from a clean copy: `git archive HEAD | tar -x -C <scratch>`, copy in your changed files and `.env*`, symlink `node_modules`, then run `npx next build` there.
 - Each commit is small and conventional (`style:`, `fix:`, `refactor:`), and it passes `npm run lint` and `npm run build` on its own.
 
 Commit only your files, from a private index. `git diff --cached --name-only` must print nothing first.
