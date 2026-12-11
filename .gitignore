@@ -40,3 +40,6 @@ src/generated/graphql.ts
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# Local preview harness for the catalog-model port; never committed
+src/app/games/zz-preview/
