@@ -258,6 +258,71 @@ export const GET_GAME_HOLDERS = gql`
   }
 `;
 
+// The DLC page: the DLC, its game, the releases it applies to and the lists the
+// viewer can see. edition has run fields' shape, so the two don't overwrite each other.
+export const GET_DLC_PAGE = gql`
+  query DlcPage($id: ID!) {
+    dlc(id: $id) {
+      id
+      name
+      type
+      description
+      coverUrl
+      game {
+        id
+        slug
+        title
+        coverUrl
+      }
+      releases {
+        ...ReleaseFields
+        edition {
+          name
+          game {
+            id
+          }
+        }
+      }
+      achievementSets {
+        id
+        title
+        releases {
+          id
+        }
+        achievements {
+          id
+          title
+          description
+          iconUrl
+          tier
+          earnedPercent
+        }
+      }
+    }
+  }
+  ${RELEASE_FIELDS}
+`;
+
+// The lists the selected release's trophy asks for, and the viewer's trophy for it.
+// myTrophy costs a query per release, so it's only ever asked of this one.
+export const GET_DLC_RELEASE = gql`
+  query DlcRelease($id: ID!) {
+    release(id: $id) {
+      id
+      myTrophy {
+        id
+        earnedAt
+        run {
+          id
+        }
+      }
+      gatingAchievementSets {
+        id
+      }
+    }
+  }
+`;
+
 // All the viewer's runs, most recently updated first. The library and journal
 // filter them here, so a status change moves a run without a refetch.
 export const GET_MY_RUNS = gql`

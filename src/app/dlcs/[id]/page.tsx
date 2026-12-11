@@ -2,96 +2,31 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { useQuery, useMutation } from "@apollo/client";
-import { toast } from "sonner";
+import { useQuery } from "@apollo/client";
+import { Puzzle, Star } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { formatReleaseDate } from "@/lib/utils";
-import { Puzzle, Gamepad2, Package, Calendar, DollarSign, Check, Plus } from "lucide-react";
-import { gql } from "@apollo/client";
 import { useAdminMode } from "@/contexts/AdminModeContext";
-import { AchievementCard, AppImage, Button, EmptyState, ExpandableText, PageSkeleton, QueryState, TrophySet, TrophyToolbar, type TrophyFilter } from "@/components";
+import { GET_DLC_PAGE, GET_DLC_RELEASE, GET_GAME_RUNS } from "@/graphql/queries";
+import {
+  AchievementCard,
+  Button,
+  EmptyState,
+  ExpandableText,
+  PageShell,
+  PageSkeleton,
+  QueryState,
+  SectionHeading,
+  TrophySet,
+  TrophyToolbar,
+  type TrophyFilter,
+} from "@/components";
+import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
-import { useTrophyTick } from "@/lib/use-run-tick";
-import styles from "./page.module.css";
-
-const GET_DLC_DETAIL = gql`
-  query GetDLCDetail($id: ID!) {
-    dlc(id: $id) {
-      id
-      name
-      slug
-      type
-      description
-      coverUrl
-      effectiveCoverUrl
-      releaseDate
-      price
-      isOwned
-      gameFamilyId
-      gameFamily {
-        id
-        title
-        slug
-        coverUrl
-      }
-      achievementSets {
-        id
-        title
-        type
-        visibility
-        countsTowardTrophy
-        achievements {
-          id
-          title
-          description
-          iconUrl
-          tier
-          isCompleted
-          earnedPercent
-        }
-      }
-      achievementSetCount
-      bundles {
-        id
-        name
-        slug
-        type
-        coverUrl
-      }
-    }
-  }
-`;
-
-const ADD_DLC_TO_OWNED = gql`
-  mutation AddDLCToOwned($dlcId: ID!) {
-    addDLCToOwned(dlcId: $dlcId) {
-      success
-      error {
-        code
-        message
-      }
-    }
-  }
-`;
-
-const REMOVE_DLC_FROM_OWNED = gql`
-  mutation RemoveDLCFromOwned($dlcId: ID!) {
-    removeDLCFromOwned(dlcId: $dlcId) {
-      success
-      error {
-        code
-        message
-      }
-    }
-  }
-`;
-
-interface GameFamily {
-  id: string;
-  title: string;
-  slug: string;
-  coverUrl?: string | null;
-}
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RunPicker, firstReleased, runsOf, type Release, type Run } from "@/app/games/[slug]/GameDetail";
+import { gameHref } from "@/lib/links";
+import { useRunTick } from "@/lib/use-run-tick";
+import { useStartRun } from "@/lib/use-start-run";
 
 interface Achievement {
   id: string;
@@ -99,175 +34,105 @@ interface Achievement {
   description?: string | null;
   iconUrl?: string | null;
   tier?: AchievementTier;
-  isCompleted?: boolean;
   earnedPercent: number | null;
 }
 
-interface AchievementSet {
-  id: string;
-  title: string;
-  type: "OFFICIAL" | "COMPLETIONIST" | "CUSTOM";
-  visibility: "PRIVATE" | "PUBLIC";
-  countsTowardTrophy: boolean;
-  achievements: Achievement[];
-}
+type DlcRelease = Release & { edition: { name: string } };
 
-// Same three groups as the game page: sets that gate the trophy, bonus lists,
-// and the viewer's own private checklists
-function groupSets(sets: AchievementSet[]) {
-  const isPrivateCustom = (set: AchievementSet) =>
-    set.type === "CUSTOM" && set.visibility === "PRIVATE";
-  const gatesTrophy = (set: AchievementSet) =>
-    set.countsTowardTrophy && (set.type !== "CUSTOM" || set.visibility === "PUBLIC");
-  return [
-    { title: "For the Platinum", note: null, sets: sets.filter(gatesTrophy) },
-    {
-      title: "Extra Lists",
-      note: "These don't count toward the Platinum.",
-      sets: sets.filter((set) => !gatesTrophy(set) && !isPrivateCustom(set)),
-    },
-    { title: "Your Lists", note: null, sets: sets.filter(isPrivateCustom) },
-  ].filter((group) => group.sets.length > 0);
-}
-
-interface Bundle {
+interface DlcData {
   id: string;
   name: string;
-  slug: string;
-  type: string;
-  coverUrl?: string | null;
-}
-
-interface DLC {
-  id: string;
-  name: string;
-  slug: string;
-  type: string;
+  type: "DLC" | "EXPANSION" | "FREE_UPDATE";
   description?: string | null;
   coverUrl?: string | null;
-  effectiveCoverUrl?: string | null;
-  releaseDate?: string | null;
-  price?: number | null;
-  isOwned: boolean;
-  gameFamilyId?: string | null;
-  gameFamily?: GameFamily | null;
-  achievementSets: AchievementSet[];
-  achievementSetCount: number;
-  bundles: Bundle[];
+  game: { id: string; slug: string; title: string; coverUrl?: string | null } | null;
+  // Sold for it, in an Edition that includes it, or linked by a list the viewer can see
+  releases: DlcRelease[];
+  achievementSets: { id: string; title: string; releases: { id: string }[]; achievements: Achievement[] }[];
 }
 
-function getDLCTypeLabel(type: string): string {
-  switch (type) {
-    case "DLC":
-      return "DLC";
-    case "EXPANSION":
-      return "Expansion";
-    case "FREE_UPDATE":
-      return "Free Update";
-    default:
-      return type;
-  }
+interface ReleaseTrophy {
+  // The viewer's trophy for the release, on whichever run holds it; null signed out
+  myTrophy: { id: string; earnedAt: string; run: { id: string } | null } | null;
+  gatingAchievementSets: { id: string }[];
 }
 
-function getDLCTypeClass(type: string): string {
-  switch (type) {
-    case "DLC":
-      return styles.typeBadgeDLC;
-    case "EXPANSION":
-      return styles.typeBadgeExpansion;
-    case "FREE_UPDATE":
-      return styles.typeBadgeFreeUpdate;
-    default:
-      return "";
-  }
-}
+const TYPE_LABELS: Record<DlcData["type"], string> = { DLC: "DLC", EXPANSION: "Expansion", FREE_UPDATE: "Free update" };
 
-function getBundleTypeLabel(type: string): string {
-  switch (type) {
-    case "BUNDLE":
-      return "Bundle";
-    case "SEASON_PASS":
-      return "Season Pass";
-    case "COLLECTION":
-      return "Collection";
-    case "SUBSCRIPTION":
-      return "Subscription";
-    default:
-      return type;
-  }
-}
+const releaseLabel = (release?: DlcRelease) => (release ? `${release.platform.name} · ${release.edition.name}` : "");
 
-export default function DLCDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+export default function DlcPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
+  const signedIn = Boolean(isSignedIn);
   const { setCurrentEntity, clearEntity } = useAdminMode();
+  const [pickedReleaseId, setPickedReleaseId] = useState<string>();
+  const [pickedRunId, setPickedRunId] = useState<string>();
   const [filter, setFilter] = useState<TrophyFilter>("all");
   const [revealAll, setRevealAll] = useState(false);
-  const tick = useTrophyTick();
 
-  const { data, loading, error, refetch } = useQuery(GET_DLC_DETAIL, {
-    variables: { id },
+  const { data, loading, error, refetch } = useQuery<{ dlc: DlcData | null }>(GET_DLC_PAGE, { variables: { id } });
+  const dlc = data?.dlc ?? undefined;
+  const game = dlc?.game ?? undefined;
+
+  const { data: runsData, loading: runsLoading, error: runsError } = useQuery<{ myRuns: Run[] }>(GET_GAME_RUNS, {
+    variables: { gameId: game?.id },
+    skip: !signedIn || !game,
   });
+  const runs = runsData?.myRuns ?? [];
+  // The default release comes from the viewer's runs, so wait for them
+  const viewerPending = !isLoaded || (signedIn && runsLoading && !runsData);
 
-  const [addToOwned, { loading: addingToOwned }] = useMutation(ADD_DLC_TO_OWNED, {
-    variables: { dlcId: id },
-    onCompleted: () => {
-      refetch();
-      toast.success("DLC added to owned.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to add DLC."),
+  const releases = dlc?.releases ?? [];
+  // The release picked, else the one of the run updated last, else the first one out
+  const lastPlayed = runs.find((r) => releases.some((x) => x.id === r.release.id))?.release.id;
+  const release = releases.find((r) => r.id === (pickedReleaseId ?? lastPlayed)) ?? firstReleased(releases);
+  // The run picked, else the release's run updated last that isn't dropped
+  const run =
+    runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??
+    runs.find((r) => r.release.id === release?.id && r.status !== "DROPPED");
+
+  const { data: trophyData, error: trophyError } = useQuery<{ release: ReleaseTrophy | null }>(GET_DLC_RELEASE, {
+    variables: { id: release?.id },
+    skip: !release || viewerPending,
   });
+  // Undefined while the release's gating lists load; no release means nothing gates
+  const gatingIds = !release
+    ? new Set<string>()
+    : trophyData && new Set(trophyData.release?.gatingAchievementSets.map((set) => set.id));
+  const myTrophy = trophyData?.release?.myTrophy;
 
-  const [removeFromOwned, { loading: removingFromOwned }] = useMutation(REMOVE_DLC_FROM_OWNED, {
-    variables: { dlcId: id },
-    onCompleted: () => {
-      refetch();
-      toast.success("DLC removed from owned.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to remove DLC."),
-  });
+  const startRun = useStartRun(game?.id, release, setPickedRunId);
+  const { tick, pending } = useRunTick(run?.id);
+  // Without the viewer's runs a tick would start a second run, so the page shows no ticks at all
+  const ticking = signedIn && !runsError && Boolean(release);
+  const earned = new Map(run?.achievements.map((t) => [t.achievement.id, t.earnedAt]));
+  const toggle = async (achievementId: string) => {
+    // The first tick starts a run
+    const runId = run?.id ?? (await startRun({ status: "PLAYING" }));
+    if (runId) await tick(achievementId, !earned.has(achievementId), runId);
+  };
 
-  const dlc: DLC | undefined = data?.dlc;
-  const isToggling = addingToOwned || removingFromOwned;
-
-  // Register current entity for admin toolbar
   useEffect(() => {
-    if (dlc) {
-      setCurrentEntity({
-        type: "dlc",
-        id: dlc.id,
-        title: dlc.name,
-      });
-    }
+    if (dlc) setCurrentEntity({ type: "dlc", id: dlc.id, title: dlc.name });
     return () => clearEntity();
   }, [dlc, setCurrentEntity, clearEntity]);
 
-  const handleToggleOwnership = () => {
-    if (!isSignedIn || isToggling) return;
-    if (dlc?.isOwned) {
-      removeFromOwned();
-    } else {
-      addToOwned();
-    }
-  };
+  // A list ticks only in runs of a release it's linked to
+  const sets = dlc?.achievementSets.filter((set) => !release || set.releases.some((r) => r.id === release.id)) ?? [];
+  const hasDescriptions = sets.some((set) => set.achievements.some((a) => a.description));
+  const releaseRuns = runsOf(runs, release?.id);
+  const runHoldsTrophy = Boolean(run && myTrophy?.run?.id === run.id);
 
-  const coverImage = dlc?.effectiveCoverUrl || dlc?.coverUrl;
-
-  const handleToggleAchievement = (achievementId: string) => {
-    const achievement = dlc?.achievementSets
-      .flatMap((set) => set.achievements)
-      .find((a) => a.id === achievementId);
-    if (isSignedIn && achievement) tick(achievement);
-  };
-
-  const hasDescriptions =
-    dlc?.achievementSets.some((set) => set.achievements.some((a) => a.description)) ?? false;
-
-  const renderAchievement = (achievement: Achievement) => (
+  const withTicks = (achievement: Achievement) => ({
+    ...achievement,
+    isCompleted: ticking ? earned.has(achievement.id) : undefined,
+    earnedAt: earned.get(achievement.id),
+  });
+  const renderAchievement = (achievement: ReturnType<typeof withTicks>) => (
     <AchievementCard
       key={achievement.id}
       id={achievement.id}
@@ -275,234 +140,138 @@ export default function DLCDetailPage({
       description={achievement.description}
       iconUrl={achievement.iconUrl}
       tier={achievement.tier}
-      isCompleted={isSignedIn ? achievement.isCompleted : undefined}
+      isCompleted={achievement.isCompleted}
+      earnedAt={achievement.earnedAt}
       earnedPercent={achievement.earnedPercent}
       revealDescription={revealAll}
       // The backend awards the Platinum, so it shows without a tick
-      onToggle={isSignedIn && achievement.tier !== "PLATINUM" ? handleToggleAchievement : undefined}
+      onToggle={ticking && achievement.tier !== "PLATINUM" ? toggle : undefined}
+      disabled={pending.has(achievement.id)}
     />
   );
 
   return (
-    <div className={styles.container}>
+    <PageShell className="pb-20 pt-10">
       <QueryState
-        isLoading={loading}
+        isLoading={(loading && !data) || viewerPending}
         skeleton={<PageSkeleton variant="detail" label="Loading DLC" />}
         error={error}
         errorTitle="Couldn’t load this DLC"
         errorAction={
-          <Button href="/games" variant="secondary">
-            Browse Games
+          <Button onClick={() => refetch()} variant="secondary">
+            Try again
           </Button>
         }
-        isEmpty={!loading && !dlc}
+        isEmpty={!dlc}
         emptyState={
           <EmptyState
             icon={<Puzzle size={48} />}
             title="DLC not found"
             description="This DLC doesn't exist or has been removed."
-            action={
-              <Button href="/games">Browse Games</Button>
-            }
+            action={<Button href="/games">Browse games</Button>}
           />
         }
       >
         {dlc && (
           <>
-      <header className={styles.hero}>
-        <div className={styles.coverCard}>
-          <AppImage
-            src={coverImage}
-            alt={dlc.name}
-            className={styles.cover}
-            fallback={
-              <div className={styles.coverPlaceholder}>
-                <Puzzle size={48} />
+            <header className="grid grid-cols-[120px_1fr] gap-x-5 gap-y-5 md:grid-cols-[200px_1fr] md:grid-rows-[1fr_auto] md:gap-x-9">
+              <div className="md:row-span-2">
+                <CardCover src={dlc.coverUrl ?? game?.coverUrl} title={dlc.name} />
               </div>
-            }
-          />
-        </div>
-        <div className={styles.heroContent}>
-          <div className={styles.heroHeader}>
-            <h1 className={styles.title}>{dlc.name}</h1>
-            <span className={`${styles.typeBadge} ${getDLCTypeClass(dlc.type)}`}>
-              {getDLCTypeLabel(dlc.type)}
-            </span>
-          </div>
-          {dlc.description && (
-            <ExpandableText text={dlc.description} maxLines={4} className={styles.description} />
-          )}
-
-          <div className={styles.metadataGrid}>
-            {dlc.releaseDate && (
-              <div className={styles.metaCard}>
-                <Calendar className={styles.metaIcon} size={16} />
-                <div>
-                  <p className={styles.metaLabel}>Released</p>
-                  <p className={styles.metaValue}>
-                    {formatReleaseDate(dlc.releaseDate)}
-                  </p>
+              <div className="min-w-0 self-end">
+                <h1 className="heading-display break-words text-[32px] sm:text-[40px]">{dlc.name}</h1>
+                <p className="mt-3.5 text-sm text-fg-2">
+                  {TYPE_LABELS[dlc.type]}
+                  {game && (
+                    <>
+                      {" for "}
+                      <Link
+                        href={gameHref(game.slug, release?.id)}
+                        className="rounded-sm text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                      >
+                        {game.title}
+                      </Link>
+                    </>
+                  )}
+                </p>
+              </div>
+              {releases.length > 1 && release && (
+                <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
+                  <Select value={release.id} onValueChange={(picked) => picked && setPickedReleaseId(picked as string)}>
+                    <SelectTrigger aria-label="Release" className="w-auto max-w-full">
+                      <SelectValue>{(picked: string) => releaseLabel(releases.find((r) => r.id === picked))}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent
+                      alignItemWithTrigger={false}
+                      align="start"
+                      className="w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]"
+                    >
+                      {releases.map((r) => (
+                        <SelectItem key={r.id} value={r.id}>
+                          {releaseLabel(r)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-              </div>
-            )}
-            {dlc.price !== null && dlc.price !== undefined && (
-              <div className={styles.metaCard}>
-                <DollarSign className={styles.metaIcon} size={16} />
-                <div>
-                  <p className={styles.metaLabel}>Price</p>
-                  <p className={styles.metaValue}>${dlc.price.toFixed(2)}</p>
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </header>
 
-          <div className={styles.statGrid}>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{dlc.achievementSetCount}</span>
-              <span className={styles.statLabel}>Trophy Lists</span>
-            </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{dlc.bundles.length}</span>
-              <span className={styles.statLabel}>Bundle Appearances</span>
-            </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{dlc.isOwned ? "Yes" : "No"}</span>
-              <span className={styles.statLabel}>Owned</span>
-            </div>
-          </div>
-
-          {isSignedIn && (
-            <div className={styles.headerActions}>
-              <Button
-                onClick={handleToggleOwnership}
-                loading={isToggling}
-                variant={dlc.isOwned ? "secondary" : "primary"}
-              >
-                {dlc.isOwned ? (
-                  <>
-                    <Check size={16} />
-                    Owned
-                  </>
-                ) : (
-                  <>
-                    <Plus size={16} />
-                    Mark as Owned
-                  </>
+            {/* The same column as the Game page's, so trophy rows don't run the full width */}
+            <div className="grid gap-x-14 lg:grid-cols-[1fr_300px]">
+              <div className="min-w-0">
+                {dlc.description && (
+                  <ExpandableText text={dlc.description} maxLines={3} className="pt-6 text-[15px] text-fg-2" />
                 )}
-              </Button>
-            </div>
-          )}
-        </div>
-      </header>
 
-      {dlc.gameFamily && (
-        <section className={styles.sectionPanel}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Parent Game</h2>
-          </div>
-          <Link
-            href={`/games/title/${dlc.gameFamily.slug}`}
-            className={styles.contentCard}
-          >
-            <div className={styles.contentMedia}>
-              <AppImage
-                src={dlc.gameFamily.coverUrl}
-                alt={dlc.gameFamily.title}
-                className={styles.contentImage}
-                fallback={
-                  <div className={styles.contentPlaceholder}>
-                    <Gamepad2 size={24} />
-                  </div>
-                }
-              />
+                <section aria-labelledby="dlc-trophies" className="mt-10">
+                  <SectionHeading id="dlc-trophies" title="Trophies" />
+                  {signedIn && runsError && (
+                    <p className="pt-4 text-sm text-fg-3">Couldn’t load your runs, so ticking is off. Try again in a moment.</p>
+                  )}
+                  {ticking && releaseRuns.length > 1 && (
+                    <RunPicker runs={releaseRuns} run={run} onSelect={setPickedRunId} className="mt-4" />
+                  )}
+                  {runHoldsTrophy && <p className="pt-4 text-sm text-fg-2">Trophy earned {shortDate(myTrophy!.earnedAt)}</p>}
+                  {sets.length === 0 ? (
+                    <EmptyState icon={<Star size={48} />} title="No trophies yet" className="py-16" />
+                  ) : trophyError ? (
+                    <p className="py-6 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>
+                  ) : !gatingIds ? (
+                    <div className="pt-6">
+                      <PageSkeleton variant="rows" header={false} count={6} label="Loading trophies" />
+                    </div>
+                  ) : (
+                    <>
+                      <TrophyToolbar
+                        showFilter={ticking}
+                        filter={filter}
+                        onFilterChange={setFilter}
+                        showReveal={hasDescriptions}
+                        revealAll={revealAll}
+                        onRevealAllChange={setRevealAll}
+                      />
+                      {sets.map((set) => (
+                        <TrophySet
+                          key={set.id}
+                          title={set.title}
+                          // A DLC's list gates the trophy only on a release whose Edition includes the DLC
+                          note={gatingIds.has(set.id) ? undefined : "Doesn't count toward the trophy"}
+                          achievements={set.achievements.map(withTicks)}
+                          filter={filter}
+                          isSignedIn={ticking}
+                          defaultOpen
+                          renderAchievement={renderAchievement}
+                        />
+                      ))}
+                    </>
+                  )}
+                </section>
+              </div>
             </div>
-            <div className={styles.contentBody}>
-              <h3 className={styles.contentName}>{dlc.gameFamily.title}</h3>
-              <p className={styles.contentMeta}>
-                Return to the main title to track the full game family and related progress.
-              </p>
-            </div>
-          </Link>
-        </section>
-      )}
-
-      {dlc.achievementSets.length > 0 && (
-        <section className={styles.sectionPanel}>
-          <TrophyToolbar
-            showFilter={isSignedIn}
-            filter={filter}
-            onFilterChange={setFilter}
-            showReveal={hasDescriptions}
-            revealAll={revealAll}
-            onRevealAllChange={setRevealAll}
-          />
-          {groupSets(dlc.achievementSets).map((group) => (
-            <div key={group.title} className={styles.trophyGroup}>
-              <h2 className={styles.sectionTitle}>{group.title}</h2>
-              {group.note && <p className={styles.groupNote}>{group.note}</p>}
-              {group.sets.map((set) => (
-                <TrophySet
-                  key={set.id}
-                  title={set.title}
-                  achievements={set.achievements}
-                  filter={filter}
-                  isSignedIn={isSignedIn}
-                  defaultOpen
-                  renderAchievement={renderAchievement}
-                />
-              ))}
-            </div>
-          ))}
-        </section>
-      )}
-
-      {dlc.bundles.length > 0 && (
-        <section className={styles.sectionPanel}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Available In</h2>
-            <span className={styles.countPill}>{dlc.bundles.length}</span>
-          </div>
-          <div className={styles.contentList}>
-            {dlc.bundles.map((bundle) => (
-              <Link
-                key={bundle.id}
-                href={`/bundles/${bundle.id}`}
-                className={styles.contentCard}
-              >
-                <div className={styles.contentMedia}>
-                  <AppImage
-                    src={bundle.coverUrl}
-                    alt={bundle.name}
-                    className={styles.contentImage}
-                    fallback={
-                      <div className={styles.contentPlaceholder}>
-                        <Package size={24} />
-                      </div>
-                    }
-                  />
-                </div>
-                <div className={styles.contentBody}>
-                  <h3 className={styles.contentName}>{bundle.name}</h3>
-                  <span className={styles.contentPill}>{getBundleTypeLabel(bundle.type)}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {dlc.achievementSets.length === 0 && dlc.bundles.length === 0 && !dlc.gameFamily && (
-        <section className={styles.sectionPanel}>
-          <EmptyState
-            icon={<Puzzle size={48} />}
-            title="No additional content"
-            description="This DLC doesn't have any associated trophy lists, bundles, or parent game."
-          />
-        </section>
-      )}
           </>
         )}
       </QueryState>
-    </div>
+    </PageShell>
   );
 }
