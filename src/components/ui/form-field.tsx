@@ -12,6 +12,8 @@ export interface FormFieldProps {
   hint?: string;
   /** Error message to display */
   error?: string;
+  /** The id of the input this label names */
+  htmlFor?: string;
   /** Additional className for the wrapper */
   className?: string;
   /** The form input element(s) */
@@ -31,12 +33,13 @@ export function FormField({
   required = false,
   hint,
   error,
+  htmlFor,
   className,
   children,
 }: FormFieldProps) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label className="flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] text-fg">
+      <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] text-fg">
         <span>{label}</span>
         {required && (
           <span className="text-fg-2" aria-hidden="true">
