@@ -96,7 +96,14 @@ export const CREATE_RUN = gql`
     createRun(input: $input) {
       success
       run {
-        id
+        ...RunFields
+        achievements {
+          id
+          earnedAt
+          achievement {
+            id
+          }
+        }
       }
       error {
         code
@@ -105,6 +112,7 @@ export const CREATE_RUN = gql`
       }
     }
   }
+  ${RUN_FIELDS}
 `;
 
 // A run's status, device and the rest; its release never changes

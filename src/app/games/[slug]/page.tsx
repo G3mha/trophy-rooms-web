@@ -26,7 +26,7 @@ import {
 } from "./GameDetail";
 
 interface CreateRunData {
-  createRun: { success: boolean; run: { id: string } | null; error: { message: string } | null };
+  createRun: { success: boolean; run: Run | null; error: { message: string } | null };
 }
 
 export default function GamePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -85,11 +85,17 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   );
 
   const [createRun] = useMutation<CreateRunData>(CREATE_RUN, {
-    refetchQueries: ["GameRuns"],
-    awaitRefetchQueries: true,
+    // The answer is the whole run, so it joins the list at the top, as myRuns orders it
+    update: (cache, { data: created }) => {
+      const newRun = created?.createRun.run;
+      if (!created?.createRun.success || !newRun) return;
+      cache.updateQuery<{ myRuns: Run[] }>({ query: GET_GAME_RUNS, variables: { gameId } }, (current) =>
+        current ? { myRuns: [newRun, ...current.myRuns] } : undefined
+      );
+    },
   });
   // A run of the selected release on its own platform, which makes the method native
-  const startRun = async (status: RunStatus) => {
+  const createReleaseRun = async (status: RunStatus) => {
     if (!release) return undefined;
     try {
       const { data: created } = await createRun({
@@ -106,20 +112,21 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     }
     return undefined;
   };
+  // One start at a time: a tick and "Add to library" clicked meanwhile get the same run
+  const starting = useRef<Promise<string | undefined>>(undefined);
+  const startRun = (status: RunStatus) => {
+    starting.current ??= createReleaseRun(status).finally(() => {
+      starting.current = undefined;
+    });
+    return starting.current;
+  };
 
   const { tick, pending } = useRunTick(run?.id);
-  const starting = useRef<Promise<string | undefined>>(undefined);
   const holderRunId = trophyRun(runsOf(runs, release?.id))?.id ?? null;
   const toggle = async (achievementId: string) => {
-    let runId = run?.id;
-    if (!runId) {
-      // The first tick starts a run; ticks made meanwhile wait for the same one
-      starting.current ??= startRun("PLAYING").finally(() => {
-        starting.current = undefined;
-      });
-      runId = await starting.current;
-      if (!runId) return;
-    }
+    // The first tick starts a run
+    const runId = run?.id ?? (await startRun("PLAYING"));
+    if (!runId) return;
     const earned = !run?.achievements.some((a) => a.achievement.id === achievementId);
     const trophy = await tick(achievementId, earned, runId);
     // The holders list doesn't see a trophy the tick added, moved or took
