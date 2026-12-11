@@ -9,7 +9,7 @@ import { formatReleaseDate } from "@/lib/utils";
 import { Puzzle, Gamepad2, Package, Calendar, DollarSign, Check, Plus } from "lucide-react";
 import { gql } from "@apollo/client";
 import { useAdminMode } from "@/contexts/AdminModeContext";
-import { AchievementCard, AppImage, Button, EmptyState, BuylistSelector, ExpandableText, PageSkeleton, QueryState, TrophySet, TrophyToolbar, type TrophyFilter } from "@/components";
+import { AchievementCard, AppImage, Button, EmptyState, ExpandableText, PageSkeleton, QueryState, TrophySet, TrophyToolbar, type TrophyFilter } from "@/components";
 import type { AchievementTier } from "@/components/AchievementCard";
 import { useTrophyTick } from "@/lib/use-run-tick";
 import styles from "./page.module.css";
@@ -390,7 +390,6 @@ export default function DLCDetailPage({
                   </>
                 )}
               </Button>
-              <BuylistSelector dlcId={id} />
             </div>
           )}
         </div>

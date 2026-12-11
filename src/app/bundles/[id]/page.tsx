@@ -9,7 +9,7 @@ import { formatReleaseDate } from "@/lib/utils";
 import { Package, Gamepad2, Puzzle, Calendar, DollarSign, Check, Plus, Trophy } from "lucide-react";
 import { gql } from "@apollo/client";
 import { useAdminMode } from "@/contexts/AdminModeContext";
-import { AppImage, Button, EmptyState, BuylistSelector, ExpandableText, PageSkeleton, QueryState } from "@/components";
+import { AppImage, Button, EmptyState, ExpandableText, PageSkeleton, QueryState } from "@/components";
 import styles from "./page.module.css";
 
 const GET_BUNDLE_DETAIL = gql`
@@ -333,7 +333,6 @@ export default function BundleDetailPage({
                   </>
                 )}
               </Button>
-              <BuylistSelector bundleId={id} />
             </div>
           )}
         </div>

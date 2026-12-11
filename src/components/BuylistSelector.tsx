@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ADD_TO_BUYLIST, REMOVE_FROM_BUYLIST } from "@/graphql/mutations";
-import { IS_IN_BUYLIST, GET_MY_BUYLIST } from "@/graphql/queries";
+import { GET_MY_BUYLIST_ENTRIES } from "@/graphql/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,54 +32,56 @@ const PRIORITY_CONFIG: Record<BuylistPriority, PriorityConfig> = {
   LOW: { label: "Low" },
 };
 
+interface BuylistEntry {
+  id: string;
+  release: { id: string } | null;
+  product: { id: string } | null;
+}
+
+interface MutationResult {
+  success: boolean;
+  error: { message: string } | null;
+}
+
+// A buylist item is a release (any copy of it will do) or one product
 interface BuylistSelectorProps {
-  gameId?: string;
-  dlcId?: string;
-  bundleId?: string;
+  releaseId?: string;
+  productId?: string;
   variant?: "default" | "compact";
   className?: string;
 }
 
 export function BuylistSelector({
-  gameId,
-  dlcId,
-  bundleId,
+  releaseId,
+  productId,
   variant = "default",
   className = "",
 }: BuylistSelectorProps) {
-  const itemId = gameId || dlcId || bundleId;
-  const itemType = gameId ? "game" : dlcId ? "DLC" : "bundle";
+  const itemId = releaseId || productId;
+  const itemType = releaseId ? "release" : "product";
   const { isSignedIn } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
-  const [isInBuylist, setIsInBuylist] = useState(false);
-  const [buylistItemId, setBuylistItemId] = useState<string | null>(null);
   const [selectedPriority, setSelectedPriority] = useState<BuylistPriority>("MEDIUM");
-  const [estimatedPrice, setEstimatedPrice] = useState<string>("");
+  const [targetPrice, setTargetPrice] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
 
-  const { data, loading: queryLoading } = useQuery(IS_IN_BUYLIST, {
-    variables: { gameId, dlcId, bundleId },
+  const { data, loading: queryLoading } = useQuery<{ myBuylist: BuylistEntry[] | null }>(GET_MY_BUYLIST_ENTRIES, {
     skip: !isSignedIn || !itemId,
   });
+  const item = data?.myBuylist?.find((entry) =>
+    releaseId ? entry.release?.id === releaseId : entry.product?.id === productId
+  );
+  const isInBuylist = Boolean(item);
 
-  // Also fetch the buylist to get the item ID if it exists
-  const { data: buylistData } = useQuery(GET_MY_BUYLIST, {
-    skip: !isSignedIn || !data?.isInBuylist,
-  });
-
-  const [addToBuylist, { loading: adding }] = useMutation(ADD_TO_BUYLIST, {
-    refetchQueries: [
-      { query: IS_IN_BUYLIST, variables: { gameId, dlcId, bundleId } },
-      { query: GET_MY_BUYLIST },
-    ],
+  const [addToBuylist, { loading: adding }] = useMutation<{ addToBuylist: MutationResult }>(ADD_TO_BUYLIST, {
+    refetchQueries: ["MyBuylistEntries"],
+    awaitRefetchQueries: true,
     onCompleted: (result) => {
       if (result.addToBuylist.success) {
-        setIsInBuylist(true);
-        setBuylistItemId(result.addToBuylist.buylistItem?.id || null);
         setIsOpen(false);
         // Reset form
-        setEstimatedPrice("");
+        setTargetPrice("");
         setNotes("");
         setSelectedPriority("MEDIUM");
         toast.success("Added to buylist.");
@@ -90,78 +92,41 @@ export function BuylistSelector({
     onError: (error) => toast.error(error.message || "Failed to add to buylist."),
   });
 
-  const [removeFromBuylist, { loading: removing }] = useMutation(REMOVE_FROM_BUYLIST, {
-    refetchQueries: [
-      { query: IS_IN_BUYLIST, variables: { gameId, dlcId, bundleId } },
-      { query: GET_MY_BUYLIST },
-    ],
-    onCompleted: (result) => {
-      if (result.removeFromBuylist.success) {
-        setIsInBuylist(false);
-        setBuylistItemId(null);
-        setIsOpen(false);
-        toast.success("Removed from buylist.");
-      } else {
-        toast.error(result.removeFromBuylist.error?.message || "Failed to remove from buylist.");
-      }
-    },
-    onError: (error) => toast.error(error.message || "Failed to remove from buylist."),
-  });
-
-  useEffect(() => {
-    if (data?.isInBuylist !== undefined) {
-      setIsInBuylist(data.isInBuylist);
+  const [removeFromBuylist, { loading: removing }] = useMutation<{ removeFromBuylist: MutationResult }>(
+    REMOVE_FROM_BUYLIST,
+    {
+      refetchQueries: ["MyBuylistEntries"],
+      awaitRefetchQueries: true,
+      onCompleted: (result) => {
+        if (result.removeFromBuylist.success) {
+          setIsOpen(false);
+          toast.success("Removed from buylist.");
+        } else {
+          toast.error(result.removeFromBuylist.error?.message || "Failed to remove from buylist.");
+        }
+      },
+      onError: (error) => toast.error(error.message || "Failed to remove from buylist."),
     }
-  }, [data]);
-
-  useEffect(() => {
-    if (buylistData?.myBuylist && isInBuylist) {
-      const item = buylistData.myBuylist.find(
-        (item: { gameId?: string; dlcId?: string; bundleId?: string; id: string }) =>
-          (gameId && item.gameId === gameId) || (dlcId && item.dlcId === dlcId) || (bundleId && item.bundleId === bundleId)
-      );
-      if (item) {
-        setBuylistItemId(item.id);
-      }
-    }
-  }, [buylistData, gameId, dlcId, bundleId, isInBuylist]);
+  );
 
   const handleAdd = async () => {
     if (adding || removing || !itemId) return;
-
-    const input: {
-      gameId?: string;
-      dlcId?: string;
-      bundleId?: string;
-      priority: BuylistPriority;
-      estimatedPrice?: number;
-      notes?: string;
-    } = {
-      priority: selectedPriority,
-    };
-
-    if (gameId) {
-      input.gameId = gameId;
-    } else if (dlcId) {
-      input.dlcId = dlcId;
-    } else if (bundleId) {
-      input.bundleId = bundleId;
-    }
-
-    if (estimatedPrice && parseFloat(estimatedPrice) > 0) {
-      input.estimatedPrice = parseFloat(estimatedPrice);
-    }
-
-    if (notes.trim()) {
-      input.notes = notes.trim();
-    }
-
-    await addToBuylist({ variables: { input } });
+    const price = parseFloat(targetPrice);
+    await addToBuylist({
+      variables: {
+        input: {
+          ...(releaseId ? { releaseId } : { productId }),
+          priority: selectedPriority,
+          ...(price > 0 ? { targetPrice: price } : {}),
+          ...(notes.trim() ? { notes: notes.trim() } : {}),
+        },
+      },
+    });
   };
 
   const handleRemove = async () => {
-    if (adding || removing || !buylistItemId) return;
-    await removeFromBuylist({ variables: { id: buylistItemId } });
+    if (adding || removing || !item) return;
+    await removeFromBuylist({ variables: { id: item.id } });
   };
 
   if (!isSignedIn || !itemId) {
@@ -215,12 +180,12 @@ export function BuylistSelector({
                   </div>
                 </FormField>
 
-                <FormField label="Est. Price (optional)">
+                <FormField label="Target price (optional)">
                   <Input
                     type="number"
                     placeholder="0.00"
-                    value={estimatedPrice}
-                    onChange={(e) => setEstimatedPrice(e.target.value)}
+                    value={targetPrice}
+                    onChange={(e) => setTargetPrice(e.target.value)}
                     min="0"
                     step="0.01"
                     disabled={loading}

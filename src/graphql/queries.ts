@@ -178,6 +178,21 @@ export const GET_MY_COPIES = gql`
   ${PRODUCT_CARD_FIELDS}
 `;
 
+// What's on the viewer's buylist, for the add and remove buttons
+export const GET_MY_BUYLIST_ENTRIES = gql`
+  query MyBuylistEntries {
+    myBuylist {
+      id
+      release {
+        id
+      }
+      product {
+        id
+      }
+    }
+  }
+`;
+
 // Game fragments
 export const GAME_FRAGMENT = gql`
   fragment GameFields on Game {
@@ -878,12 +893,6 @@ export const GET_BUYLIST_STATS = gql`
       dlcCount
       bundleCount
     }
-  }
-`;
-
-export const IS_IN_BUYLIST = gql`
-  query IsInBuylist($gameId: ID, $dlcId: ID, $bundleId: ID) {
-    isInBuylist(gameId: $gameId, dlcId: $dlcId, bundleId: $bundleId)
   }
 `;
 

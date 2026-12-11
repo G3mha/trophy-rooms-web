@@ -258,15 +258,8 @@ export const ADD_TO_BUYLIST = gql`
   mutation AddToBuylist($input: AddToBuylistInput!) {
     addToBuylist(input: $input) {
       success
-      buylistItem {
+      item {
         id
-        displayTitle
-        displayCoverUrl
-        priority
-        notes
-        estimatedPrice
-        itemType
-        addedAt
       }
       error {
         code

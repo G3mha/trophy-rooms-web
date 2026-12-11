@@ -7,6 +7,7 @@ import { Popover } from "@base-ui/react/popover";
 import {
   AchievementCard,
   AppImage,
+  BuylistSelector,
   EmptyState,
   ExpandableText,
   FilterEmpty,
@@ -356,7 +357,12 @@ export function GameDetail({
                 </SelectContent>
               </Select>
             )}
-            {isSignedIn && release && <RunStatusControl run={run} onStart={onStartRun} />}
+            {isSignedIn && release && (
+              <>
+                <RunStatusControl run={run} onStart={onStartRun} />
+                <BuylistSelector releaseId={release.id} />
+              </>
+            )}
           </div>
         </header>
       </PageShell>
