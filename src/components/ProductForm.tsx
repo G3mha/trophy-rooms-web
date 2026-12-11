@@ -67,6 +67,8 @@ interface SearchGame {
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const PHOTO_MAX_SIDE = 1600;
+// The product-images bucket's limit
+const PHOTO_MAX_BYTES = 5_242_880;
 const SIDES = [
   { side: "FRONT", label: "Front photo" },
   { side: "BACK", label: "Back photo" },
@@ -75,6 +77,11 @@ type Side = (typeof SIDES)[number]["side"];
 
 export const releaseLabel = (release: ProductRelease) =>
   `${release.edition.game.title} · ${release.platform.name} · ${release.edition.name}`;
+
+const encode = (canvas: HTMLCanvasElement, type: string) =>
+  new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't read that image"))), type, 0.85),
+  );
 
 // Scales a box photo down, like the profile picture, so phone photos fit the bucket's 5 MB limit
 async function toPhotoBlob(file: File): Promise<Blob> {
@@ -85,9 +92,9 @@ async function toPhotoBlob(file: File): Promise<Blob> {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't read that image"))), "image/webp", 0.85),
-  );
+  const webp = await encode(canvas, "image/webp");
+  // Safari can't encode WebP and quietly hands back a PNG, which can run past the limit
+  return webp.type === "image/webp" ? webp : encode(canvas, "image/jpeg");
 }
 
 /**
@@ -119,8 +126,10 @@ export function ProductForm({
   const [barcode, setBarcode] = useState(product?.barcode ?? givenBarcode ?? "");
   const [releases, setReleases] = useState<ProductRelease[]>(product?.releases ?? (release ? [release] : []));
   const [dlcIds, setDlcIds] = useState<string[]>(product?.includedDlcs.map((dlc) => dlc.id) ?? []);
-  const [photos, setPhotos] = useState<Partial<Record<Side, File>>>({});
+  // Photos are shrunk and checked when picked, so a bad one is caught before anything saves
+  const [photos, setPhotos] = useState<Partial<Record<Side, Blob>>>({});
   const [photoError, setPhotoError] = useState<Partial<Record<Side, string>>>({});
+  const [reading, setReading] = useState(0);
   const [busy, setBusy] = useState(false);
 
   // Release picker: a game by title, then one of its releases
@@ -163,14 +172,14 @@ export function ProductForm({
   const savePhotos = async (productId: string) => {
     let saved = true;
     for (const { side } of SIDES) {
-      const file = photos[side];
-      if (!file) continue;
+      const blob = photos[side];
+      if (!blob) continue;
       try {
-        const blob = await toPhotoBlob(file);
-        const path = `${productId}/${side.toLowerCase()}-${crypto.randomUUID()}.webp`;
+        const extension = blob.type === "image/webp" ? "webp" : "jpg";
+        const path = `${productId}/${side.toLowerCase()}-${crypto.randomUUID()}.${extension}`;
         const { error } = await getSupabaseBrowserClient()
           .storage.from("product-images")
-          .upload(path, blob, { contentType: "image/webp" });
+          .upload(path, blob, { contentType: blob.type });
         if (error) throw new Error(error.message);
         const { data } = await setProductImage({ variables: { productId, side, path } });
         if (!data?.setProductImage.success) throw new Error(getMutationMessage(data?.setProductImage.error));
@@ -218,10 +227,28 @@ export function ProductForm({
     }
   };
 
-  const pickPhoto = (side: Side, file: File | undefined) => {
-    const wrongType = file && !PHOTO_TYPES.includes(file.type);
-    setPhotoError((current) => ({ ...current, [side]: wrongType ? "Use a JPEG, PNG or WebP image." : undefined }));
-    setPhotos((current) => ({ ...current, [side]: wrongType ? undefined : file }));
+  const pickPhoto = async (side: Side, input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    const show = (photo?: Blob, error?: string) => {
+      setPhotos((current) => ({ ...current, [side]: photo }));
+      setPhotoError((current) => ({ ...current, [side]: error }));
+      if (error) input.value = "";
+    };
+    if (!file) return show();
+    if (!PHOTO_TYPES.includes(file.type)) return show(undefined, "Use a JPEG, PNG or WebP image.");
+    setReading((count) => count + 1);
+    try {
+      const blob = await toPhotoBlob(file);
+      const tooBig = blob.size > PHOTO_MAX_BYTES;
+      show(
+        tooBig ? undefined : blob,
+        tooBig ? "That photo is still over 5 MB after shrinking it. Try a smaller one." : undefined,
+      );
+    } catch {
+      show(undefined, "Couldn’t read that image. Try another one.");
+    } finally {
+      setReading((count) => count - 1);
+    }
   };
 
   const addRelease = () => {
@@ -402,7 +429,7 @@ export function ProductForm({
                 id={`${id}-${side}`}
                 type="file"
                 accept={PHOTO_TYPES.join(",")}
-                onChange={(event) => pickPhoto(side, event.target.files?.[0])}
+                onChange={(event) => pickPhoto(side, event.target)}
                 className="rounded-md text-sm text-fg-2 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line-strong file:bg-transparent file:px-3 file:py-1.5 file:text-sm file:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               />
             </FormField>
@@ -414,7 +441,7 @@ export function ProductForm({
         <Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>
           {product ? "Cancel" : "Back"}
         </Button>
-        <Button type="submit" loading={busy} disabled={releases.length === 0}>
+        <Button type="submit" loading={busy} disabled={releases.length === 0 || reading > 0}>
           {product ? "Save" : "Add product"}
         </Button>
       </DialogFooter>
