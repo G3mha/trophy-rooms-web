@@ -81,7 +81,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
         ["Serial", product.serial],
         ["Barcode", product.barcode],
         ["Released", product.releaseDate && formatReleaseDate(product.releaseDate)],
-        ["Discs", product.mediaCount && product.mediaCount > 1 && product.mediaCount],
+        [`${mediumLabel(product.format)}s`, product.mediaCount && product.mediaCount > 1 && product.mediaCount],
         ["Contents", product.contents?.length ? product.contents.join(", ") : null],
       ].filter(([, value]) => value) as [string, React.ReactNode][])
     : [];
