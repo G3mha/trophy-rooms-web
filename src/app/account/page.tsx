@@ -6,13 +6,12 @@ import { toast } from "sonner";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { PageSkeleton, FormAlert, Button } from "@/components";
+import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
 import { GoogleLogo, AppleLogo, VerificationCodeInput } from "@/components/auth";
 import { DELETE_MY_ACCOUNT } from "@/graphql";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import styles from "./page.module.css";
 
 const PROVIDERS = [
   { id: "google", label: "Google", Logo: GoogleLogo },
@@ -62,9 +61,9 @@ export default function AccountPage() {
 
   if (!isLoaded || (isSignedIn && !user)) {
     return (
-      <div className={styles.container}>
+      <PageShell width="reading" className="py-10">
         <PageSkeleton variant="rows" label="Loading account" />
-      </div>
+      </PageShell>
     );
   }
   if (!isSignedIn || !user) return <RedirectToSignIn />;
@@ -186,17 +185,20 @@ export default function AccountPage() {
     window.location.assign("/");
   };
 
-  return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>Account</h1>
+  const rowClass = "flex flex-wrap items-center gap-x-4 gap-y-3 py-4";
+  const listClass = "divide-y divide-line border-y border-line";
 
-      <ul className={styles.list}>
-        <li className={styles.row}>
-          <div className={styles.rowMain}>
-            <span className={styles.rowLabel}>Email</span>
-            <span className={styles.rowValue}>{user.email}</span>
+  return (
+    <PageShell width="reading" className="py-10">
+      <CatalogHero title="Account" />
+
+      <ul className={listClass}>
+        <li className={rowClass}>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-sm font-medium">Email</span>
+            <span className="text-sm text-fg-2 break-all">{user.email}</span>
             {user.new_email && (
-              <span className={styles.pending}>
+              <span className="text-[13px] text-fg-3">
                 Switching to {user.new_email} once you open the links sent to both addresses
               </span>
             )}
@@ -207,12 +209,14 @@ export default function AccountPage() {
             </Button>
           )}
           {editing === "email" && (
-            <form className={styles.editor} onSubmit={handleEmailChange}>
+            <form className="flex basis-full flex-col gap-4" onSubmit={handleEmailChange}>
               <FormField
+                htmlFor="account-new-email"
                 label="New email"
                 hint="Nothing changes until you open the links we send to both addresses"
               >
                 <Input
+                  id="account-new-email"
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
@@ -223,7 +227,7 @@ export default function AccountPage() {
                 />
               </FormField>
               {emailError && <FormAlert message={emailError} />}
-              <div className={styles.editorActions}>
+              <div className="flex gap-2">
                 <Button type="submit" size="sm" loading={savingEmail} disabled={!newEmail.trim()}>
                   Save email
                 </Button>
@@ -235,9 +239,9 @@ export default function AccountPage() {
           )}
         </li>
 
-        <li className={styles.row}>
-          <div className={styles.rowMain}>
-            <span className={styles.rowLabel}>Password</span>
+        <li className={rowClass}>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-sm font-medium">Password</span>
           </div>
           {editing !== "password" && (
             <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("password"); }}>
@@ -245,8 +249,8 @@ export default function AccountPage() {
             </Button>
           )}
           {editing === "password" && needsCode && (
-            <div className={`${styles.editor} ${styles.codeStep}`}>
-              <p className={styles.codePrompt}>
+            <div className="flex basis-full flex-col gap-4">
+              <p className="text-sm text-fg-2">
                 Enter the code we emailed to {user.email} to confirm it&apos;s you.
               </p>
               <VerificationCodeInput
@@ -254,7 +258,7 @@ export default function AccountPage() {
                 loading={savingPassword}
                 error={passwordError}
               />
-              <div className={styles.editorActions}>
+              <div className="flex gap-2">
                 <Button type="button" variant="ghost" size="sm" onClick={handleResendCode}>
                   Resend code
                 </Button>
@@ -265,9 +269,14 @@ export default function AccountPage() {
             </div>
           )}
           {editing === "password" && !needsCode && (
-            <form className={styles.editor} onSubmit={handlePasswordChange}>
-              <FormField label="New password" hint={`At least ${MIN_PASSWORD_LENGTH} characters`}>
+            <form className="flex basis-full flex-col gap-4" onSubmit={handlePasswordChange}>
+              <FormField
+                htmlFor="account-new-password"
+                label="New password"
+                hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+              >
                 <Input
+                  id="account-new-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -278,8 +287,9 @@ export default function AccountPage() {
                   disabled={savingPassword}
                 />
               </FormField>
-              <FormField label="Confirm new password">
+              <FormField htmlFor="account-confirm-password" label="Confirm new password">
                 <Input
+                  id="account-confirm-password"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -290,7 +300,7 @@ export default function AccountPage() {
                 />
               </FormField>
               {passwordError && <FormAlert message={passwordError} />}
-              <div className={styles.editorActions}>
+              <div className="flex gap-2">
                 <Button
                   type="submit"
                   size="sm"
@@ -308,70 +318,71 @@ export default function AccountPage() {
         </li>
       </ul>
 
-      <h2 className={styles.groupTitle}>Connected accounts</h2>
-      <ul className={styles.list}>
-        {PROVIDERS.map(({ id, label, Logo }) => {
-          const identity = identities.find((i) => i.provider === id);
-          const identityEmail = identity?.identity_data?.email as string | undefined;
-          // Supabase refuses to remove the last way to sign in
-          const onlySignIn = identities.length < 2;
-          return (
-            <li key={id} className={styles.row}>
-              <span className={styles.logoTile}>
-                <Logo className={styles.logo} />
-              </span>
-              <div className={styles.rowMain}>
-                <span className={styles.rowLabel}>{label}</span>
-                {identity && identityEmail && (
-                  <span className={styles.rowValue}>{identityEmail}</span>
+      <div className="mt-10">
+        <SectionHeading title="Connected accounts" />
+        <ul className="divide-y divide-line">
+          {PROVIDERS.map(({ id, label, Logo }) => {
+            const identity = identities.find((i) => i.provider === id);
+            const identityEmail = identity?.identity_data?.email as string | undefined;
+            // Supabase refuses to remove the last way to sign in
+            const onlySignIn = identities.length < 2;
+            return (
+              <li key={id} className={rowClass}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface ring-1 ring-line-strong">
+                  <Logo className="size-4" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-sm font-medium">{label}</span>
+                  {identity && identityEmail && (
+                    <span className="text-sm text-fg-2 break-all">{identityEmail}</span>
+                  )}
+                </div>
+                {identity ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    loading={busyProvider === id}
+                    disabled={onlySignIn}
+                    onClick={() => handleDisconnect(id)}
+                  >
+                    Disconnect
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={busyProvider === id}
+                    onClick={() => handleConnect(id)}
+                  >
+                    Connect
+                  </Button>
                 )}
-              </div>
-              {identity ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  loading={busyProvider === id}
-                  disabled={onlySignIn}
-                  title={onlySignIn ? "Add another way to sign in first" : undefined}
-                  onClick={() => handleDisconnect(id)}
-                >
-                  Disconnect
-                </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={busyProvider === id}
-                  onClick={() => handleConnect(id)}
-                >
-                  Connect
-                </Button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {providerError && <FormAlert message={providerError} />}
-
-      <div className={styles.dangerRow}>
-        <div className={styles.rowMain}>
-          <span className={styles.rowLabel}>Delete account</span>
-          <span className={styles.rowHint}>
-            Deletes your sign-in and everything you&apos;ve tracked: library, collection,
-            trophies, play journal, buylist, sell list, profile and picture, and any achievement
-            sets you made.
-          </span>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className={styles.dangerButton}
-          onClick={() => setConfirmingDelete(true)}
-        >
-          Delete
-        </Button>
+                {identity && onlySignIn && (
+                  <p className="basis-full text-[13px] text-fg-3">Add another way to sign in first</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {providerError && <FormAlert message={providerError} className="mt-3" />}
       </div>
-      {deleteError && <FormAlert message={deleteError} />}
+
+      <div className="mt-10 border-y border-line">
+        <div className={rowClass}>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-sm font-medium">Delete account</span>
+            <span className="text-[13px] text-fg-3">
+              Deletes your sign-in and everything you&apos;ve tracked: library, collection,
+              trophies, play journal, buylist, sell list, profile and picture, and any achievement
+              sets you made.
+            </span>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
+            Delete
+          </Button>
+        </div>
+      </div>
+      {deleteError && <FormAlert message={deleteError} className="mt-3" />}
 
       <AdminConfirmDialog
         open={confirmingDelete}
@@ -382,6 +393,6 @@ export default function AccountPage() {
         onOpenChange={(open) => !deleting && setConfirmingDelete(open)}
         onConfirm={handleDeleteAccount}
       />
-    </div>
+    </PageShell>
   );
 }
