@@ -183,6 +183,8 @@ export function RunDialog({
   const how = method ?? (device ? methodFor(device) : "");
   const note = compatibility(devices.find((d) => d.id === device))?.note;
   const copies = (copiesData?.myCollection ?? []).filter((copy) => copy.product.releases.some((r) => r.id === releaseId));
+  // A cached run can still name a copy that's since been removed: it reads as none, and saves as none
+  const pickedCopyId = copiesData && !copies.some((c) => c.id === copyId) ? "" : copyId;
   const planned = status === "BACKLOG";
   // A new release starts over from its own platform; the old device, method and copy were picked for the old one
   const pickRelease = (id: string) => {
@@ -233,7 +235,7 @@ export function RunDialog({
       deviceId: device || null,
       method: how || null,
       subscription: subscription || null,
-      copyId: copyId || null,
+      copyId: pickedCopyId || null,
       startedAt: fromDay(startedOn),
       finishedAt: fromDay(finishedOn),
       notes: notes.trim() || null,
@@ -415,7 +417,7 @@ export function RunDialog({
 
                 {copies.length > 0 && (
                   <FormField label="Copy" htmlFor={`${id}-copy`}>
-                    <CatalogSelectField id={`${id}-copy`} value={copyId} onChange={(event) => setCopyId(event.target.value)}>
+                    <CatalogSelectField id={`${id}-copy`} value={pickedCopyId} onChange={(event) => setCopyId(event.target.value)}>
                       <option value="">None</option>
                       {copies.map((copy) => (
                         <option key={copy.id} value={copy.id}>
