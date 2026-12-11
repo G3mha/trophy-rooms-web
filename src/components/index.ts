@@ -8,7 +8,6 @@ export { PlatformIcon } from "./PlatformIcon";
 export { PageSkeleton } from "./PageSkeleton";
 export { Skeleton } from "./Skeleton";
 export { GameCard } from "./GameCard";
-export { GroupedGameCard } from "./GroupedGameCard";
 export { AchievementCard } from "./AchievementCard";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";

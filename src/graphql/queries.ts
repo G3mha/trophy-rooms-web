@@ -363,24 +363,49 @@ export const USER_FRAGMENT = gql`
 
 // Queries
 export const GET_GAMES = gql`
-  query GetGames($first: Int, $after: String, $filter: GamesFilterInput, $orderBy: GameOrderBy) {
-    games(first: $first, after: $after, filter: $filter, orderBy: $orderBy) {
+  query GetGames(
+    $first: Int
+    $after: String
+    $search: String
+    $platformSlug: String
+    $orderBy: GameOrderBy
+    $hasAchievements: Boolean
+  ) {
+    games(
+      first: $first
+      after: $after
+      search: $search
+      platformSlug: $platformSlug
+      orderBy: $orderBy
+      hasAchievements: $hasAchievements
+    ) {
       edges {
         cursor
         node {
-          ...GameFields
+          ...GameCardFields
+          achievementCount
         }
       }
       pageInfo {
         hasNextPage
-        hasPreviousPage
-        startCursor
         endCursor
       }
       totalCount
     }
   }
-  ${GAME_FRAGMENT}
+  ${GAME_CARD_FIELDS}
+`;
+
+// The catalog's platform filter: only platforms that have releases of their own
+export const GET_CATALOG_PLATFORMS = gql`
+  query CatalogPlatforms {
+    platforms {
+      id
+      slug
+      name
+      hasReleases
+    }
+  }
 `;
 
 export const GET_GAME = gql`
@@ -479,18 +504,11 @@ export const GET_MY_ACHIEVEMENTS = gql`
 export const GET_POPULAR_GAMES = gql`
   query GetPopularGames($limit: Int) {
     popularGames(limit: $limit) {
-      id
-      title
-      coverUrl
+      ...GameCardFields
       achievementCount
-      trophyCount
-      platform {
-        id
-        name
-        slug
-      }
     }
   }
+  ${GAME_CARD_FIELDS}
 `;
 
 export const GET_MY_TROPHIES = gql`

@@ -1,13 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import { GET_GAMES, GET_ME } from "@/graphql/queries";
-import { GET_PLATFORMS } from "@/graphql/admin_queries";
+import { GET_CATALOG_PLATFORMS, GET_GAMES, GET_ME } from "@/graphql/queries";
 import {
   GameCard,
-  GroupedGameCard,
   Button,
   EmptyState,
   CatalogFilterPanel,
@@ -20,120 +18,59 @@ import {
 } from "@/components";
 import { Gamepad2 } from "lucide-react";
 import { coverGridClass } from "@/components/CardCover";
+import type { GameCardProps } from "@/components/GameCard";
 
 interface Platform {
   id: string;
   name: string;
   slug: string;
+  hasReleases: boolean;
 }
 
-interface GameNode {
-  id: string;
-  title: string;
-  description?: string | null;
-  coverUrl?: string | null;
-  achievementCount: number;
-  trophyCount: number;
-  platform?: Platform | null;
-}
+type GameNode = GameCardProps & { id: string };
 
-interface GameGroup {
-  title: string;
-  slug: string;
-  games: GameNode[];
-  platforms: Platform[];
-  coverUrl: string | null;
-  totalAchievementCount: number;
-  totalTrophyCount: number;
-}
-
-interface GameFilter {
-  search?: string;
-  platformId?: string;
-  hasAchievements?: boolean;
-}
-
+// Curated games first - alphabetical puts ASCII-symbol titles on top
 const DEFAULT_ORDER = "ACHIEVEMENT_COUNT_DESC";
-
-function groupGamesByTitle(games: GameNode[]): GameGroup[] {
-  const groups = new Map<string, GameNode[]>();
-
-  for (const game of games) {
-    const key = game.title.trim().toLowerCase();
-    const existing = groups.get(key) || [];
-    existing.push(game);
-    groups.set(key, existing);
-  }
-
-  return Array.from(groups.values()).map((gameList) => ({
-    title: gameList[0].title,
-    slug: encodeURIComponent(gameList[0].title.toLowerCase().replace(/\s+/g, "-")),
-    games: gameList,
-    platforms: gameList
-      .map((g) => g.platform)
-      .filter((p): p is Platform => p !== null && p !== undefined),
-    coverUrl: gameList.find((g) => g.coverUrl)?.coverUrl ?? null,
-    // Achievements belong to the family, so every platform repeats the same count
-    totalAchievementCount: Math.max(0, ...gameList.map((g) => g.achievementCount)),
-    totalTrophyCount: gameList.reduce((sum, g) => sum + g.trophyCount, 0),
-  }));
-}
 
 export default function GamesPage() {
   const { isSignedIn } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
-  const [platformId, setPlatformId] = useState("");
+  const [platformSlug, setPlatformSlug] = useState("");
   const [hasAchievements, setHasAchievements] = useState<"all" | "with" | "without">("all");
-  // Curated games first - alphabetical puts ASCII-symbol titles on top
-  const [orderBy, setOrderBy] = useState(DEFAULT_ORDER);
+  // Empty until the user picks a sort, so a search keeps ranking by relevance
+  const [orderBy, setOrderBy] = useState("");
 
   const { data: meData } = useQuery(GET_ME, {
     skip: !isSignedIn,
   });
 
-  const { data: platformsData } = useQuery(GET_PLATFORMS);
-  const platforms: Platform[] = platformsData?.platforms ?? [];
-
-  const filter = useMemo(() => {
-    const nextFilter: GameFilter = {};
-    if (searchQuery) nextFilter.search = searchQuery;
-    if (platformId) nextFilter.platformId = platformId;
-    if (hasAchievements === "with") nextFilter.hasAchievements = true;
-    if (hasAchievements === "without") nextFilter.hasAchievements = false;
-    return Object.keys(nextFilter).length > 0 ? nextFilter : undefined;
-  }, [searchQuery, platformId, hasAchievements]);
+  const { data: platformsData } = useQuery(GET_CATALOG_PLATFORMS);
+  const platforms: Platform[] = (platformsData?.platforms ?? []).filter((platform: Platform) => platform.hasReleases);
 
   const { data, loading, error, fetchMore } = useQuery(GET_GAMES, {
     variables: {
       first: 24,
-      filter,
-      orderBy,
+      search: searchQuery || undefined,
+      platformSlug: platformSlug || undefined,
+      hasAchievements: hasAchievements === "all" ? undefined : hasAchievements === "with",
+      orderBy: orderBy || (searchQuery ? undefined : DEFAULT_ORDER),
     },
   });
 
   const isAdmin =
     meData?.me?.role === "ADMIN" || meData?.me?.role === "TRUSTED";
 
-  const rawGames = data?.games?.edges;
+  const games: GameNode[] | undefined = data?.games?.edges?.map(({ node }: { node: GameNode }) => node);
   const hasMore = data?.games?.pageInfo?.hasNextPage || false;
   const endCursor = data?.games?.pageInfo?.endCursor;
-
-  // Group games by title for consolidated display
-  const gameGroups = useMemo(() => {
-    if (!rawGames) return [];
-    const gameNodes = rawGames.map(({ node }: { node: GameNode }) => node);
-    return groupGamesByTitle(gameNodes);
-  }, [rawGames]);
   const totalGames = data?.games?.totalCount || 0;
+  const filtered = Boolean(searchQuery || platformSlug || hasAchievements !== "all");
 
-  const handleLoadMore = () => {
-    fetchMore({
-      variables: {
-        after: endCursor,
-        filter,
-        orderBy,
-      },
-    });
+  const clearFilters = () => {
+    setSearchQuery("");
+    setPlatformSlug("");
+    setHasAchievements("all");
+    setOrderBy("");
   };
 
   return (
@@ -146,13 +83,8 @@ export default function GamesPage() {
 
       <CatalogFilterPanel
         clearLabel="Clear filters"
-        showClear={Boolean(searchQuery || platformId || hasAchievements !== "all" || orderBy !== DEFAULT_ORDER)}
-        onClear={() => {
-          setSearchQuery("");
-          setPlatformId("");
-          setHasAchievements("all");
-          setOrderBy(DEFAULT_ORDER);
-        }}
+        showClear={filtered || orderBy !== ""}
+        onClear={clearFilters}
       >
         <CatalogFilterRow>
           <CatalogSearchField
@@ -161,12 +93,12 @@ export default function GamesPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <CatalogSelectField
-            value={platformId}
-            onChange={(e) => setPlatformId(e.target.value)}
+            value={platformSlug}
+            onChange={(e) => setPlatformSlug(e.target.value)}
           >
             <option value="">All platforms</option>
             {platforms.map((platform) => (
-              <option key={platform.id} value={platform.id}>
+              <option key={platform.id} value={platform.slug}>
                 {platform.name}
               </option>
             ))}
@@ -181,7 +113,7 @@ export default function GamesPage() {
             <option value="with">With trophies</option>
             <option value="without">Without trophies</option>
           </CatalogSelectField>
-          <CatalogSelectField value={orderBy} onChange={(e) => setOrderBy(e.target.value)}>
+          <CatalogSelectField value={orderBy || DEFAULT_ORDER} onChange={(e) => setOrderBy(e.target.value)}>
             <option value="TITLE_ASC">Title (A → Z)</option>
             <option value="TITLE_DESC">Title (Z → A)</option>
             <option value="CREATED_AT_DESC">Newest</option>
@@ -193,7 +125,7 @@ export default function GamesPage() {
       </CatalogFilterPanel>
 
       <QueryState
-        isLoading={loading && (!rawGames || rawGames.length === 0)}
+        isLoading={loading && !games?.length}
         skeleton={<PageSkeleton variant="covers" label="Loading games" header={false} count={18} />}
         error={error}
         errorTitle="Couldn’t load the games catalog"
@@ -202,20 +134,16 @@ export default function GamesPage() {
             Try again
           </Button>
         }
-        isEmpty={!loading && (!rawGames || rawGames.length === 0)}
+        isEmpty={!loading && !games?.length}
         emptyState={
           <EmptyState
             icon={<Gamepad2 size={48} />}
-            title={searchQuery ? "No games found" : "No games yet"}
-            description={
-              searchQuery
-                ? `No games match "${searchQuery}". Try a different search.`
-                : "Be the first to add a game to the library!"
-            }
+            title={filtered ? "No games match your filters" : "No games yet"}
+            description={filtered ? undefined : "Be the first to add a game to the library!"}
             action={
-              searchQuery ? (
-                <Button onClick={() => setSearchQuery("")} variant="secondary">
-                  Clear search
+              filtered ? (
+                <Button onClick={clearFilters} variant="secondary">
+                  Clear filters
                 </Button>
               ) : isSignedIn ? (
                 <Button href="/games/new">Add first game</Button>
@@ -227,36 +155,13 @@ export default function GamesPage() {
         }
       >
         <div className={coverGridClass}>
-          {gameGroups.map((group) =>
-            group.games.length === 1 ? (
-              <GameCard
-                key={group.games[0].id}
-                id={group.games[0].id}
-                title={group.games[0].title}
-                description={group.games[0].description}
-                coverUrl={group.games[0].coverUrl}
-                achievementCount={group.games[0].achievementCount}
-                trophyCount={group.games[0].trophyCount}
-                platform={group.games[0].platform}
-              />
-            ) : (
-              <GroupedGameCard
-                key={group.slug}
-                title={group.title}
-                slug={group.slug}
-                coverUrl={group.coverUrl}
-                platforms={group.platforms}
-                totalAchievementCount={group.totalAchievementCount}
-                totalTrophyCount={group.totalTrophyCount}
-              />
-            )
-          )}
+          {games?.map((game) => <GameCard key={game.id} {...game} />)}
         </div>
 
         {hasMore && (
           <div className="mt-10 flex justify-center">
             <Button
-              onClick={handleLoadMore}
+              onClick={() => fetchMore({ variables: { after: endCursor } })}
               variant="secondary"
               loading={loading}
             >
