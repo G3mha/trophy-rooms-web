@@ -18,7 +18,7 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
   return (
     <div className="mx-auto w-full max-w-[400px] px-4 py-16">
       <h1 className="heading-display text-[32px]">{title}</h1>
-      {subtitle && <p className="mt-2 text-fg-2">{subtitle}</p>}
+      {subtitle && <p className="mt-2 text-fg-2 wrap-anywhere">{subtitle}</p>}
       <div className="mt-8 flex flex-col gap-3">{children}</div>
       {footer && <div className={footerClass}>{footer}</div>}
     </div>

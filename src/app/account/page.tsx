@@ -198,7 +198,7 @@ export default function AccountPage() {
             <span className="text-sm font-medium">Email</span>
             <span className="text-sm text-fg-2 break-all">{user.email}</span>
             {user.new_email && (
-              <span className="text-[13px] text-fg-3">
+              <span className="text-[13px] text-fg-3 wrap-anywhere">
                 Switching to {user.new_email} once you open the links sent to both addresses
               </span>
             )}
@@ -250,7 +250,7 @@ export default function AccountPage() {
           )}
           {editing === "password" && needsCode && (
             <div className="flex basis-full flex-col gap-4">
-              <p className="text-sm text-fg-2">
+              <p className="text-sm text-fg-2 wrap-anywhere">
                 Enter the code we emailed to {user.email} to confirm it&apos;s you.
               </p>
               <VerificationCodeInput
