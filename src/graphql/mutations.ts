@@ -229,19 +229,6 @@ export const REMOVE_FROM_BUYLIST = gql`
   }
 `;
 
-export const MARK_AS_PURCHASED = gql`
-  mutation MarkAsPurchased($id: ID!, $platformId: ID, $purchasePrice: Float, $purchasedAt: DateTime) {
-    markAsPurchased(id: $id, platformId: $platformId, purchasePrice: $purchasePrice, purchasedAt: $purchasedAt) {
-      success
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
 export const LOG_PLAY_SESSION = gql`
   mutation LogPlaySession($input: LogPlaySessionInput!) {
     logPlaySession(input: $input) {

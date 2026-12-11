@@ -88,17 +88,20 @@ function ProductList({ products, onPick }: { products: CopyProduct[]; onPick: (p
  * search (a release's own products first), add the product when it's
  * missing, then the copy's details. With product it starts at the details;
  * with copy it edits or removes that copy. Every write updates MyCopies.
+ * onAdded runs after a new copy is added, before onDone.
  */
 export function AddCopyFlow({
   releaseId,
   product: givenProduct,
   copy,
+  onAdded,
   onDone,
 }: {
   // Lists this release's products first; a new product holds it
   releaseId?: string;
   product?: CopyProduct;
   copy?: Copy;
+  onAdded?: () => void;
   onDone: () => void;
 }) {
   const id = useId();
@@ -235,6 +238,7 @@ export function AddCopyFlow({
       );
       if (added) {
         toast.success("Added to your collection.");
+        onAdded?.();
         onDone();
       }
     }

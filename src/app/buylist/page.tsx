@@ -19,6 +19,7 @@ import {
   type BuylistCardItem,
   type FilterTab,
 } from "@/components";
+import { AddCopyFlow } from "@/components/AddCopyFlow";
 import { coverGridClass } from "@/components/CardCover";
 import { userHref } from "@/lib/links";
 
@@ -44,8 +45,9 @@ export default function BuylistPage() {
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("ALL");
   const [kindFilter, setKindFilter] = useState<KindFilter>("ALL");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [buying, setBuying] = useState<BuylistCardItem>();
   const [removing, setRemoving] = useState<Set<string>>(() => new Set());
-  // Where focus goes once a removed item's card, and the button in it, goes away
+  // Where focus goes once a removed or bought item's card, and the button in it, goes away
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const queryVariables = {
@@ -84,20 +86,23 @@ export default function BuylistPage() {
     refetchQueries: ["GetBuylistStats"],
   });
 
-  const remove = async (item: BuylistCardItem) => {
-    const failure = "Couldn’t remove it from your buylist.";
+  // A bought item comes off the list once its copy is in the collection
+  const remove = async (item: BuylistCardItem, bought = false) => {
+    const failure = bought
+      ? "Added to your collection, but couldn’t take it off your buylist."
+      : "Couldn’t remove it from your buylist.";
     setRemoving((ids) => new Set(ids).add(item.id));
     try {
       const { data: removed } = await removeFromBuylist({ variables: { id: item.id } });
       const result = removed?.removeFromBuylist;
       if (result?.success) {
-        toast.success("Removed from your buylist.");
+        if (!bought) toast.success("Removed from your buylist.");
         resultsRef.current?.focus();
       } else {
-        toast.error(result?.error?.message || failure);
+        toast.error(bought ? failure : result?.error?.message || failure);
       }
     } catch (removeError) {
-      toast.error((removeError as Error).message || failure);
+      toast.error(bought ? failure : (removeError as Error).message || failure);
     } finally {
       setRemoving((ids) => {
         const next = new Set(ids);
@@ -213,6 +218,7 @@ export default function BuylistPage() {
               <BuylistItemCard
                 key={item.id}
                 item={item}
+                onPurchased={() => setBuying(item)}
                 onRemove={() => remove(item)}
                 removing={removing.has(item.id)}
               />
@@ -243,6 +249,16 @@ export default function BuylistPage() {
           />
         )}
       </div>
+
+      {buying && (
+        <AddCopyFlow
+          // A product item is that exact product; for a release item, any product holding it will do
+          releaseId={buying.product ? undefined : buying.release?.id}
+          product={buying.product ?? undefined}
+          onAdded={() => remove(buying, true)}
+          onDone={() => setBuying(undefined)}
+        />
+      )}
     </PageShell>
   );
 }
