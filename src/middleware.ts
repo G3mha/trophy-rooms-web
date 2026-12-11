@@ -5,6 +5,7 @@ const PUBLIC_ROUTES = [
   /^\/$/,
   /^\/games(\/.*)?$/,
   /^\/bundles(\/.*)?$/,
+  /^\/products(\/.*)?$/,
   /^\/dlcs(\/.*)?$/,
   /^\/leaderboards$/,
   /^\/activity$/,
