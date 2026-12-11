@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { X } from "lucide-react";
 import { CREATE_PRODUCT, SET_PRODUCT_IMAGE, UPDATE_PRODUCT } from "@/graphql/mutations";
@@ -163,6 +163,7 @@ export function ProductForm({
   // Only DLC of the chosen releases' games can be included
   const dlcOptions = [...new Map(releases.flatMap((r) => r.edition.game.dlcs).map((dlc) => [dlc.id, dlc])).values()];
 
+  const { cache } = useApolloClient();
   const [createProduct] = useMutation<{ createProduct: Result }>(CREATE_PRODUCT);
   const [updateProduct] = useMutation<{ updateProduct: Result }>(UPDATE_PRODUCT);
   const [setProductImage] = useMutation<{ setProductImage: Result }>(SET_PRODUCT_IMAGE);
@@ -212,6 +213,12 @@ export function ProductForm({
         toast.error(result?.error?.message || failure);
         return;
       }
+      // The products of its releases, and product searches, are out of date: each refetches when next shown
+      for (const releaseId of new Set([...input.releaseIds, ...(product?.releases.map((r) => r.id) ?? [])])) {
+        cache.evict({ id: cache.identify({ __typename: "Release", id: releaseId }), fieldName: "products" });
+      }
+      cache.evict({ id: "ROOT_QUERY", fieldName: "products" });
+      cache.gc();
       if (!(await savePhotos(result.id))) {
         toast.error(
           product
