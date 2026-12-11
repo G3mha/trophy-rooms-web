@@ -126,6 +126,39 @@ Plan 5 (`2026-12-11-web-redesign-5-account-auth-legal.md`) covers account, the p
 
 Copy both files to `src/app/games/zz-preview/` to use them, and never commit that folder.
 
+## Left by Plan 6 (admin shell, shared polish and cleanup, landed 2026-12-11 as fb292c2..8c5a934)
+
+With Plan 6, every page on `main` that the redesign owns is on the new look. The rest belongs to the catalog session's port (see `web-port-split` in memory). The web design skill is `.claude/skills/trophy-rooms-design/SKILL.md`.
+
+**Owner decisions:**
+- **A fast double press on Next on `/admin/users` corrupts paging.** The final fix stopped `Pagination` disabling its buttons while loading, to keep keyboard focus. Now a second Next before the refetch lands stores page 1's cursor for page 3, so later pages show the wrong users. Fix: `if (usersLoading) return;` at the top of `handlePageChange`, with `usersLoading` added to its dependencies.
+- **Jumping to a page by number, or with "Last page", on `/admin/users` shows page 1's users.** The page only stores a cursor for "next page". This predates the redesign. Either the backend adds an offset argument, or the jump buttons go. The catalog session is moving the admin tables to "Load more" anyway.
+
+**Legacy CSS variables still in use.** These stay until the catalog session's port deletes the old modules; then it says which are free:
+- **Text, background and red, used by all five catalog pages and admin:** `--text-primary`, `--text-muted`, `--text-secondary`, `--bg-secondary` and `--nintendo-red`.
+- **Used by all five catalog pages:** `--cabinet-bone`, `--cabinet-shadow-red` and `--page-block-gap`.
+- **Page-shell spacing,** used by the catalog pages and `admin/page.module.css`: `--page-shell-gutter`, `--page-shell-padding-bottom`, `--page-shell-max-standard`, `--page-shell-padding-top-standard`, `--page-shell-max-full` and `--page-shell-padding-top-full`.
+- **Tints:** `--tint-info` (bundles/[id] and admin), `--tint-violet` (dlcs/[id]) and `--tint-positive` (admin).
+- **Admin cards and borders,** used by admin and its model-bound components: `--page-block-gap-lg`, `--bg-card`, `--bg-card-hover`, `--bg-primary`, `--border-color`, `--border-radius`, `--border-radius-lg` and `--border-radius-xl`.
+- **Admin platforms only:** `--switch-neon-red`.
+- **Kept on purpose:** the unused `--radius`, which is shadcn's base variable.
+
+**Smaller items:**
+- **Users page:** the hero count is formatted with `toLocaleString`, but the `Pagination` range isn't. Two unnamed users get the same "Role for Unnamed user" label. A long unbroken name has no wrap guard.
+- **Admin toolbar:** an empty action strip shows when an entity type has no actions. The open panel has no region name.
+- **`CoverPreview`** shows the browser's broken image instead of its fallback.
+- **Admin layout:** `aria-current` is an exact match, so it misses nested admin routes. A failed count query on `/admin` shows 0.
+- **`GameCombobox`:**
+  - Picking the 10th pinned game unmounts the picker and drops focus to the page.
+  - A stale highlight can come back in search mode.
+  - A blur with no target closes the list (iOS "Done").
+  - The clear button ignores `disabled`.
+- **`SectionHeading`:** the count and link lack `shrink-0 whitespace-nowrap`, so a long wrapped title can squeeze "12 games" onto two lines.
+- **Search:** the status lags by the debounce, and still says "No results" after Escape.
+- **`CatalogHero`:** wrapped meta sits tight under the h1. Add `gap-y-1`.
+
+**The preview harness** is saved outside git in `.superpowers/preview-harness/`, now with 30 cases. Those include the admin shell and users page, the toolbar, the game picker, and the catalog pages for style checks.
+
 ## Process notes for the next plans
 
 - Check keyboard focus by tabbing in a real browser, not by reading class names. In Tailwind 4, `outline-none` together with `focus-visible:outline-*` gives no outline, and Plan 1 shipped that once. Grep for the pair before committing.
