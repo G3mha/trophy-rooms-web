@@ -15,6 +15,8 @@ import {
   AppImage,
   CatalogHero,
   SummaryStats,
+  ErrorState,
+  Skeleton,
 } from "@/components";
 import { CatalogSelectField } from "@/components/CatalogFilterPanel";
 import { cardActionClass } from "@/components/CardCover";
@@ -81,11 +83,18 @@ function dayLabel(key: string): string {
 export default function JournalPage() {
   const { isSignedIn, isLoaded } = useAuth();
 
-  const { data, loading, refetch } = useQuery(GET_MY_PLAY_JOURNAL, {
+  // notifyOnNetworkStatusChange, so "Try again" shows its loading state while it retries
+  const { data, loading, error, refetch } = useQuery(GET_MY_PLAY_JOURNAL, {
     skip: !isSignedIn,
+    notifyOnNetworkStatusChange: true,
   });
-  const { data: runsData } = useQuery<{ myRuns: JournalRun[] }>(GET_MY_RUNS, {
+  const {
+    data: runsData,
+    error: runsError,
+    refetch: refetchRuns,
+  } = useQuery<{ myRuns: JournalRun[] }>(GET_MY_RUNS, {
     skip: !isSignedIn,
+    notifyOnNetworkStatusChange: true,
   });
 
   const [logPlaySession, { loading: logging }] = useMutation(LOG_PLAY_SESSION);
@@ -258,6 +267,18 @@ export default function JournalPage() {
             <p className="text-sm text-fg-2">
               {editing.run.release.edition.game.title} · {editing.run.release.platform.name}
             </p>
+          ) : !runsData ? (
+            // Until the runs load, "Start a run" could start a duplicate of one that hasn't shown up yet
+            runsError ? (
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-sm text-fg-2">Couldn’t load your runs.</p>
+                <Button type="button" variant="secondary" size="sm" onClick={() => refetchRuns()}>
+                  Try again
+                </Button>
+              </div>
+            ) : (
+              <Skeleton className="h-11 w-full" />
+            )
           ) : (
             <div className="flex flex-col gap-2">
               {runs.length > 0 && (
@@ -406,6 +427,15 @@ export default function JournalPage() {
         <div>
           {loading && sessions.length === 0 ? (
             <PageSkeleton variant="rows" label="Loading sessions" header={false} />
+          ) : error ? (
+            <ErrorState
+              title="Couldn’t load your sessions"
+              action={
+                <Button variant="secondary" onClick={() => refetch()}>
+                  Try again
+                </Button>
+              }
+            />
           ) : sessions.length === 0 ? (
             <EmptyState
               icon={<CalendarClock size={48} />}
