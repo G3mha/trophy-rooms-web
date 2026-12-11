@@ -1,11 +1,39 @@
 "use client";
 
-import { ApolloClient, ApolloProvider, InMemoryCache, createHttpLink, from } from "@apollo/client";
+import { ApolloClient, ApolloProvider, InMemoryCache, createHttpLink, from, type TypePolicies } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+
+export const typePolicies: TypePolicies = {
+  // A run's ticks are a set the server sends whole: an untick shrinks it
+  Run: { fields: { achievements: { merge: false } } },
+  Query: {
+    fields: {
+      // "Load more" pages append; a first page (no cursor) starts the list over
+      games: {
+        keyArgs: ["search", "platformSlug", "orderBy", "hasAchievements"],
+        merge(existing, incoming, { args }) {
+          if (!args?.after) {
+            return incoming;
+          }
+          return {
+            ...incoming,
+            edges: [...(existing?.edges || []), ...(incoming.edges || [])],
+          };
+        },
+      },
+      products: {
+        keyArgs: ["releaseId", "search", "platformSlug"],
+        merge(existing = [], incoming, { args }) {
+          return args?.after ? [...existing, ...incoming] : incoming;
+        },
+      },
+    },
+  },
+};
 
 function createApolloClientWithAuth(getToken: () => Promise<string | null>) {
   const httpLink = createHttpLink({
@@ -39,33 +67,7 @@ function createApolloClientWithAuth(getToken: () => Promise<string | null>) {
 
   return new ApolloClient({
     link: from([errorLink, authLink, httpLink]),
-    cache: new InMemoryCache({
-      typePolicies: {
-        Query: {
-          fields: {
-            // "Load more" pages append; a first page (no cursor) starts the list over
-            games: {
-              keyArgs: ["search", "platformSlug", "orderBy", "hasAchievements"],
-              merge(existing, incoming, { args }) {
-                if (!args?.after) {
-                  return incoming;
-                }
-                return {
-                  ...incoming,
-                  edges: [...(existing?.edges || []), ...(incoming.edges || [])],
-                };
-              },
-            },
-            products: {
-              keyArgs: ["releaseId", "search", "platformSlug"],
-              merge(existing = [], incoming, { args }) {
-                return args?.after ? [...existing, ...incoming] : incoming;
-              },
-            },
-          },
-        },
-      },
-    }),
+    cache: new InMemoryCache({ typePolicies }),
     defaultOptions: {
       watchQuery: {
         fetchPolicy: "cache-and-network",

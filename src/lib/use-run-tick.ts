@@ -12,20 +12,31 @@ interface TickResult {
   error: { code: string; message: string; field: string | null } | null;
 }
 
+// The viewer's trophy for the run's release after a tick, on whichever run holds it
+export type TickTrophy = { id: string; earnedAt: string; run: { id: string } | null };
+
 // A tick waits for the server. Apollo stores the run and trophy from its
 // answer, so earnedAt and progress are the server's, never the browser clock's.
 // A refused or failed tick shows a toast and leaves the cache as it was.
-export function useRunTick(runId: string) {
-  const [setRunAchievement] = useMutation<{ setRunAchievement: TickResult | null }>(SET_RUN_ACHIEVEMENT);
+// tick resolves with the release's trophy after it (null for none), or
+// undefined if it failed. No list picks up a trophy the answer adds or drops,
+// so a page showing holders refetches them when it changes. runId defaults to
+// the hook's; pass one for a run created in the same click.
+export function useRunTick(runId?: string) {
+  const [setRunAchievement] = useMutation<{
+    setRunAchievement: (TickResult & { trophy: TickTrophy | null }) | null;
+  }>(SET_RUN_ACHIEVEMENT);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
 
   const tick = useCallback(
-    async (achievementId: string, earned: boolean) => {
+    async (achievementId: string, earned: boolean, onRunId = runId): Promise<TickTrophy | null | undefined> => {
+      if (!onRunId) return undefined;
       setPending((ids) => new Set(ids).add(achievementId));
       try {
-        const { data } = await setRunAchievement({ variables: { runId, achievementId, earned } });
+        const { data } = await setRunAchievement({ variables: { runId: onRunId, achievementId, earned } });
         const result = data?.setRunAchievement;
-        if (!result?.success) toast.error(result?.error?.message || "Couldn’t update the trophy.");
+        if (result?.success) return result.trophy ?? null;
+        toast.error(result?.error?.message || "Couldn’t update the trophy.");
       } catch (error) {
         toast.error((error as Error).message || "Couldn’t update the trophy.");
       } finally {
@@ -35,6 +46,7 @@ export function useRunTick(runId: string) {
           return next;
         });
       }
+      return undefined;
     },
     [runId, setRunAchievement]
   );
