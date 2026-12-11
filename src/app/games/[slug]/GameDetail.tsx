@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Info, Star } from "lucide-react";
+import { Info, Pencil, Plus, Star } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import {
   AchievementCard,
   AppImage,
+  Button,
   BuylistSelector,
   EmptyState,
   ExpandableText,
@@ -30,7 +31,8 @@ import {
 } from "@/components";
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
-import type { RunStatus } from "@/components/RunStatusControl";
+import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
+import { PLAY_METHODS, RunDialog, type PlayMethod, type RunFields } from "@/components/RunDialog";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { dlcHref, gameHref, productHref, userHref } from "@/lib/links";
@@ -94,9 +96,13 @@ export interface Run {
   id: string;
   status: RunStatus;
   startedAt?: string | null;
-  release: { id: string; platform: Platform; edition: { name: string } };
+  finishedAt?: string | null;
+  release: { id: string; platform: Platform; edition: { name: string; game: { title: string } } };
   device?: Platform | null;
   method?: string | null;
+  subscription?: string | null;
+  copy?: { id: string } | null;
+  notes?: string | null;
   achievements: { id: string; earnedAt?: string | null; achievement: { id: string } }[];
 }
 
@@ -134,19 +140,13 @@ export const firstReleased = (releases: Release[]) =>
  * One release's runs, oldest first, so a run keeps its "Run N": by start date,
  * then by id, which cuid() orders by creation. Most runs have no start date.
  */
-export const runsOf = (runs: Run[], releaseId?: string) =>
+export const runsOf = <R extends { id: string; startedAt?: string | null; release: { id: string } }>(
+  runs: R[],
+  releaseId?: string
+) =>
   runs
     .filter((run) => run.release.id === releaseId)
     .sort((a, b) => ascending(a.startedAt, b.startedAt) || ascending(a.id, b.id));
-
-const METHODS: Record<string, string> = {
-  NATIVE: "native",
-  BACKWARD_COMPATIBLE: "backward compatible",
-  OFFICIAL_EMULATION: "official emulation",
-  EMULATOR: "emulator",
-  FPGA: "FPGA",
-  STREAMING: "streaming",
-};
 
 const FORMATS: Record<string, string> = {
   CARD: "Game card",
@@ -254,7 +254,8 @@ export function GameDetail({
   // The run ticks go to; none until the viewer has a run of the release that isn't dropped
   run?: Run;
   onSelectRun: (runId: string) => void;
-  onStartRun: (status: RunStatus) => Promise<unknown>;
+  // Starts a run of the selected release; resolves with its id, or undefined if it failed
+  onStartRun: (fields: Partial<RunFields> & { status: RunStatus }) => Promise<string | undefined>;
   onRunDeleted: () => void;
   onToggle: (achievementId: string) => void;
   // Achievements whose tick is being saved
@@ -267,6 +268,8 @@ export function GameDetail({
   const [filter, setFilter] = useState<TrophyFilter>("all");
   const [revealAll, setRevealAll] = useState(false);
   const [sort, setSort] = useState<TrophySort>("tier");
+  // The run the dialog edits, or "new" to start one
+  const [dialogRun, setDialogRun] = useState<Run | "new">();
 
   const releases = game.editions.flatMap((edition) => edition.releases);
   const editionOf = new Map(game.editions.flatMap((edition) => edition.releases.map((r) => [r.id, edition.name])));
@@ -395,7 +398,9 @@ export function GameDetail({
                 </SelectContent>
               </Select>
             )}
-            {ticking && release && <RunStatusControl run={run} onStart={onStartRun} onDeleted={onRunDeleted} />}
+            {ticking && release && (
+              <RunStatusControl run={run} onStart={(status) => onStartRun({ status })} onDeleted={onRunDeleted} />
+            )}
             {isSignedIn && release && <BuylistSelector releaseId={release.id} />}
           </div>
         </header>
@@ -616,34 +621,41 @@ export function GameDetail({
             </section>
           )}
 
-          {isSignedIn && runs.length > 0 && (
+          {ticking && release && (
             <section className="border-b border-line pb-6">
               <h2 className={blockLabel}>Your play</h2>
-              <ul className="flex flex-col gap-4 text-sm">
-                {runs.map((r) => {
-                  const ofRelease = runsOf(runs, r.release.id);
-                  const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(r) + 1}`;
-                  // Only worth saying when it isn't the release's own platform, played natively
-                  const elsewhere =
-                    r.device && (r.device.id !== r.release.platform.id || r.method !== "NATIVE")
-                      ? `on ${r.device.name}${r.method ? `, ${METHODS[r.method] ?? r.method}` : ""}`
-                      : null;
-                  // Only the selected release's trophy is loaded
-                  const trophy = myTrophy?.run?.id === r.id && myTrophy.earnedAt;
-                  return (
-                    <li key={r.id} className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-fg">
-                          {[r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(" · ")}
-                        </p>
-                        {elsewhere && <p className="text-fg-3">{elsewhere}</p>}
-                        {trophy && <p className="text-fg-2">Trophy earned {shortDate(trophy)}</p>}
-                      </div>
-                      <RunStatusControl run={r} size="sm" onDeleted={onRunDeleted} />
-                    </li>
-                  );
-                })}
-              </ul>
+              {runs.length > 0 && (
+                <ul className="mb-4 flex flex-col gap-4 text-sm">
+                  {runs.map((r) => {
+                    const ofRelease = runsOf(runs, r.release.id);
+                    const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(r) + 1}`;
+                    const name = [r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(" · ");
+                    // Only worth saying when it isn't the release's own platform, played natively
+                    const elsewhere =
+                      r.device && (r.device.id !== r.release.platform.id || r.method !== "NATIVE")
+                        ? `on ${r.device.name}${r.method ? `, ${PLAY_METHODS[r.method as PlayMethod] ?? r.method}` : ""}`
+                        : null;
+                    // Only the selected release's trophy is loaded
+                    const trophy = myTrophy?.run?.id === r.id && myTrophy.earnedAt;
+                    return (
+                      <li key={r.id} className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-fg">{name}</p>
+                          <p className="text-fg-2">{[RUN_STATUS[r.status].label, elsewhere].filter(Boolean).join(" · ")}</p>
+                          {trophy && <p className="text-fg-2">Trophy earned {shortDate(trophy)}</p>}
+                        </div>
+                        <Button variant="ghost" size="icon-sm" aria-label={`Edit ${name}`} onClick={() => setDialogRun(r)}>
+                          <Pencil size={14} />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <Button variant="secondary" size="sm" onClick={() => setDialogRun("new")}>
+                <Plus size={16} />
+                Start a run
+              </Button>
             </section>
           )}
 
@@ -675,6 +687,17 @@ export function GameDetail({
           {related.length > 0 && <InfoBlock label="Related" rows={related} />}
         </aside>
       </PageShell>
+
+      {dialogRun && release && (
+        <RunDialog
+          run={dialogRun === "new" ? undefined : dialogRun}
+          releaseId={release.id}
+          // The page's one shared start, so a tick meanwhile can't make a second run
+          start={onStartRun}
+          onDone={() => setDialogRun(undefined)}
+          onDeleted={onRunDeleted}
+        />
+      )}
     </>
   );
 }

@@ -11,6 +11,7 @@ import { GET_GAME_HOLDERS, GET_GAME_PAGE, GET_GAME_RUNS, GET_MY_COPIES, GET_RELE
 import { CREATE_RUN } from "@/graphql/mutations";
 import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/components";
 import type { RunStatus } from "@/components/RunStatusControl";
+import type { RunFields } from "@/components/RunDialog";
 import { gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
 import {
@@ -96,12 +97,12 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
       );
     },
   });
-  // A run of the selected release on its own platform, which makes the method native
-  const createReleaseRun = async (status: RunStatus) => {
+  // A run of the selected release, by default on its own platform, which makes the method native
+  const createReleaseRun = async (fields: Partial<RunFields> & { status: RunStatus }) => {
     if (!release) return undefined;
     try {
       const { data: created } = await createRun({
-        variables: { input: { releaseId: release.id, status, deviceId: release.platform.id, method: "NATIVE" } },
+        variables: { input: { releaseId: release.id, deviceId: release.platform.id, method: "NATIVE", ...fields } },
       });
       const id = created?.createRun.run?.id;
       if (created?.createRun.success && id) {
@@ -114,10 +115,10 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     }
     return undefined;
   };
-  // One start at a time: a tick and "Add to library" clicked meanwhile get the same run
+  // One start at a time: a tick, "Add to library" or the run dialog meanwhile get the same run
   const starting = useRef<Promise<string | undefined>>(undefined);
-  const startRun = (status: RunStatus) => {
-    starting.current ??= createReleaseRun(status).finally(() => {
+  const startRun = (fields: Partial<RunFields> & { status: RunStatus }) => {
+    starting.current ??= createReleaseRun(fields).finally(() => {
       starting.current = undefined;
     });
     return starting.current;
@@ -127,7 +128,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   const holderRunId = listsData?.release?.myTrophy?.run?.id ?? null;
   const toggle = async (achievementId: string) => {
     // The first tick starts a run
-    const runId = run?.id ?? (await startRun("PLAYING"));
+    const runId = run?.id ?? (await startRun({ status: "PLAYING" }));
     if (!runId) return;
     const earned = !run?.achievements.some((a) => a.achievement.id === achievementId);
     const trophy = await tick(achievementId, earned, runId);
