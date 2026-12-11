@@ -5,7 +5,7 @@ description: Trophy Rooms' web visual system ("let the art do it"), covering tok
 
 # Trophy Rooms web design
 
-This covers the web app only. iOS still uses `trophy-cabinet-design` until its own redesign.
+This covers the web app and the auth emails. The emails live in `trophy-rooms-backend/scripts/email-templates.ts` with the tokens copied in as inline hex. iOS still uses `trophy-cabinet-design` until its own redesign.
 
 The spec is `docs/superpowers/specs/2026-12-09-web-redesign-design.md`. Where it and the code differ, the code wins.
 
