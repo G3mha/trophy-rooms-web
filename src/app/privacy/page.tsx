@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 17, 2026">
+    <LegalPage title="Privacy Policy" updated="December 11, 2026">
         <section>
           <h2>1. Introduction</h2>
           <p>
@@ -39,6 +39,7 @@ export default function PrivacyPolicy() {
               public profile, so anyone can see them
             </li>
             <li>Gaming data (games you track, trophies you mark as earned)</li>
+            <li>Box photos you upload for products (anyone can see them on the product page)</li>
             <li>Communications with us (support requests, feedback)</li>
           </ul>
           <p>
@@ -75,7 +76,7 @@ export default function PrivacyPolicy() {
           <p>
             <strong>Supabase (Authentication, Database &amp; File Storage):</strong> We use
             Supabase for user authentication and data storage, including the profile picture
-            you upload, which is kept in private storage and shown through links that expire. When you sign up or sign in, Supabase
+            and box photos you upload, which are kept in private storage and shown through links that expire. When you sign up or sign in, Supabase
             processes your authentication data according to their privacy policy. Visit{" "}
             <a
               href="https://supabase.com/privacy"
@@ -138,7 +139,8 @@ export default function PrivacyPolicy() {
             sign-in record (including from Supabase), your library, collection, trophies,
             achievement progress, play journal, buylist, sell list, any achievement sets
             you created, and your profile, including the profile picture file itself.
-            Replacing or removing a profile picture deletes the old file too.
+            Replacing or removing a profile picture deletes the old file too. Products you
+            added stay in the catalog without your name, and their box photos are deleted.
           </p>
           <p>
             If you can&apos;t sign in, you can also ask us to delete your account by email.
