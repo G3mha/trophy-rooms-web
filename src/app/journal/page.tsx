@@ -106,6 +106,8 @@ export default function JournalPage() {
   // The session the form edits instead of logging a new one
   const [editing, setEditing] = useState<PlaySessionData>();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Where focus goes when a deleted session's row, and the button in it, goes away
+  const historyRef = useRef<HTMLHeadingElement>(null);
   const [minutes, setMinutes] = useState(60);
   const [dayChoice, setDayChoice] = useState<"today" | "yesterday" | "other">("today");
   const [customDate, setCustomDate] = useState(localDayString(new Date()));
@@ -220,6 +222,7 @@ export default function JournalPage() {
       const result = await deletePlaySession({ variables: { id } });
       if (result.data?.deletePlaySession?.success) {
         if (editing?.id === id) setEditing(undefined);
+        historyRef.current?.focus();
         refetch();
       } else {
         toast.error("Failed to delete session");
@@ -425,6 +428,9 @@ export default function JournalPage() {
         </form>
 
         <div>
+          <h2 ref={historyRef} tabIndex={-1} className="sr-only">
+            Play history
+          </h2>
           {loading && sessions.length === 0 ? (
             <PageSkeleton variant="rows" label="Loading sessions" header={false} />
           ) : error ? (
@@ -446,7 +452,7 @@ export default function JournalPage() {
             dayGroups.map((group) => (
               <section key={group.key} className="mb-8">
                 <div className="flex justify-between border-b border-line pb-2 text-sm">
-                  <span className="text-fg">{group.label}</span>
+                  <h3 className="text-fg">{group.label}</h3>
                   <span className="text-fg-3 tabular-nums">{formatMinutes(group.total)}</span>
                 </div>
                 <ul className="divide-y divide-line">
