@@ -343,6 +343,7 @@ export default function AccountPage() {
                     size="sm"
                     loading={busyProvider === id}
                     disabled={onlySignIn}
+                    aria-describedby={onlySignIn ? `${id}-disconnect-reason` : undefined}
                     onClick={() => handleDisconnect(id)}
                   >
                     Disconnect
@@ -358,7 +359,7 @@ export default function AccountPage() {
                   </Button>
                 )}
                 {identity && onlySignIn && (
-                  <p className="basis-full text-[13px] text-fg-3">Add another way to sign in first</p>
+                  <p id={`${id}-disconnect-reason`} className="basis-full text-[13px] text-fg-3">Add another way to sign in first</p>
                 )}
               </li>
             );
