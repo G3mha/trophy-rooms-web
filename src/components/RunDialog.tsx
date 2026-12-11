@@ -160,9 +160,9 @@ export function RunDialog({
     variables: { search: term },
     skip: !searching || term === "",
   });
-  // The picker shows each game's platforms under its title
+  // The picker shows each game's platforms under its title, and nothing for a term still being typed
   const found: (SearchGame & { platform: { name: string } })[] =
-    term === ""
+    term === "" || search.trim() !== term
       ? []
       : (gamesData?.games.edges ?? []).map(({ node }) => ({
           ...node,
