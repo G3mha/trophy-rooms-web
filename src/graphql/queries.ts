@@ -48,6 +48,7 @@ export const RUN_FIELDS = gql`
     completedAt
     release {
       id
+      coverUrl
       platform {
         id
         slug
@@ -69,6 +70,11 @@ export const RUN_FIELDS = gql`
       name
     }
     method
+    subscription
+    copy {
+      id
+    }
+    notes
   }
 `;
 
@@ -197,6 +203,85 @@ export const GET_GAME_HOLDERS = gql`
           id
           name
           avatarUrl
+        }
+      }
+    }
+  }
+`;
+
+// All the viewer's runs, most recently updated first. The library and journal
+// filter them here, so a status change moves a run without a refetch.
+export const GET_MY_RUNS = gql`
+  query MyRuns {
+    myRuns {
+      ...RunFields
+    }
+  }
+  ${RUN_FIELDS}
+`;
+
+// Every platform can be a run's device; compatibleWith is what each one plays, and how
+export const GET_RUN_DEVICES = gql`
+  query RunDevices {
+    platforms {
+      id
+      name
+      compatibleWith {
+        method
+        note
+        platform {
+          id
+        }
+      }
+    }
+  }
+`;
+
+// The release a new run is for, when the dialog only has its id
+export const GET_RUN_RELEASE = gql`
+  query RunRelease($id: ID!) {
+    release(id: $id) {
+      id
+      platform {
+        id
+        slug
+        name
+      }
+      edition {
+        name
+        game {
+          id
+          title
+        }
+      }
+    }
+  }
+`;
+
+// Games to start a run of, by relevance to the typed title
+export const GET_RUN_GAMES = gql`
+  query RunGames($search: String!) {
+    games(search: $search, first: 8) {
+      edges {
+        node {
+          id
+          title
+          coverUrl
+          releases {
+            id
+            platform {
+              id
+              slug
+              name
+            }
+            edition {
+              name
+              game {
+                id
+                title
+              }
+            }
+          }
         }
       }
     }
