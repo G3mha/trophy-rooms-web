@@ -106,6 +106,14 @@ export function AddCopyFlow({
   const [product, setProduct] = useState(copy?.product ?? givenProduct);
   const [newBarcode, setNewBarcode] = useState<string>();
   const [productSaving, setProductSaving] = useState(false);
+  // A new step's title takes focus, so keyboard and screen reader users land on it
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    titleRef.current?.focus();
+  }, [step]);
   const pick = (picked: CopyProduct) => {
     setProduct(picked);
     setStep("details");
@@ -257,7 +265,9 @@ export function AddCopyFlow({
     <Dialog open onOpenChange={(open) => !open && !busy && !productSaving && onDone()}>
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>{step === "create" ? "Add a product" : copy ? "Edit copy" : "Add to collection"}</DialogTitle>
+          <DialogTitle ref={titleRef} tabIndex={-1} className="outline-none">
+            {step === "create" ? "Add a product" : copy ? "Edit copy" : "Add to collection"}
+          </DialogTitle>
           {step === "details" && product && (
             <DialogDescription>
               {[product.name, product.platform?.name, productLine(product)].filter(Boolean).join(" · ")}
