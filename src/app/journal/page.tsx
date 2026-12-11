@@ -333,6 +333,9 @@ export default function JournalPage() {
                 variant="secondary"
                 size="icon"
                 aria-label="15 minutes less"
+                // aria-disabled, not disabled, so a keyboard user pressing it to the limit keeps focus
+                aria-disabled={minutes <= 15}
+                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
                 onClick={() => setMinutes((m) => Math.max(15, m - 15))}
               >
                 <Minus size={14} />
@@ -343,6 +346,8 @@ export default function JournalPage() {
                 variant="secondary"
                 size="icon"
                 aria-label="15 minutes more"
+                aria-disabled={minutes >= 1440}
+                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
                 onClick={() => setMinutes((m) => Math.min(1440, m + 15))}
               >
                 <Plus size={14} />
