@@ -19,13 +19,28 @@ export type TickTrophy = { id: string; earnedAt: string; run: { id: string } | n
 // answer, so earnedAt and progress are the server's, never the browser clock's.
 // A refused or failed tick shows a toast and leaves the cache as it was.
 // tick resolves with the release's trophy after it (null for none), or
-// undefined if it failed. No list picks up a trophy the answer adds or drops,
-// so a page showing holders refetches them when it changes. runId defaults to
-// the hook's; pass one for a run created in the same click.
+// undefined if it failed. No holder list picks up a trophy the answer adds or
+// drops, so a page showing holders refetches them when it changes. runId
+// defaults to the hook's; pass one for a run created in the same click.
 export function useRunTick(runId?: string) {
   const [setRunAchievement] = useMutation<{
-    setRunAchievement: (TickResult & { trophy: TickTrophy | null }) | null;
-  }>(SET_RUN_ACHIEVEMENT);
+    setRunAchievement: (TickResult & { trophy: TickTrophy | null; run: { release: { id: string } } | null }) | null;
+  }>(SET_RUN_ACHIEVEMENT, {
+    // The answer's trophy is the viewer's on the run's release, so Release.myTrophy
+    // shows one earned, moved or taken right away, including a null for one taken
+    update: (cache, { data }) => {
+      const result = data?.setRunAchievement;
+      const releaseId = result?.run?.release.id;
+      if (!result?.success || !releaseId) return;
+      cache.modify({
+        id: cache.identify({ __typename: "Release", id: releaseId }),
+        fields: {
+          myTrophy: (_, { toReference }) =>
+            result.trophy ? (toReference({ __typename: "Trophy", id: result.trophy.id }) ?? null) : null,
+        },
+      });
+    },
+  });
   const [pending, setPending] = useState<Set<string>>(() => new Set());
 
   const tick = useCallback(
