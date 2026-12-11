@@ -66,25 +66,36 @@ export function Pagination({
     return pages;
   };
 
+  const rangeFrom = (currentPage - 1) * pageSize + 1;
+  const rangeTo = Math.min(currentPage * pageSize, totalCount);
+
   if (totalCount === 0) {
     return null;
   }
 
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-      <div className="flex items-center gap-4 text-sm text-fg-3">
+    <nav
+      aria-label="Pagination"
+      className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4"
+    >
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-3">
         <span className="tabular-nums">
+          {rangeFrom}–{rangeTo} of {totalCount}
+        </span>
+        <span className="sr-only">
           Page {currentPage} of {totalPages}
         </span>
         {onPageSizeChange && (
           <div className="flex items-center gap-2">
-            <span>per page</span>
             <Select
               value={String(pageSize)}
               onValueChange={(v) => v && onPageSizeChange(Number(v))}
               disabled={loading}
             >
-              <SelectTrigger className="min-h-9 w-20 px-3 py-1.5 text-sm">
+              <SelectTrigger
+                aria-label="Rows per page"
+                className="min-h-9 w-20 px-3 py-1.5 text-sm"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -95,6 +106,7 @@ export function Pagination({
                 ))}
               </SelectContent>
             </Select>
+            <span>per page</span>
           </div>
         )}
       </div>
@@ -119,7 +131,7 @@ export function Pagination({
           <ChevronLeft size={16} />
         </Button>
 
-        <div className="flex items-center">
+        <div className="flex items-center max-sm:hidden">
           {getPageNumbers().map((page, index) =>
             page === "ellipsis" ? (
               <span key={`ellipsis-${index}`} className="px-1 text-sm text-fg-3">
@@ -132,8 +144,8 @@ export function Pagination({
                 disabled={loading}
                 aria-current={page === currentPage ? "page" : undefined}
                 className={cn(
-                  "h-7 min-w-7 rounded-md px-1.5 text-sm tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60",
-                  page === currentPage ? "text-fg" : "text-fg-2 hover:text-fg"
+                  "h-9 min-w-9 rounded-md px-1.5 text-sm tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60",
+                  page === currentPage ? "bg-white/[0.08] font-semibold text-fg" : "text-fg-2 hover:text-fg"
                 )}
               >
                 {page}
@@ -161,6 +173,6 @@ export function Pagination({
           <ChevronsRight size={16} />
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }

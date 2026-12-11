@@ -5,15 +5,15 @@ import { useQuery, useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import { GET_USERS_ADMIN } from "@/graphql/admin_queries";
 import { SET_USER_ROLE } from "@/graphql/admin_mutations";
-import { PageSkeleton, Pagination } from "@/components";
-import { Search } from "lucide-react";
+import { PageSkeleton, Pagination, CatalogHero, CatalogSearchField, EmptyState } from "@/components";
+import { Users } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
-import styles from "../page.module.css";
 import { getMutationMessage } from "@/lib/mutation-utils";
 
 interface User {
@@ -130,61 +130,52 @@ export default function AdminUsersPage() {
 
   return (
     <div>
-      <div className={styles.sectionHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>Users & Roles</h1>
-          <p className={styles.sectionSubtitle}>
-            Manage user roles and permissions.
-          </p>
-        </div>
+      <CatalogHero
+        title="Users and roles"
+        titleMeta={`${totalCount.toLocaleString()} ${totalCount === 1 ? "user" : "users"}`}
+      />
+
+      <div className="mb-6 flex">
+        <CatalogSearchField
+          aria-label="Search users"
+          placeholder="Search by name or email..."
+          value={userSearch}
+          onChange={(event) => setUserSearch(event.target.value)}
+        />
       </div>
 
-      <div className={`${styles.contextPanel} ${styles.contextPanelCompact}`}>
-        <div className={styles.contextPanelHeader}>
-          <h2 className={styles.contextPanelTitle}>Role Management</h2>
-          <p className={styles.contextPanelDescription}>
-            Review accounts and update access levels without leaving the admin list.
-          </p>
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className={styles.searchBar}>
-        <div className={styles.searchInputWrapper}>
-          <Search size={18} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Search by name or email..."
-            value={userSearch}
-            onChange={(event) => setUserSearch(event.target.value)}
-          />
-        </div>
-      </div>
-
-      {/* Users List */}
-      <div className={styles.itemsGrid}>
-        {users.map((user: User) => (
-          <div key={user.id} className={styles.itemCard}>
-            <div className={styles.itemInfo}>
-              <div className={styles.userInfo}>
-                <span className={styles.itemName}>
-                  {user.name || "Unnamed User"}
-                </span>
-                <span className={`${styles.itemSlug} ${styles.userEmail}`}>
+      {users.length === 0 ? (
+        <EmptyState
+          icon={<Users />}
+          title="No users found"
+          description={userSearch ? `No users match "${userSearch}".` : undefined}
+        />
+      ) : (
+        <ul className="divide-y divide-line border-y border-line">
+          {users.map((user: User) => {
+            const name = user.name || "Unnamed user";
+            return (
+              <li
+                key={user.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
+              >
+                <span className="text-sm font-medium max-sm:min-w-0 max-sm:flex-1">{name}</span>
+                <span className="min-w-0 flex-1 text-[13px] text-fg-3 break-all max-sm:order-last max-sm:basis-full">
                   {user.email}
                 </span>
-              </div>
-            </div>
-            <div className={styles.userControls}>
-              <div className={styles.userRoleSelect}>
+                <span className="text-[13px] text-fg-3 tabular-nums">
+                  {new Date(user.createdAt).toLocaleDateString()}
+                </span>
                 <Select
                   value={user.role}
                   onValueChange={(value) => handleRoleChange(user.id, value)}
                   disabled={updatingRole}
                 >
-                  <SelectTrigger>
-                    <span>{ROLE_LABELS[user.role] || user.role}</span>
+                  <SelectTrigger
+                    aria-label={`Role for ${name}`}
+                    className="min-h-9 w-32 px-3 py-1.5 text-sm"
+                  >
+                    <SelectValue>{ROLE_LABELS[user.role] || user.role}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="USER">User</SelectItem>
@@ -192,21 +183,11 @@ export default function AdminUsersPage() {
                     <SelectItem value="ADMIN">Admin</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-              <span className={styles.itemMeta}>
-                {new Date(user.createdAt).toLocaleDateString()}
-              </span>
-            </div>
-          </div>
-        ))}
-        {users.length === 0 && (
-          <p className={styles.emptyState}>
-            {userSearch
-              ? `No users found matching "${userSearch}"`
-              : "No users found."}
-          </p>
-        )}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {totalCount > 0 && (
         <Pagination
