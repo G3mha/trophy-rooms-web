@@ -123,7 +123,8 @@ export function GameCombobox({
           <button
             type="button"
             onClick={handleClear}
-            className="shrink-0 text-fg-3 hover:text-fg"
+            aria-label="Clear selection"
+            className="shrink-0 rounded-sm text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             <X className="size-4" />
           </button>
