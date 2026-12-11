@@ -237,6 +237,7 @@ export function GameDetail({
   lists,
   listsFailed,
   isSignedIn,
+  runsFailed,
   runs,
   run,
   onSelectRun,
@@ -254,6 +255,8 @@ export function GameDetail({
   lists?: ReleaseLists | null;
   listsFailed: boolean;
   isSignedIn: boolean;
+  // Their runs didn't load, so the page can't tell which run a tick belongs to
+  runsFailed: boolean;
   // The viewer's runs of the game, most recently updated first
   runs: Run[];
   // The run ticks go to; none until the viewer has a run of the release that isn't dropped
@@ -277,10 +280,12 @@ export function GameDetail({
   const editionOf = new Map(game.editions.flatMap((edition) => edition.releases.map((r) => [r.id, edition.name])));
   const releaseLabel = (r?: Release) => (r ? `${r.platform.name} · ${editionOf.get(r.id)}` : "");
 
+  // Without the viewer's runs a tick would start a second run, so the page shows no ticks at all
+  const ticking = isSignedIn && !runsFailed;
   const earned = new Map(run?.achievements.map((tick) => [tick.achievement.id, tick.earnedAt]));
   const withTicks = (achievement: Achievement) => ({
     ...achievement,
-    isCompleted: isSignedIn ? earned.has(achievement.id) : undefined,
+    isCompleted: ticking ? earned.has(achievement.id) : undefined,
     earnedAt: earned.get(achievement.id),
   });
   const gatingIds = new Set(lists?.gatingAchievementSets.map((set) => set.id));
@@ -309,8 +314,8 @@ export function GameDetail({
   const cover = release?.coverUrl ?? game.coverUrl;
   const platinumArt = platinum?.iconUrl ?? cover;
   // The frame stays dark until the player has earned something toward it
-  const platinumDim = isSignedIn && completed === 0 && !runHoldsTrophy;
-  const platinumLine = !isSignedIn
+  const platinumDim = ticking && completed === 0 && !runHoldsTrophy;
+  const platinumLine = !ticking
     ? total > 0 && "Earn every trophy"
     : runHoldsTrophy
       ? `Earned ${shortDate(holder!.completedAt!)}`
@@ -352,7 +357,7 @@ export function GameDetail({
       earnedPercent={achievement.earnedPercent}
       revealDescription={revealAll}
       // The backend awards the Platinum, so an extra list shows it without a tick
-      onToggle={isSignedIn && achievement.tier !== "PLATINUM" ? onToggle : undefined}
+      onToggle={ticking && achievement.tier !== "PLATINUM" ? onToggle : undefined}
       disabled={pending.has(achievement.id)}
     />
   );
@@ -398,12 +403,8 @@ export function GameDetail({
                 </SelectContent>
               </Select>
             )}
-            {isSignedIn && release && (
-              <>
-                <RunStatusControl run={run} onStart={onStartRun} onDeleted={onRunDeleted} />
-                <BuylistSelector releaseId={release.id} />
-              </>
-            )}
+            {ticking && release && <RunStatusControl run={run} onStart={onStartRun} onDeleted={onRunDeleted} />}
+            {isSignedIn && release && <BuylistSelector releaseId={release.id} />}
           </div>
         </header>
       </PageShell>
@@ -413,11 +414,11 @@ export function GameDetail({
           <div className="grid gap-5 border-b border-line pb-7 md:grid-cols-[200px_1fr] md:gap-9">
             <p className="text-sm text-fg-2">
               <strong className="heading-display block text-[34px] font-[560] tabular-nums text-fg">
-                {isSignedIn ? `${completed} / ${total}` : total}
+                {ticking ? `${completed} / ${total}` : total}
               </strong>
-              {isSignedIn ? "trophies earned" : "trophies"}
+              {ticking ? "trophies earned" : "trophies"}
             </p>
-            <TierProgress tiers={tiers} showEarned={isSignedIn} />
+            <TierProgress tiers={tiers} showEarned={ticking} />
           </div>
         </PageShell>
       )}
@@ -432,7 +433,10 @@ export function GameDetail({
 
           {tab === "trophies" && (
             <>
-              {isSignedIn && releaseRuns.length > 1 && (
+              {runsFailed && (
+                <p className="pt-6 text-sm text-fg-3">Couldn’t load your runs, so ticking is off. Try again in a moment.</p>
+              )}
+              {ticking && releaseRuns.length > 1 && (
                 <Select value={run?.id ?? null} onValueChange={(id) => id && onSelectRun(id as string)}>
                   <SelectTrigger aria-label="Run" className="mt-4 w-auto max-w-full">
                     <SelectValue placeholder="Pick a run">
@@ -462,7 +466,7 @@ export function GameDetail({
               ) : (
                 <>
                   <TrophyToolbar
-                    showFilter={isSignedIn}
+                    showFilter={ticking}
                     filter={filter}
                     onFilterChange={setFilter}
                     showReveal={Boolean(hasDescriptions)}
@@ -492,7 +496,7 @@ export function GameDetail({
                           note="Doesn't count toward the trophy"
                           achievements={set.achievements.map(withTicks)}
                           filter={filter}
-                          isSignedIn={isSignedIn}
+                          isSignedIn={ticking}
                           sort={sort}
                           renderAchievement={renderAchievement}
                         />

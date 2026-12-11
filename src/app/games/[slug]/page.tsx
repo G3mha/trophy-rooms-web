@@ -43,7 +43,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   const { data, loading, error } = useQuery<{ game: GameDetailData | null }>(GET_GAME_PAGE, { variables: { slug } });
   const game = data?.game ?? undefined;
 
-  const { data: runsData, loading: runsLoading } = useQuery<{ myRuns: Run[] }>(GET_GAME_RUNS, {
+  const { data: runsData, loading: runsLoading, error: runsError } = useQuery<{ myRuns: Run[] }>(GET_GAME_RUNS, {
     variables: { gameId: game?.id },
     skip: !signedIn || !game,
   });
@@ -170,6 +170,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           lists={release ? listsData?.release : null}
           listsFailed={Boolean(listsError)}
           isSignedIn={signedIn}
+          runsFailed={signedIn && Boolean(runsError)}
           runs={runs}
           run={run}
           onSelectRun={setPickedRunId}
