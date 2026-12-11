@@ -26,6 +26,7 @@ import {
 } from "@/components";
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { dlcHref } from "@/lib/links";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
@@ -81,6 +82,8 @@ export const firstReleased = (releases: Release[]) =>
 
 const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
 const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+// As wide as its longest label, within the screen
+const pickerPopup = "w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]";
 
 function Thumb({ src, title }: { src?: string | null; title: string }) {
   return (
@@ -120,11 +123,13 @@ type Tab = "trophies" | "editions" | "dlc";
 export function GameDetail({
   game,
   release,
+  onSelectRelease,
   lists,
   listsFailed,
 }: {
   game: GameDetailData;
   release?: Release;
+  onSelectRelease: (releaseId: string) => void;
   // Undefined while the release's lists load
   lists?: ReleaseLists | null;
   listsFailed: boolean;
@@ -135,6 +140,8 @@ export function GameDetail({
   const [sort, setSort] = useState<TrophySort>("tier");
 
   const releases = game.editions.flatMap((edition) => edition.releases);
+  const editionOf = new Map(game.editions.flatMap((edition) => edition.releases.map((r) => [r.id, edition.name])));
+  const releaseLabel = (r?: Release) => (r ? `${r.platform.name} · ${editionOf.get(r.id)}` : "");
 
   const gatingIds = new Set(lists?.gatingAchievementSets.map((set) => set.id));
   const gatingSets = lists?.achievementSets.filter((set) => gatingIds.has(set.id)) ?? [];
@@ -190,6 +197,7 @@ export function GameDetail({
   return (
     <>
       <PageShell className="pb-7 pt-10">
+        {/* The actions sit under the title, not beside it: three signed-in pickers would squeeze the title column */}
         <header className="grid grid-cols-[120px_1fr] gap-x-5 gap-y-5 md:grid-cols-[200px_1fr] md:grid-rows-[1fr_auto] md:gap-x-9">
           <div className="md:row-span-2">
             <CardCover src={cover} title={game.title} />
@@ -205,6 +213,27 @@ export function GameDetail({
                   </span>
                 ))}
               </p>
+            )}
+          </div>
+          <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
+            {releases.length > 1 && release && (
+              <Select value={release.id} onValueChange={(id) => id && onSelectRelease(id as string)}>
+                <SelectTrigger aria-label="Release" className="w-auto max-w-full">
+                  <SelectValue>{(id: string) => releaseLabel(releases.find((r) => r.id === id))}</SelectValue>
+                </SelectTrigger>
+                <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
+                  {game.editions.map((edition) => (
+                    <SelectGroup key={edition.id}>
+                      {game.editions.length > 1 && <SelectLabel>{edition.name}</SelectLabel>}
+                      {edition.releases.map((r) => (
+                        <SelectItem key={r.id} value={r.id}>
+                          {releaseLabel(r)}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
           </div>
         </header>

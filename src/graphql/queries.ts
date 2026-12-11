@@ -146,6 +146,23 @@ export const GET_RELEASE_LISTS = gql`
   }
 `;
 
+// The viewer's runs of one game, with their ticks, most recently updated first
+export const GET_GAME_RUNS = gql`
+  query GameRuns($gameId: ID!) {
+    myRuns(gameId: $gameId) {
+      ...RunFields
+      achievements {
+        id
+        earnedAt
+        achievement {
+          id
+        }
+      }
+    }
+  }
+  ${RUN_FIELDS}
+`;
+
 // Game fragments
 export const GAME_FRAGMENT = gql`
   fragment GameFields on Game {
