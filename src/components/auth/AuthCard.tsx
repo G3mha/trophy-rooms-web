@@ -7,7 +7,7 @@ interface AuthCardProps {
 }
 
 const footerClass =
-  "mt-8 flex flex-col gap-2 text-sm text-fg-2 " +
+  "mt-8 flex flex-col gap-2 text-sm text-fg-2 [&_a]:font-semibold [&_button]:font-semibold " +
   "[&_a]:rounded-sm [&_a]:text-fg [&_a]:transition-colors [&_a]:duration-150 [&_a:hover]:underline [&_a:focus-visible]:underline " +
   "[&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-fg [&_a:focus-visible]:ring-offset-2 [&_a:focus-visible]:ring-offset-bg " +
   "[&_button]:rounded-sm [&_button]:text-fg [&_button]:transition-colors [&_button]:duration-150 [&_button:hover]:underline [&_button:focus-visible]:underline " +
