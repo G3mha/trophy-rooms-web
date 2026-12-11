@@ -162,10 +162,12 @@ export function ProductForm({
         }));
   const addable = pickedGame?.releases.filter((r) => !releases.some((chosen) => chosen.id === r.id)) ?? [];
 
-  const { data: platformsData } = useQuery<{ platforms: { id: string; slug: string; name: string }[] }>(
-    GET_CATALOG_PLATFORMS,
-  );
-  const platforms = platformsData?.platforms ?? [];
+  const { data: platformsData } = useQuery<{
+    platforms: { id: string; slug: string; name: string; hasReleases: boolean }[];
+  }>(GET_CATALOG_PLATFORMS);
+  // The list /products filters by, so every product can be found there. Devices
+  // with no releases of their own (MiSTer, Steam Deck) play games but don't sell them.
+  const platforms = (platformsData?.platforms ?? []).filter((platform) => platform.hasReleases);
 
   // Only DLC of the chosen releases' games can be included
   const dlcOptions = [...new Map(releases.flatMap((r) => r.edition.game.dlcs).map((dlc) => [dlc.id, dlc])).values()];

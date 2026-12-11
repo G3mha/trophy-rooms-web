@@ -39,6 +39,7 @@ export default function ProductsPage() {
   const [lastPage, setLastPage] = useState<number>();
 
   const { data: platformsData } = useQuery<{ platforms: Platform[] }>(GET_CATALOG_PLATFORMS);
+  // The list ProductForm offers, so every product can be found here
   const platforms = (platformsData?.platforms ?? []).filter((platform) => platform.hasReleases);
 
   const { data, loading, error, refetch, fetchMore } = useQuery<{ products: CopyProduct[] }>(GET_PRODUCTS, {
