@@ -116,7 +116,12 @@ export default function GamesPage() {
             <option value="with">With trophies</option>
             <option value="without">Without trophies</option>
           </CatalogSelectField>
-          <CatalogSelectField aria-label="Sort by" value={orderBy || DEFAULT_ORDER} onChange={(e) => setOrderBy(e.target.value)}>
+          <CatalogSelectField
+            aria-label="Sort by"
+            value={orderBy || (searchQuery ? "" : DEFAULT_ORDER)}
+            onChange={(e) => setOrderBy(e.target.value)}
+          >
+            {searchQuery && !orderBy && <option value="">Best match</option>}
             <option value="TITLE_ASC">Title (A → Z)</option>
             <option value="TITLE_DESC">Title (Z → A)</option>
             <option value="CREATED_AT_DESC">Newest</option>
