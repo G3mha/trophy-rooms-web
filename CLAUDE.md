@@ -58,7 +58,11 @@ Exception: third-party brand assets with mandated branding (e.g., the Google sig
 
 ## Visual Identity
 
-All visual/branding work follows the "trophy cabinet" design system: see
+Web visual work follows `.claude/skills/trophy-rooms-design/SKILL.md` (tokens,
+type, layout, shared components, states, copy and accessibility rules).
+
+The "trophy cabinet" design system still applies to the iOS app, the App Store
+cards and the auth emails until their redesign: see
 `.claude/skills/trophy-cabinet-design/SKILL.md` (palette, fonts, motifs, rules)
 and `docs/branding/generate_cards.py` (App Store card generator + silhouette
 SVG library).

@@ -1,0 +1,209 @@
+---
+name: trophy-rooms-design
+description: Trophy Rooms' web visual system ("let the art do it"), covering tokens, type, layout, the shared components and their props, state patterns, trophy and copy rules, accessibility, previews and the shared-checkout commit protocol. Use it for any visual work on the Trophy Rooms web app, such as a new page, a restyled component or an empty, loading or error state, so it matches the redesign.
+---
+
+# Trophy Rooms web design
+
+This covers the web app only. iOS still uses `trophy-cabinet-design` until its own redesign.
+
+The spec is `docs/superpowers/specs/2026-12-09-web-redesign-design.md`. Where it and the code differ, the code wins.
+
+## Direction
+
+Let the art do it. Game covers and trophy icons bring the color. The page around them stays near-black and quiet: hairlines instead of boxes, one display heading per section, and tier colors only on trophies. It shouldn't look like stock shadcn, a console dashboard or the old trophy cabinet (wood, brass, crimson, Anton). If something only adds decoration, leave it out.
+
+## Tokens
+
+They're defined in `:root` in `src/app/globals.css` and mapped to Tailwind in `@theme inline`.
+
+| CSS var | Tailwind | Value | Use |
+|---|---|---|---|
+| `--bg` | `bg-bg` | `#0b0b0c` | Page background |
+| `--surface` | `bg-surface` | `#121214` | Menus, dialogs, popovers, toasts, and the placeholder behind covers and avatars. Never a page section |
+| `--line` | `border-line`, `divide-line` | `rgba(255,255,255,0.08)` | Hairlines between sections and rows |
+| `--line-strong` | `border-line-strong` | `rgba(255,255,255,0.14)` | Input and secondary-button borders |
+| `--text` | `text-fg`, `bg-fg`, `ring-fg` | `#edebe7` | Main text, primary button fill, focus ring |
+| `--text-2` | `text-fg-2` | `#a19f9a` | Secondary text, nav links, icons, categories |
+| `--text-3` | `text-fg-3` | `#858380` | Faint text: dates, counts, "Not earned" |
+| `--bronze` | `text-bronze`, `ring-bronze`, `bg-bronze` | `#c08552` | Bronze tier |
+| `--silver` | `text-silver`, `ring-silver`, `bg-silver` | `#a9adb3` | Silver tier |
+| `--gold` | `text-gold`, `ring-gold`, `bg-gold` | `#d9b25f` | Gold tier |
+| `--platinum` | `text-platinum`, `ring-platinum`, `bg-platinum` | `#c6dcea` | Platinum tier |
+| `--destructive` | `text-destructive`, `bg-destructive` | `#e5534b` | Errors and delete confirms only |
+
+- Every text color passes 4.5:1 on `bg`. The lowest is `text-3`.
+- The tier colors are the only accents. They show on trophies and on the top three leaderboard medals, nowhere else.
+- White at low alpha is fine for hovers and rings: `hover:bg-white/5`, `ring-white/[0.06]`.
+- Hex values live only in `globals.css`, plus the Google and Apple sign-in buttons and their logos, which follow their brand rules.
+- The old names still in `:root` (`--text-primary`, `--bg-secondary`, `--nintendo-red` and so on) are there for pages the catalog session hasn't rebuilt. Don't use them in new code. Delete one only when a whole-token search of `src` finds no use.
+
+## Type
+
+- **Headings and big numbers** use the `heading-display` utility: Archivo at `font-stretch: 125%`, weight 560, tracking -0.015em, line height 1.05. Always mixed case.
+- **Everything else** is Hanken Grotesk, the default `font-sans`. Add `tabular-nums` to counts and dates.
+
+| Heading | Classes |
+|---|---|
+| Home headline | `heading-display text-[36px] sm:text-[60px]` |
+| Game title | `heading-display text-[32px] sm:text-[50px]` |
+| Page title (`CatalogHero`, profile name, dashboard) | `heading-display text-[32px] sm:text-[40px]` |
+| Section heading (`SectionHeading`) | `heading-display text-[24px]` |
+| Legal page section | `heading-display text-[22px]` |
+| Big stat number | `heading-display text-[28px] tabular-nums` |
+
+Uppercase appears in two places only:
+- tier names: `text-[11px] font-semibold uppercase tracking-[0.1em]` in the tier color
+- small labels that are the heading of their block: `text-xs font-semibold uppercase tracking-[0.1em] text-fg-3`. These are the game page's sidebar blocks and the admin nav groups. The admin toolbar's entity type uses the same style without `font-semibold`.
+
+## Shape and depth
+
+- **Radius:** `rounded-sm` (4px) on covers and icons, `rounded-md` (6px) on buttons and inputs, `rounded-lg` (8px) on dialogs, menus and popovers. `rounded-xl` and `rounded-2xl` are also 8px in the theme. `rounded-full` is for avatars and small round markers only.
+- **Covers and icons** get `ring-1 ring-white/[0.06]` so dark art doesn't melt into the page.
+- **Shadows** only go under menus, dialogs and popovers: `shadow-[0_12px_32px_rgba(0,0,0,0.5)]`.
+- **Hover** changes color or opacity, never position: `hover:text-fg`, `hover:bg-white/5`, `hover:bg-fg/90`. Use `transition-colors duration-150`. Nothing animates in.
+
+## Layout
+
+- **Frame:** every page renders inside `<PageShell className="py-10">`, and so do its loading, error and not-found states. Forms (account, profile editor) and legal pages use `width="reading"`.
+- **Admin pages** sit in the admin layout's `main`, which supplies the padding. Each one starts with `CatalogHero`.
+- **Sections** are split by `border-line` hairlines and whitespace. Boxes on `surface` only appear in overlays. Never put a card inside a card.
+- **Lists are rows:** `divide-y divide-line`, with `py-3` on each row.
+- **Grids are covers:** use `coverGridClass` from `@/components/CardCover` (`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-6`). Pass the same class to the grid's skeleton.
+- **Heading rows** keep the heading and its count, link or button on one line at every width.
+
+## Components to reach for
+
+Import from `@/components` unless a path is given. Check the file before adding a prop. The catalog session builds on these, so existing props don't change.
+
+- **`PageShell`**: `width?: "standard" | "reading"`, `className?`, `children`. Standard is `max-w-[1240px]`, reading is `max-w-[720px]`. The gutter is `px-[clamp(16px,3vw,40px)]`.
+- **`CatalogHero`**: `title`, `titleMeta?`, `action?`, `stats?: { icon, label }[]`.
+  - It renders the page's h1 and the hairline under it.
+  - `titleMeta` is faint text after the title, like "1,284 games". It wraps under long titles.
+  - `action` sits on the right. `stats` is a row of icon plus label.
+  - `classes` is legacy and ignored, so don't pass it.
+- **`SectionHeading`**: `title`, `id?`, `count?: string`, `link?: { href, label }`. The count comes formatted ("12 games"). Pass a count or a link, not both: it renders whatever it gets.
+- **`CardCover`** (`@/components/CardCover`): `src?`, `title`. It draws a 3:4 cover, or the title's first letter when there's no art. Build a card from it and the class strings in the same file:
+
+  ```tsx
+  <Link href={`/games/${id}`} className={cardLinkClass}>
+    <CardCover src={coverUrl} title={title} />
+    <h3 className={cardTitleClass}>{title}</h3>
+    <p className={cardSubClass}>{platform}</p>
+  </Link>
+  ```
+
+  - `cardTitleClass` clamps to two lines and underlines on hover and focus.
+  - `cardSubClass` is one faint truncated line.
+  - `cardActionClass` is for a small icon button on a card.
+- **`FilterTabs`**: `tabs: { label, value, icon?, count? }[]`, `value`, `onChange`, `iconSize?` (16), `className?`, `label?`. These are text tabs with a 1px underline on the active one. `label` names the row for screen readers.
+- **`UserAvatar`**: `userId`, `name?`, `avatarUrl?`, `className?` (default `size-8`). It shows initials without a picture. Its image has `alt=""`, so name the person in the text or link around it.
+- **`TierProgress`**: `tiers: { tier: "GOLD" | "SILVER" | "BRONZE", earned, total }[]`, `showEarned`. It draws one bar segment per tier, sized by the tier's share, with per-tier counts under it.
+- **`AchievementCard`**: `id`, `title`, `description?`, `iconUrl?`, `tier?`, `isCompleted?`, `earnedAt?`, `earnedPercent?`, `gameName?`, `revealDescription?`, `onToggle?`.
+  - Leave `isCompleted` undefined when nobody's signed in.
+  - A null `earnedAt` shows "Earned" with no date.
+  - Never pass `onToggle` for the Platinum.
+- **`EmptyState`**: `title`, `icon?`, `description?`, `action?`, `className?`. The icon is a Lucide icon, drawn at 32px.
+- **`ErrorState`**: `title?`, `description?`, `action?`.
+- **`QueryState`**: `isLoading`, `skeleton`, `error`, `errorTitle`, `errorDescription`, `errorAction`, `isEmpty`, `emptyState`, `children`. It shows loading, then error, then empty, then the content.
+- **`PageSkeleton`**: `variant: "covers" | "cards" | "rows" | "detail" | "profile"`, `label?`, `header?`, `count?`, `gridClassName?`. Set `header={false}` when the page already shows its heading while loading.
+- **`FormField`** (`@/components/ui/form-field`): `label`, `htmlFor`, `required?`, `hint?`, `error?`, `className?`, `children`. Give the input the matching `id`. With `htmlFor` and a single child, it ties the hint to the input through `aria-describedby`.
+- **`LegalPage`** (`@/components/LegalPage`): `title`, `updated`, `children`. It renders at reading width with the date in the hero's stats. The children are `section`s holding `h2`, `p` and `ul`.
+- **`GameCombobox`** (`@/components/ui/game-combobox`): `games`, `value`, `onChange`, `label?`, `placeholder?`, `disabled?`, `excludeIds?`, `onSearchChange?`, `loading?`.
+  - Pass `label` unless a visible label already sits beside it.
+  - With `onSearchChange`, `games` is the server's result list for the typed term.
+- **`Button`**: `variant` is `primary` (the default), `secondary`, `ghost`, `destructive` or `link`. `outline` looks the same as `secondary`. `size` is `sm`, `md`, `lg`, `icon`, `icon-sm` or `icon-xs`. `href` makes it a link, and `loading` adds a spinner. `destructive` belongs in confirm dialogs only.
+
+## State patterns
+
+- **Loading:** a `PageSkeleton` shaped like the real layout, inside the same `PageShell`.
+- **Error:** `QueryState` shows `ErrorState` with the error message and a secondary button, usually "Try again".
+- **Empty:** `EmptyState` with one next step, like "Browse games".
+- **Filtered-empty:** it gets its own title ("No items match your filters") and a secondary "Clear filters" button. Never show the first-run copy when a filter caused the empty list.
+- **Your own rows** on activity and leaderboards add ` (you)` after the name, in `text-fg-3`. There's no background highlight.
+
+## Trophy rules
+
+- Icons sit inside a 1px inset ring in their tier color (`p-0.5 ring-1 ring-inset ring-gold`).
+- Unearned trophies get `grayscale brightness-[0.65]`, and their title turns `text-fg-2`.
+- Tier names are small uppercase text in the tier color.
+- The Platinum stays out of every count and out of the bar. Filter it with `notPlatinum` from `@/components`. Its status only shows in the Platinum frame, which has a `platinum` ring.
+- Descriptions start hidden behind the eye toggle. `TrophyToolbar` has a reveal-all switch (`showReveal`, `revealAll`) for lists where some trophy has a description.
+- Earned rows show the date. Old bulk imports show "Earned" with no date, because their date is the import.
+
+## Copy rules
+
+- Use sentence case for labels, buttons, nav and titles: "Open trophy room", "Game versions".
+- No em dashes in UI copy.
+- No filler: no tags, no subtitle under a heading, no small label above a heading.
+- Show each number once per page and keep the fullest version.
+- Get singular and plural right: "1 item", "1 trophy", "1 day".
+- Status, priority, type, region and condition are `text-fg-2` text with a Lucide icon where it helps. Never color them.
+- Use an icon instead of a text badge when the icon says the same thing.
+
+## Banned
+
+- gradients, except the scrim that fades an image into the page
+- blur or glass effects
+- colored left stripes
+- hover lift or scale
+- entrance animations
+- emojis, and icons from anything but Lucide
+- uppercase display headings
+- cards inside cards, bento grids and rows of three feature cards
+- colored categories
+- new accent colors, new fonts and new dependencies
+- cabinet leftovers: wood, brass, crimson, Anton, Yellowtail, offset text shadows and silhouette trophies
+- any change to the logo (`public/logo.png`)
+
+## Accessibility
+
+- **Focus:** every interactive element gets `focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg`. Inside a scrolling row, use `focus-visible:ring-inset` instead of the offset, as `FilterTabs` does.
+- **The `outline-none` gotcha:** in Tailwind 4, `outline-none` sets `--tw-outline-style: none`, and `focus-visible:outline-2` reads that variable. Put together, they draw nothing. Use the ring, or an outline without `outline-none`. Before committing, run `grep -n "outline-none" <changed files>` and check none sits beside a `focus-visible:outline-*`. Then press Tab in a real browser.
+- **Labels:** every form control has a visible label tied by `htmlFor` and `id`. Keep existing `autoComplete`, `type`, `required` and `minLength` attributes so password managers keep working.
+- **Comboboxes** work by keyboard:
+  - the input is `role="combobox"` with `aria-expanded`, `aria-controls` and `aria-activedescendant`
+  - the popup is `role="listbox"` with `role="option"` items
+  - arrow keys move, Enter picks, and Escape closes and returns focus
+  - `GlobalSearch` and `GameCombobox` are the references.
+- **Announcements:** keep a `role="status"` node mounted and change its text. A node that mounts with its text already in it may not be read.
+
+## Previewing
+
+Production data may be empty, and the backend `.env` points at production. So check pages in the preview harness. Never seed production.
+
+- The harness is saved outside git, in `.superpowers/preview-harness/` (`harness.tsx` and `page.tsx`).
+- Copy both into `src/app/games/zz-preview/` and open `/games/zz-preview?case=<name>`.
+- `Preview({ data, signedIn = true, pending = false, children })` fakes Apollo by operation name and ignores variables.
+  - A `{ __error: "message" }` value fails that operation.
+  - `pending` keeps everything loading.
+  - Admin cases need `GetMe` to return a user whose `role` is `ADMIN`.
+- `stubSupabase(overrides)` replaces the auth and storage methods. Afterwards, `read_network_requests` must show no request to `supabase.co`.
+- Check each case at 1440px and 375px.
+- **Never commit `src/app/games/zz-preview/`.** Copy any new cases back into `.superpowers/preview-harness/page.tsx` before you delete the folder.
+
+## Committing in the shared checkout
+
+Other sessions edit and commit in this same folder.
+
+- Never run `git stash`.
+- Don't start a second `next dev`. Reuse the running one.
+- `npm run build` clobbers `.next` under a running `next dev`. So stop the preview first, or build from a clean copy: `git archive HEAD | tar -x -C <scratch>`, copy in `.env*`, symlink `node_modules`, then run `npx next build` there.
+- Each commit is small and conventional (`style:`, `fix:`, `refactor:`), and it passes `npm run lint` and `npm run build` on its own.
+
+Commit only your files, from a private index. `git diff --cached --name-only` must print nothing first.
+
+```sh
+export GIT_INDEX_FILE=<scratch>/idx
+old=$(git rev-parse HEAD)
+git read-tree HEAD
+git update-index --add --cacheinfo 100644,$(git hash-object -w <file>),<file>   # once per file; --remove for a deleted file
+new=$(git commit-tree -p $old -m "<message>" $(git write-tree))
+git update-ref refs/heads/main $new $old
+unset GIT_INDEX_FILE
+git reset -q -- <files>
+git show --stat $new   # must list your files
+git push origin main
+```
+
+Every push deploys to production, so every commit must leave every page readable.

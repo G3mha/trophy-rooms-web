@@ -203,6 +203,14 @@ export function GlobalSearch({
   const open = isOpen && debouncedQuery.length >= 2;
   // "Searching..." and "No results" are not a listbox, so the combobox stays collapsed
   const listboxShown = open && !loading && results.length > 0;
+  // One live region that stays mounted, so changes to it are announced
+  const status = debouncedQuery.length < 2
+    ? ""
+    : loading
+      ? "Searching..."
+      : results.length === 0
+        ? `No results found for \u201c${debouncedQuery}\u201d`
+        : "";
 
   return (
     <div ref={containerRef} className={cn("relative w-full", !isHeader && "max-w-[600px]", className)}>
@@ -253,14 +261,18 @@ export function GlobalSearch({
         )}
       </div>
 
+      <div role="status" className="sr-only">
+        {status}
+      </div>
+
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 max-h-[420px] w-full min-w-[280px] overflow-y-auto rounded-lg border border-line bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
+        <div tabIndex={-1} className="absolute left-0 top-full z-50 mt-2 max-h-[420px] w-full min-w-[280px] overflow-y-auto rounded-lg border border-line bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
           {loading && (
-            <div role="status" className="px-4 py-3 text-sm text-fg-3">Searching...</div>
+            <div aria-hidden="true" className="px-4 py-3 text-sm text-fg-3">Searching...</div>
           )}
 
           {!loading && results.length === 0 && (
-            <div role="status" className="px-4 py-3 text-sm text-fg-3">
+            <div aria-hidden="true" className="px-4 py-3 text-sm text-fg-3">
               No results found for &ldquo;{debouncedQuery}&rdquo;
             </div>
           )}

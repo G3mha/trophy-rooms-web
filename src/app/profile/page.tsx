@@ -242,17 +242,19 @@ export default function EditProfilePage() {
         }
       />
 
-      <form onSubmit={handleSave}>
+      <form onSubmit={handleSave} className="[&_button]:scroll-mb-24 [&_input]:scroll-mb-24 [&_textarea]:scroll-mb-24">
         <section aria-labelledby="profile-heading" className="pt-4">
           <SectionHeading id="profile-heading" title="Profile" />
           <div className="mt-6 flex flex-col gap-6 sm:flex-row">
             <div className="flex shrink-0 flex-col items-start gap-3 sm:items-center">
-              <UserAvatar
-                name={profile.name}
-                userId={profile.id}
-                avatarUrl={profile.avatarUrl}
-                className="size-24 text-2xl"
-              />
+              <span {...(profile.avatarUrl ? { role: "img", "aria-label": "Your profile picture" } : {})}>
+                <UserAvatar
+                  name={profile.name}
+                  userId={profile.id}
+                  avatarUrl={profile.avatarUrl}
+                  className="size-24 text-2xl"
+                />
+              </span>
               <input
                 ref={fileInput}
                 type="file"

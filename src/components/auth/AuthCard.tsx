@@ -27,10 +27,10 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
 
 export function AuthDivider() {
   return (
-    <div className="flex items-center gap-3 text-[13px] text-fg-3" role="separator">
-      <span className="h-px flex-1 bg-line" />
+    <div className="flex items-center gap-3 text-[13px] text-fg-3">
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
       <span>or</span>
-      <span className="h-px flex-1 bg-line" />
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
     </div>
   );
 }

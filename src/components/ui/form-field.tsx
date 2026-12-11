@@ -37,9 +37,18 @@ export function FormField({
   className,
   children,
 }: FormFieldProps) {
+  const hintId = React.useId();
+  const showHint = Boolean(hint) && !error;
+  // Tie the hint to the input when there's exactly one element to tie it to
+  const control =
+    showHint && htmlFor && React.isValidElement<{ "aria-describedby"?: string }>(children)
+      ? React.cloneElement(children, {
+          "aria-describedby": [children.props["aria-describedby"], hintId].filter(Boolean).join(" "),
+        })
+      : children;
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-sm font-semibold tracking-[0.01em] text-fg">
+      <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-sm font-medium text-fg">
         <span>{label}</span>
         {required && (
           <span className="text-fg-2" aria-hidden="true">
@@ -47,9 +56,9 @@ export function FormField({
           </span>
         )}
       </label>
-      {children}
-      {hint && !error && (
-        <span className="text-[13px] leading-5 text-fg-3">
+      {control}
+      {showHint && (
+        <span id={hintId} className="text-[13px] leading-5 text-fg-3">
           {hint}
         </span>
       )}

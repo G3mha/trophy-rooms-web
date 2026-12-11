@@ -14,7 +14,7 @@ export function SectionHeading({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
-      <h2 id={id} className="heading-display text-[24px]">
+      <h2 id={id} className="heading-display min-w-0 break-words text-[24px]">
         {title}
       </h2>
       {count && <span className="text-sm tabular-nums text-fg-3">{count}</span>}
