@@ -4,6 +4,10 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_ROUTES = [
   /^\/$/,
   /^\/games(\/.*)?$/,
+  /^\/bundles(\/.*)?$/,
+  /^\/dlcs(\/.*)?$/,
+  /^\/leaderboards$/,
+  /^\/activity$/,
   /^\/sign-in(\/.*)?$/,
   /^\/sign-up(\/.*)?$/,
   /^\/sso-callback(\/.*)?$/,

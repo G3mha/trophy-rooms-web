@@ -131,7 +131,7 @@ Copy both files to `src/app/games/zz-preview/` to use them, and never commit tha
 With Plan 6, every page on `main` that the redesign owns is on the new look. The rest belongs to the catalog session's port (see `web-port-split` in memory). The web design skill is `.claude/skills/trophy-rooms-design/SKILL.md`.
 
 **Owner decisions:**
-- **A fast double press on Next on `/admin/users` corrupts paging.** The final fix stopped `Pagination` disabling its buttons while loading, to keep keyboard focus. Now a second Next before the refetch lands stores page 1's cursor for page 3, so later pages show the wrong users. Fix: `if (usersLoading) return;` at the top of `handlePageChange`, with `usersLoading` added to its dependencies.
+- **Fixed 2026-12-11:** a fast double press on Next on `/admin/users` used to store a stale cursor. `handlePageChange` now ignores page changes while the list loads.
 - **Jumping to a page by number, or with "Last page", on `/admin/users` shows page 1's users.** The page only stores a cursor for "next page". This predates the redesign. Either the backend adds an offset argument, or the jump buttons go. The catalog session is moving the admin tables to "Load more" anyway.
 
 **Legacy CSS variables still in use.** These stay until the catalog session's port deletes the old modules; then it says which are free:
