@@ -55,6 +55,8 @@ export default function GamesPage() {
       hasAchievements: hasAchievements === "all" ? undefined : hasAchievements === "with",
       orderBy: orderBy || (searchQuery ? undefined : DEFAULT_ORDER),
     },
+    // Keeps "Load more" busy while a page loads, so a double click can't fetch it twice
+    notifyOnNetworkStatusChange: true,
   });
 
   const isAdmin =
