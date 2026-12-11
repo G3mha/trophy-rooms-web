@@ -10,7 +10,6 @@ import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass
 /** One copy in the collection grid: its product's art, what came with it, and an edit button */
 export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () => void }) {
   const { product } = copy;
-  const isComplete = copy.hasDisc && copy.hasBox && copy.hasManual;
   const parts = [
     { has: copy.hasDisc, label: mediumLabel(product.format), Icon: Disc },
     { has: copy.hasBox, label: "Box", Icon: Package },
@@ -41,7 +40,6 @@ export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () =
               Sealed
             </span>
           )}
-          {isComplete && <span>Complete</span>}
           {copy.condition && <span>{CONDITIONS[copy.condition]}</span>}
         </div>
       )}
