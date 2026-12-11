@@ -36,7 +36,7 @@ export function FilterTabs<T extends string>({
   return (
     <div className={cn("min-w-0 border-b border-line", className)}>
       <div
-        className="-mb-px flex gap-6 overflow-x-auto"
+        className="-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         {...(label ? { role: "group", "aria-label": label } : {})}
       >
         {tabs.map((tab) => {
