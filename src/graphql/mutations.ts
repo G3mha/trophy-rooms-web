@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { PROFILE_FRAGMENT, RUN_FIELDS } from "./queries";
+import { COPY_FIELDS, PROFILE_FRAGMENT, RUN_FIELDS } from "./queries";
 
 // Game mutations
 export const CREATE_GAME_FAMILY = gql`
@@ -238,6 +238,97 @@ export const UPDATE_COLLECTION_ITEM = gql`
 export const REMOVE_FROM_COLLECTION = gql`
   mutation RemoveFromCollection($id: ID!) {
     removeFromCollection(id: $id) {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+// Collection mutations: each answers with the copy as it now is
+export const ADD_COPY = gql`
+  mutation AddCopy($input: AddCopyInput!) {
+    addCopy(input: $input) {
+      success
+      copy {
+        ...CopyFields
+      }
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+  ${COPY_FIELDS}
+`;
+
+export const UPDATE_COPY = gql`
+  mutation UpdateCopy($id: ID!, $input: UpdateCopyInput!) {
+    updateCopy(id: $id, input: $input) {
+      success
+      copy {
+        ...CopyFields
+      }
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+  ${COPY_FIELDS}
+`;
+
+export const REMOVE_COPY = gql`
+  mutation RemoveCopy($id: ID!) {
+    removeCopy(id: $id) {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+// Product mutations answer with the product's id only
+export const CREATE_PRODUCT = gql`
+  mutation CreateProduct($input: CreateProductInput!) {
+    createProduct(input: $input) {
+      success
+      id
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+export const UPDATE_PRODUCT = gql`
+  mutation UpdateProduct($id: ID!, $input: UpdateProductInput!) {
+    updateProduct(id: $id, input: $input) {
+      success
+      id
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+// path is an uploaded file under "<productId>/" in the product-images bucket; null removes the side
+export const SET_PRODUCT_IMAGE = gql`
+  mutation SetProductImage($productId: ID!, $side: ProductImageSide!, $path: String) {
+    setProductImage(productId: $productId, side: $side, path: $path) {
       success
       error {
         code

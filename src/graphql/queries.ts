@@ -94,6 +94,55 @@ export const PRODUCT_CARD_FIELDS = gql`
   }
 `;
 
+// A release as a product lists it; its game's DLC is what the product can include
+export const PRODUCT_RELEASE_FIELDS = gql`
+  fragment ProductReleaseFields on Release {
+    id
+    coverUrl
+    platform {
+      id
+      slug
+      name
+    }
+    edition {
+      name
+      game {
+        id
+        slug
+        title
+        coverUrl
+        dlcs {
+          id
+          name
+        }
+      }
+    }
+  }
+`;
+
+export const COPY_FIELDS = gql`
+  fragment CopyFields on Copy {
+    id
+    condition
+    hasBox
+    hasDisc
+    hasManual
+    hasExtras
+    isSealed
+    purchasePrice
+    purchasedAt
+    notes
+    product {
+      ...ProductCardFields
+      releases {
+        id
+        coverUrl
+      }
+    }
+  }
+  ${PRODUCT_CARD_FIELDS}
+`;
+
 // The Game page: the game, its editions and releases, DLC and relations
 export const GET_GAME_PAGE = gql`
   query GamePage($slug: String!) {
@@ -288,19 +337,109 @@ export const GET_RUN_GAMES = gql`
   }
 `;
 
+// The viewer's copies, newest first. The collection, the Game page, the product
+// page and RunDialog all read this one list, so a copy write updates them all.
 export const GET_MY_COPIES = gql`
   query MyCopies {
     myCollection {
-      id
-      product {
+      ...CopyFields
+    }
+  }
+  ${COPY_FIELDS}
+`;
+
+// /products, and the add-a-copy search: products by name, a page at a time
+export const GET_PRODUCTS = gql`
+  query Products($search: String, $platformSlug: String, $first: Int = 48, $after: ID) {
+    products(search: $search, platformSlug: $platformSlug, first: $first, after: $after) {
+      ...ProductCardFields
+      releases {
+        id
+        coverUrl
+      }
+    }
+  }
+  ${PRODUCT_CARD_FIELDS}
+`;
+
+// A barcode only finds a product already in the catalog
+export const GET_PRODUCT_BY_BARCODE = gql`
+  query ProductByBarcode($barcode: String!) {
+    productByBarcode(barcode: $barcode) {
+      ...ProductCardFields
+      releases {
+        id
+        coverUrl
+      }
+    }
+  }
+  ${PRODUCT_CARD_FIELDS}
+`;
+
+// The product page; works signed out
+export const GET_PRODUCT = gql`
+  query Product($id: ID!) {
+    product(id: $id) {
+      ...ProductCardFields
+      backImageUrl
+      serial
+      barcode
+      releaseDate
+      mediaCount
+      contents
+      createdBy {
+        id
+      }
+      releases {
+        ...ProductReleaseFields
+      }
+      includedDlcs {
+        id
+        name
+        coverUrl
+      }
+    }
+  }
+  ${PRODUCT_CARD_FIELDS}
+  ${PRODUCT_RELEASE_FIELDS}
+`;
+
+// The release a copy is added from: every product holding it (Release.products
+// has no page cap), and what a new product of it starts with
+export const GET_COPY_RELEASE = gql`
+  query CopyRelease($id: ID!) {
+    release(id: $id) {
+      ...ProductReleaseFields
+      products {
         ...ProductCardFields
         releases {
           id
+          coverUrl
         }
       }
     }
   }
   ${PRODUCT_CARD_FIELDS}
+  ${PRODUCT_RELEASE_FIELDS}
+`;
+
+// Games whose releases a product can hold, by relevance to the typed title
+export const GET_PRODUCT_GAMES = gql`
+  query ProductGames($search: String!) {
+    games(search: $search, first: 8) {
+      edges {
+        node {
+          id
+          title
+          coverUrl
+          releases {
+            ...ProductReleaseFields
+          }
+        }
+      }
+    }
+  }
+  ${PRODUCT_RELEASE_FIELDS}
 `;
 
 // What's on the viewer's buylist, for the add and remove buttons
