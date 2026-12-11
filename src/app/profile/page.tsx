@@ -258,12 +258,14 @@ export default function EditProfilePage() {
                 type="file"
                 accept={AVATAR_TYPES.join(",")}
                 className="sr-only"
+                tabIndex={-1}
                 id="avatar-file"
                 aria-label="Profile picture file"
                 onChange={(e) => handleAvatarFile(e.target.files?.[0])}
               />
               <div className="flex gap-2">
                 <Button
+                  type="button"
                   variant="secondary"
                   size="sm"
                   loading={avatarBusy}
@@ -272,7 +274,7 @@ export default function EditProfilePage() {
                   {profile.avatarUrl ? "Change" : "Upload picture"}
                 </Button>
                 {profile.avatarUrl && (
-                  <Button variant="ghost" size="sm" disabled={avatarBusy} onClick={handleRemoveAvatar}>
+                  <Button type="button" variant="ghost" size="sm" disabled={avatarBusy} onClick={handleRemoveAvatar}>
                     Remove
                   </Button>
                 )}

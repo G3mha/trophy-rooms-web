@@ -56,6 +56,7 @@ export function ShowcaseEditor({
               <span className="min-w-0 flex-1 truncate">{game.title}</span>
               <div className="flex shrink-0 gap-1">
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Move ${game.title} up`}
@@ -65,6 +66,7 @@ export function ShowcaseEditor({
                   <ArrowUp size={16} />
                 </Button>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Move ${game.title} down`}
@@ -74,6 +76,7 @@ export function ShowcaseEditor({
                   <ArrowDown size={16} />
                 </Button>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Remove ${game.title}`}
