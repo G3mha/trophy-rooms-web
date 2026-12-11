@@ -23,10 +23,8 @@ direction was explicitly rejected.
 | crimson | `#c92c3c` | THE accent: ribbons, hard text shadows, CTAs |
 | shadow-red | `rgba(122,26,34,0.85)` | hard offset shadow behind display type |
 
-Web (globals.css): exposed as `--cabinet-walnut`, `--cabinet-bone`,
-`--cabinet-brass`, `--cabinet-brass-deep`, `--cabinet-crimson`, `--cabinet-ink`.
-The app's existing crimson (`--nintendo-red`) stays for the data UI; cabinet
-tokens are for marketing/identity surfaces.
+The web no longer uses this system and has no cabinet CSS variables. Web work
+follows `trophy-rooms-design`.
 
 ## Typography
 
@@ -37,7 +35,7 @@ tokens are for marketing/identity surfaces.
   used SPARINGLY - one kicker/flourish per surface ("Your Library", "Day by day").
 - **Plaque labels**: Anton, small size, wide letter-spacing (10-12px), dark
   brown `#3a2a12` engraved on a brass gradient plate.
-- Body/UI text stays the platform default (Geist on web, SF Pro on iOS) -
+- Body/UI text stays the platform default (SF Pro on iOS) -
   the identity lives in display type and accents, never in data-dense UI.
 
 ## Motifs (in descending order of use)
@@ -79,5 +77,5 @@ tokens are for marketing/identity surfaces.
   CSS recipes (wood, light, glass, plaque, compartment) and the SVG silhouette
   shape library. Regenerate cards by editing CARDS_DEF and running
   `python3 generate_cards.py`.
-- **Web tokens/fonts**: `trophy-rooms-web/src/app/globals.css` (cabinet custom
-  properties) and `src/app/layout.tsx` (Anton + Yellowtail via next/font).
+- **Web**: the web no longer loads Anton or Yellowtail or defines cabinet
+  tokens. Web work follows `trophy-rooms-design`.

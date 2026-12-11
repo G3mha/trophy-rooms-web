@@ -33,7 +33,7 @@ function getEntityLabel(type: EntityType): string {
     case "bundle":
       return "Bundle";
     case "achievementSet":
-      return "Trophy List";
+      return "Trophy list";
     case "dlc":
       return "DLC";
   }
@@ -101,22 +101,22 @@ export function AdminFloatingToolbar() {
         return [
           {
             icon: <Pencil size={16} />,
-            label: "Edit Game",
+            label: "Edit game",
             onClick: () => setIsEditModalOpen(true),
           },
           {
             icon: <Copy size={16} />,
-            label: "Add to Platforms",
+            label: "Add to platforms",
             onClick: () => setIsCloneModalOpen(true),
           },
           {
             icon: <Trophy size={16} />,
-            label: "Manage Trophies",
+            label: "Manage trophies",
             onClick: handleManageAchievements,
           },
           {
             icon: <ExternalLink size={16} />,
-            label: "View in Admin",
+            label: "View in admin",
             onClick: handleViewInAdmin,
           },
           {
@@ -129,12 +129,12 @@ export function AdminFloatingToolbar() {
         return [
           {
             icon: <Pencil size={16} />,
-            label: "Edit Bundle",
+            label: "Edit bundle",
             onClick: handleViewInAdmin,
           },
           {
             icon: <ExternalLink size={16} />,
-            label: "View in Admin",
+            label: "View in admin",
             onClick: handleViewInAdmin,
           },
         ];
@@ -142,12 +142,12 @@ export function AdminFloatingToolbar() {
         return [
           {
             icon: <Pencil size={16} />,
-            label: "Edit List",
+            label: "Edit list",
             onClick: handleViewInAdmin,
           },
           {
             icon: <ExternalLink size={16} />,
-            label: "View in Admin",
+            label: "View in admin",
             onClick: handleViewInAdmin,
           },
         ];
@@ -230,7 +230,7 @@ export function AdminFloatingToolbar() {
             onOpenChange={setIsDeleteConfirmOpen}
             title={`Delete ${currentEntity.title}?`}
             description="This game and all its data will be permanently deleted."
-            confirmLabel="Delete Game"
+            confirmLabel="Delete game"
             loading={deleting}
             onConfirm={handleDelete}
           />

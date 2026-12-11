@@ -61,6 +61,7 @@ export default function AdminUsersPage() {
 
   const {
     data: usersData,
+    previousData: previousUsersData,
     loading: usersLoading,
     refetch: refetchUsers,
   } = useQuery(GET_USERS_ADMIN, {
@@ -84,13 +85,14 @@ export default function AdminUsersPage() {
     onError: (error) => toast.error(error.message || "Failed to update user role."),
   });
 
+  const shown = usersData ?? previousUsersData;
   const users =
-    usersData?.users?.edges?.map((e: { node: User }) => e.node) || [];
-  const pageInfo: PageInfo = usersData?.users?.pageInfo || {
+    shown?.users?.edges?.map((e: { node: User }) => e.node) || [];
+  const pageInfo: PageInfo = shown?.users?.pageInfo || {
     hasNextPage: false,
     endCursor: null,
   };
-  const totalCount = usersData?.users?.totalCount || 0;
+  const totalCount = shown?.users?.totalCount || 0;
   const totalPages = Math.ceil(totalCount / pageSize);
 
   const handlePageChange = useCallback(
@@ -124,7 +126,7 @@ export default function AdminUsersPage() {
     }
   };
 
-  if (usersLoading && users.length === 0) {
+  if (usersLoading && !shown) {
     return <PageSkeleton variant="rows" label="Loading users" />;
   }
 
@@ -197,7 +199,6 @@ export default function AdminUsersPage() {
           pageSize={pageSize}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
-          loading={usersLoading}
         />
       )}
     </div>

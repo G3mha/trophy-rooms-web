@@ -122,7 +122,11 @@ export default function AdminLayout({
   }, [sidebarOpen]);
 
   if (!isLoaded || meLoading) {
-    return <PageSkeleton variant="rows" label="Checking access" />;
+    return (
+      <PageShell className="py-10">
+        <PageSkeleton variant="rows" label="Checking access" />
+      </PageShell>
+    );
   }
 
   if (!isSignedIn) {
@@ -187,12 +191,23 @@ export default function AdminLayout({
               : "max-lg:hidden"
           )}
         >
-          <Link
-            href="/admin"
-            className="heading-display block rounded-sm text-[20px] text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-          >
-            Admin
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link
+              href="/admin"
+              className="heading-display block rounded-sm text-[20px] text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+            >
+              Admin
+            </Link>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="lg:hidden"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close menu"
+            >
+              <X size={20} />
+            </Button>
+          </div>
 
           <nav aria-label="Admin" className="mt-6 space-y-6">
             {adminLinks.map((group) => (
@@ -208,6 +223,7 @@ export default function AdminLayout({
                       <li key={link.href}>
                         <Link
                           href={link.href}
+                          onClick={() => setSidebarOpen(false)}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
                             "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg",
@@ -228,7 +244,7 @@ export default function AdminLayout({
           </nav>
         </aside>
 
-        <main className="min-w-0 py-8 lg:pl-10">{children}</main>
+        <div className="min-w-0 py-8 lg:pl-10">{children}</div>
       </div>
     </PageShell>
   );
