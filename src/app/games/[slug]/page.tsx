@@ -16,8 +16,6 @@ import { useRunTick } from "@/lib/use-run-tick";
 import {
   GameDetail,
   firstReleased,
-  runsOf,
-  trophyRun,
   type Copy,
   type GameDetailData,
   type Holder,
@@ -71,7 +69,11 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??
     runs.find((r) => r.release.id === release?.id && r.status !== "DROPPED");
 
-  const { data: listsData, error: listsError } = useQuery<{ release: ReleaseLists | null }>(GET_RELEASE_LISTS, {
+  const {
+    data: listsData,
+    error: listsError,
+    refetch: refetchLists,
+  } = useQuery<{ release: ReleaseLists | null }>(GET_RELEASE_LISTS, {
     variables: { id: release?.id },
     skip: !release || viewerPending,
   });
@@ -122,7 +124,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   };
 
   const { tick, pending } = useRunTick(run?.id);
-  const holderRunId = trophyRun(runsOf(runs, release?.id))?.id ?? null;
+  const holderRunId = listsData?.release?.myTrophy?.run?.id ?? null;
   const toggle = async (achievementId: string) => {
     // The first tick starts a run
     const runId = run?.id ?? (await startRun("PLAYING"));
@@ -182,7 +184,11 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           run={run}
           onSelectRun={setPickedRunId}
           onStartRun={startRun}
-          onRunDeleted={() => refetchHolders()}
+          // Deleting the run that holds the trophy moves it to another run or takes it
+          onRunDeleted={() => {
+            refetchHolders();
+            refetchLists();
+          }}
           onToggle={toggle}
           pending={pending}
           holders={holdersData?.game?.trophyHolders ?? []}

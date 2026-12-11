@@ -136,11 +136,19 @@ export const GET_GAME_PAGE = gql`
   ${RELEASE_FIELDS}
 `;
 
-// A release's lists the viewer can see; the gating ones are what its trophy asks for
+// A release's lists the viewer can see; the gating ones are what its trophy asks for.
+// myTrophy costs a query per release, so it's only ever asked of this one.
 export const GET_RELEASE_LISTS = gql`
   query ReleaseLists($id: ID!) {
     release(id: $id) {
       id
+      myTrophy {
+        id
+        earnedAt
+        run {
+          id
+        }
+      }
       gatingAchievementSets {
         id
       }

@@ -83,6 +83,8 @@ interface Achievement {
 }
 
 export interface ReleaseLists {
+  // The viewer's trophy for the release, on whichever run holds it; null signed out
+  myTrophy: { id: string; earnedAt: string; run: { id: string } | null } | null;
   gatingAchievementSets: { id: string }[];
   // The gating lists first
   achievementSets: { id: string; title: string; achievements: Achievement[] }[];
@@ -92,7 +94,6 @@ export interface Run {
   id: string;
   status: RunStatus;
   startedAt?: string | null;
-  completedAt?: string | null;
   release: { id: string; platform: Platform; edition: { name: string } };
   device?: Platform | null;
   method?: string | null;
@@ -128,15 +129,6 @@ const ascending = (a?: string | null, b?: string | null) => {
 /** The release that came out first; undated ones go last. */
 export const firstReleased = (releases: Release[]) =>
   [...releases].sort((a, b) => ascending(releasedOn(a), releasedOn(b)))[0];
-
-// shortcut: the server breaks a tie on completedAt by when a run was created,
-// which the API doesn't expose; ask for Run.holdsTrophy if ties show up.
-/** The run holding a release's trophy: the server gives it to the earliest run to reach 100%. */
-export function trophyRun<T extends { completedAt?: string | null }>(runsOfRelease: T[]): T | undefined {
-  return runsOfRelease
-    .filter((run) => run.completedAt)
-    .sort((a, b) => a.completedAt!.localeCompare(b.completedAt!))[0];
-}
 
 /**
  * One release's runs, oldest first, so a run keeps its "Run N": by start date,
@@ -307,9 +299,9 @@ export function GameDetail({
   const hasDescriptions = lists?.achievementSets.some((set) => set.achievements.some((a) => a.description));
 
   const releaseRuns = runsOf(runs, release?.id);
+  const myTrophy = lists?.myTrophy;
   // The trophy shows as this run's only when this run holds it
-  const holder = trophyRun(releaseRuns);
-  const runHoldsTrophy = Boolean(holder && holder.id === run?.id);
+  const runHoldsTrophy = Boolean(run && myTrophy?.run?.id === run.id);
   const showPlatinum = Boolean(platinum) || total > 0;
   const cover = release?.coverUrl ?? game.coverUrl;
   const platinumArt = platinum?.iconUrl ?? cover;
@@ -318,7 +310,7 @@ export function GameDetail({
   const platinumLine = !ticking
     ? total > 0 && "Earn every trophy"
     : runHoldsTrophy
-      ? `Earned ${shortDate(holder!.completedAt!)}`
+      ? `Earned ${shortDate(myTrophy!.earnedAt)}`
       : total > 0 && (left === 0 ? "All earned" : left === 1 ? "1 trophy to go" : `${left} trophies to go`);
 
   const tabs: FilterTab<Tab>[] = [
@@ -636,7 +628,8 @@ export function GameDetail({
                     r.device && (r.device.id !== r.release.platform.id || r.method !== "NATIVE")
                       ? `on ${r.device.name}${r.method ? `, ${METHODS[r.method] ?? r.method}` : ""}`
                       : null;
-                  const trophy = trophyRun(ofRelease)?.id === r.id && r.completedAt;
+                  // Only the selected release's trophy is loaded
+                  const trophy = myTrophy?.run?.id === r.id && myTrophy.earnedAt;
                   return (
                     <li key={r.id} className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
