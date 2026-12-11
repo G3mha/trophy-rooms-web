@@ -135,7 +135,7 @@ const ascending = (a?: string | null, b?: string | null) => {
 };
 
 /** The release that came out first; undated ones go last. */
-export const firstReleased = (releases: Release[]) =>
+export const firstReleased = <R extends Release>(releases: R[]): R | undefined =>
   [...releases].sort((a, b) => ascending(releasedOn(a), releasedOn(b)))[0];
 
 /**
@@ -168,6 +168,39 @@ const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring
 // As wide as its longest label, within the screen
 const pickerPopup = "w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]";
 const rowLink = cn("rounded-sm decoration-line-strong underline-offset-4 hover:underline", focusRing);
+
+/** Which of a release's runs, oldest first as runsOf gives them, the ticks go to */
+export function RunPicker({
+  runs,
+  run,
+  onSelect,
+  className,
+}: {
+  runs: Run[];
+  run?: Run;
+  onSelect: (runId: string) => void;
+  className?: string;
+}) {
+  return (
+    <Select value={run?.id ?? null} onValueChange={(id) => id && onSelect(id as string)}>
+      <SelectTrigger aria-label="Run" className={cn("w-auto max-w-full", className)}>
+        <SelectValue placeholder="Pick a run">
+          {(id: string) => {
+            const index = runs.findIndex((r) => r.id === id);
+            return index < 0 ? "Pick a run" : runLabel(runs[index], index + 1);
+          }}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
+        {runs.map((r, index) => (
+          <SelectItem key={r.id} value={r.id}>
+            {runLabel(r, index + 1)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 function Thumb({ src, title }: { src?: string | null; title: string }) {
   return (
@@ -418,23 +451,7 @@ export function GameDetail({
                 <p className="pt-6 text-sm text-fg-3">Couldn’t load your runs, so ticking is off. Try again in a moment.</p>
               )}
               {ticking && releaseRuns.length > 1 && (
-                <Select value={run?.id ?? null} onValueChange={(id) => id && onSelectRun(id as string)}>
-                  <SelectTrigger aria-label="Run" className="mt-4 w-auto max-w-full">
-                    <SelectValue placeholder="Pick a run">
-                      {(id: string) => {
-                        const index = releaseRuns.findIndex((r) => r.id === id);
-                        return index < 0 ? "Pick a run" : runLabel(releaseRuns[index], index + 1);
-                      }}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
-                    {releaseRuns.map((r, index) => (
-                      <SelectItem key={r.id} value={r.id}>
-                        {runLabel(r, index + 1)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <RunPicker runs={releaseRuns} run={run} onSelect={onSelectRun} className="mt-4" />
               )}
               {listsFailed ? (
                 <p className="py-6 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>

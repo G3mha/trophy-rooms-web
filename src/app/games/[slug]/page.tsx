@@ -1,19 +1,16 @@
 "use client";
 
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMutation, useQuery } from "@apollo/client";
-import { toast } from "sonner";
+import { useQuery } from "@apollo/client";
 import { Gamepad2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import { GET_GAME_HOLDERS, GET_GAME_PAGE, GET_GAME_RUNS, GET_MY_COPIES, GET_RELEASE_LISTS } from "@/graphql/queries";
-import { CREATE_RUN } from "@/graphql/mutations";
 import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/components";
-import type { RunStatus } from "@/components/RunStatusControl";
-import type { RunFields } from "@/components/RunDialog";
 import { gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
+import { useStartRun } from "@/lib/use-start-run";
 import {
   GameDetail,
   firstReleased,
@@ -23,10 +20,6 @@ import {
   type ReleaseLists,
   type Run,
 } from "./GameDetail";
-
-interface CreateRunData {
-  createRun: { success: boolean; run: Run | null; error: { message: string } | null };
-}
 
 export default function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -90,42 +83,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     copy.product.releases.some((r) => r.id === release?.id)
   );
 
-  const [createRun] = useMutation<CreateRunData>(CREATE_RUN, {
-    // The answer is the whole run, so it joins the list at the top, as myRuns orders it
-    update: (cache, { data: created }) => {
-      const newRun = created?.createRun.run;
-      if (!created?.createRun.success || !newRun) return;
-      cache.updateQuery<{ myRuns: Run[] }>({ query: GET_GAME_RUNS, variables: { gameId } }, (current) =>
-        current ? { myRuns: [newRun, ...current.myRuns] } : undefined
-      );
-    },
-  });
-  // A run of the selected release, by default on its own platform, which makes the method native
-  const createReleaseRun = async (fields: Partial<RunFields> & { status: RunStatus }) => {
-    if (!release) return undefined;
-    try {
-      const { data: created } = await createRun({
-        variables: { input: { releaseId: release.id, deviceId: release.platform.id, method: "NATIVE", ...fields } },
-      });
-      const id = created?.createRun.run?.id;
-      if (created?.createRun.success && id) {
-        setPickedRunId(id);
-        return id;
-      }
-      toast.error(created?.createRun.error?.message || "Couldn’t start a run.");
-    } catch (createError) {
-      toast.error((createError as Error).message || "Couldn’t start a run.");
-    }
-    return undefined;
-  };
-  // One start at a time: a tick, "Add to library" or the run dialog meanwhile get the same run
-  const starting = useRef<Promise<string | undefined>>(undefined);
-  const startRun = (fields: Partial<RunFields> & { status: RunStatus }) => {
-    starting.current ??= createReleaseRun(fields).finally(() => {
-      starting.current = undefined;
-    });
-    return starting.current;
-  };
+  const startRun = useStartRun(gameId, release, setPickedRunId);
 
   const { tick, pending } = useRunTick(run?.id);
   const holderRunId = listsData?.release?.myTrophy?.run?.id ?? null;
