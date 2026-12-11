@@ -89,9 +89,12 @@ interface Result {
   error: { message: string } | null;
 }
 
-/** "on PlayStation 2, backward compatible", only when the device isn't the release's own platform */
+/**
+ * "on PlayStation 2, backward compatible". Left out for the usual case, the
+ * release's own platform played natively, so it only says something new.
+ */
 export const playedOn = (run: { device?: Platform | null; method?: string | null; release: { platform: Platform } }) =>
-  run.device && run.device.id !== run.release.platform.id
+  run.device && (run.device.id !== run.release.platform.id || run.method !== "NATIVE")
     ? `on ${run.device.name}${run.method ? `, ${PLAY_METHODS[run.method as PlayMethod] ?? run.method}` : ""}`
     : null;
 

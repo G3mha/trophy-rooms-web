@@ -33,7 +33,7 @@ import {
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
-import { PLAY_METHODS, RunDialog, type PlayMethod, type RunFields } from "@/components/RunDialog";
+import { RunDialog, playedOn, type RunFields } from "@/components/RunDialog";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { dlcHref, gameHref, productHref, userHref } from "@/lib/links";
@@ -612,11 +612,7 @@ export function GameDetail({
                     const ofRelease = runsOf(runs, r.release.id);
                     const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(r) + 1}`;
                     const name = [r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(" · ");
-                    // Only worth saying when it isn't the release's own platform, played natively
-                    const elsewhere =
-                      r.device && (r.device.id !== r.release.platform.id || r.method !== "NATIVE")
-                        ? `on ${r.device.name}${r.method ? `, ${PLAY_METHODS[r.method as PlayMethod] ?? r.method}` : ""}`
-                        : null;
+                    const elsewhere = playedOn(r);
                     // Only the selected release's trophy is loaded
                     const trophy = myTrophy?.run?.id === r.id && myTrophy.earnedAt;
                     return (
