@@ -388,13 +388,18 @@ export default function JournalPage() {
               ))}
             </div>
             {dayChoice === "other" && (
-              <Input
-                type="date"
-                aria-label="Date played"
-                max={today}
-                value={customDate}
-                onChange={(e) => setCustomDate(e.target.value)}
-              />
+              <>
+                <label htmlFor="journal-date" className="text-sm text-fg-2">
+                  Date played
+                </label>
+                <Input
+                  id="journal-date"
+                  type="date"
+                  max={today}
+                  value={customDate}
+                  onChange={(e) => setCustomDate(e.target.value)}
+                />
+              </>
             )}
           </div>
 
