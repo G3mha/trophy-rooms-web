@@ -122,7 +122,11 @@ export default function AdminLayout({
   }, [sidebarOpen]);
 
   if (!isLoaded || meLoading) {
-    return <PageSkeleton variant="rows" label="Checking access" />;
+    return (
+      <PageShell className="py-10">
+        <PageSkeleton variant="rows" label="Checking access" />
+      </PageShell>
+    );
   }
 
   if (!isSignedIn) {
