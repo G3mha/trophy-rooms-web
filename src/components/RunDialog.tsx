@@ -184,6 +184,13 @@ export function RunDialog({
   const note = compatibility(devices.find((d) => d.id === device))?.note;
   const copies = (copiesData?.myCollection ?? []).filter((copy) => copy.product.releases.some((r) => r.id === releaseId));
   const planned = status === "BACKLOG";
+  // A new release starts over from its own platform; the old device, method and copy were picked for the old one
+  const pickRelease = (id: string) => {
+    setReleaseId(id);
+    setDeviceId(undefined);
+    setMethod(undefined);
+    setCopyId("");
+  };
 
   const [createRun] = useMutation<{ createRun: Result }>(CREATE_RUN, {
     // The library and journal list every run, so a new one joins at the top, as myRuns orders it
@@ -303,7 +310,7 @@ export function RunDialog({
                       onChange={(gameId) => {
                         const game = found.find((g) => g.id === gameId) ?? (gameId ? pickedGame : undefined);
                         setPickedGame(game);
-                        setReleaseId(game?.releases[0]?.id ?? "");
+                        pickRelease(game?.releases[0]?.id ?? "");
                       }}
                       onSearchChange={setSearch}
                       loading={gamesLoading || search.trim() !== term}
@@ -315,7 +322,7 @@ export function RunDialog({
                           id={`${id}-release`}
                           value={releaseId}
                           required
-                          onChange={(event) => setReleaseId(event.target.value)}
+                          onChange={(event) => pickRelease(event.target.value)}
                         >
                           {pickedGame.releases.length === 0 && <option value="">No releases yet</option>}
                           {pickedGame.releases.map((r) => (
