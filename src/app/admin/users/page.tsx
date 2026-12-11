@@ -97,7 +97,9 @@ export default function AdminUsersPage() {
 
   const handlePageChange = useCallback(
     (page: number) => {
-      if (page < 1 || page > totalPages) return;
+      // pageInfo still holds the previous page until the refetch lands, so a
+      // second press now would store a stale cursor
+      if (usersLoading || page < 1 || page > totalPages) return;
 
       if (page === currentPage + 1 && pageInfo.endCursor) {
         setCursors((prev) => new Map(prev).set(page, pageInfo.endCursor));
@@ -109,7 +111,7 @@ export default function AdminUsersPage() {
 
       setCurrentPage(page);
     },
-    [currentPage, pageInfo.endCursor, totalPages]
+    [currentPage, pageInfo.endCursor, totalPages, usersLoading]
   );
 
   const handlePageSizeChange = useCallback((size: number) => {
