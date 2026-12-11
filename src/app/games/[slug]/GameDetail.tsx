@@ -9,6 +9,7 @@ import {
   AppImage,
   Button,
   BuylistSelector,
+  CollectionSelector,
   EmptyState,
   ExpandableText,
   FilterEmpty,
@@ -640,19 +641,22 @@ export function GameDetail({
             </section>
           )}
 
-          {copies.length > 0 && (
+          {isSignedIn && release && (
             <section className="border-b border-line pb-6">
               <h2 className={blockLabel}>Your copies</h2>
-              <ul className="flex flex-col gap-2.5 text-sm">
-                {copies.map((copy) => (
-                  <li key={copy.id}>
-                    <Link href={productHref(copy.product.id)} className={cn(rowLink, "text-fg")}>
-                      {copy.product.name}
-                    </Link>
-                    <p className="text-fg-3">{productLine(copy.product)}</p>
-                  </li>
-                ))}
-              </ul>
+              {copies.length > 0 && (
+                <ul className="mb-4 flex flex-col gap-2.5 text-sm">
+                  {copies.map((copy) => (
+                    <li key={copy.id}>
+                      <Link href={productHref(copy.product.id)} className={cn(rowLink, "text-fg")}>
+                        {copy.product.name}
+                      </Link>
+                      <p className="text-fg-3">{productLine(copy.product)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <CollectionSelector releaseId={release.id} />
             </section>
           )}
 
