@@ -53,7 +53,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     releases.find((r) => r.id === releaseParam) ??
     releases.find((r) => r.id === pinnedId) ??
     releases.find((r) => r.id === runs[0]?.release.id) ??
-    firstReleased(releases);
+    firstReleased(releases, game?.editions);
   const releaseId = release?.id;
   useEffect(() => {
     if (gameId && releaseId && !viewerPending) {

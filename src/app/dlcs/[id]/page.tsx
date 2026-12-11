@@ -45,7 +45,13 @@ interface DlcData {
   type: "DLC" | "EXPANSION" | "FREE_UPDATE";
   description?: string | null;
   coverUrl?: string | null;
-  game: { id: string; slug: string; title: string; coverUrl?: string | null } | null;
+  game: {
+    id: string;
+    slug: string;
+    title: string;
+    coverUrl?: string | null;
+    editions: { id: string; isDefault?: boolean | null; releases: { id: string }[] }[];
+  } | null;
   // Sold for it, in an Edition that includes it, or linked by a list the viewer can see
   releases: DlcRelease[];
   achievementSets: { id: string; title: string; releases: { id: string }[]; achievements: Achievement[] }[];
@@ -89,7 +95,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
   const releases = dlc?.releases ?? [];
   // The release picked, else the one of the run updated last, else the first one out
   const lastPlayed = runs.find((r) => releases.some((x) => x.id === r.release.id))?.release.id;
-  const release = releases.find((r) => r.id === (pickedReleaseId ?? lastPlayed)) ?? firstReleased(releases);
+  const release = releases.find((r) => r.id === (pickedReleaseId ?? lastPlayed)) ?? firstReleased(releases, game?.editions);
   // The run picked, else the release's run updated last that isn't dropped
   const run =
     runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??

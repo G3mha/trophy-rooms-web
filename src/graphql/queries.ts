@@ -159,6 +159,7 @@ export const GET_GAME_PAGE = gql`
       editions {
         id
         name
+        isDefault
         includedDlcs {
           id
           name
@@ -273,6 +274,14 @@ export const GET_DLC_PAGE = gql`
         slug
         title
         coverUrl
+        # Which releases are the default Edition's, for the default release
+        editions {
+          id
+          isDefault
+          releases {
+            id
+          }
+        }
       }
       releases {
         ...ReleaseFields

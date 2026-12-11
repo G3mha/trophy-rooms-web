@@ -71,7 +71,13 @@ export interface GameDetailData {
   genre?: string | null;
   firstReleaseDate?: string | null;
   // The default edition first
-  editions: { id: string; name: string; includedDlcs: { id: string; name: string }[]; releases: Release[] }[];
+  editions: {
+    id: string;
+    name: string;
+    isDefault?: boolean | null;
+    includedDlcs: { id: string; name: string }[];
+    releases: Release[];
+  }[];
   dlcs: { id: string; name: string; coverUrl?: string | null }[];
   // fromGame is a remake of, or based on, toGame; this game is one of the two
   relations: { id: string; kind: "REMAKE_OF" | "BASED_ON"; fromGame: GameLink; toGame: GameLink }[];
@@ -134,9 +140,19 @@ const ascending = (a?: string | null, b?: string | null) => {
   return x < y ? -1 : x > y ? 1 : 0;
 };
 
-/** The release that came out first; undated ones go last. */
-export const firstReleased = <R extends Release>(releases: R[]): R | undefined =>
-  [...releases].sort((a, b) => ascending(releasedOn(a), releasedOn(b)))[0];
+/**
+ * The release that came out first; undated ones go last. Among releases out
+ * the same day, one of the game's default Edition, when editions are given.
+ */
+export const firstReleased = <R extends Release>(
+  releases: R[],
+  editions: { isDefault?: boolean | null; releases: { id: string }[] }[] = []
+): R | undefined => {
+  const preferred = new Set(editions.filter((e) => e.isDefault).flatMap((e) => e.releases.map((r) => r.id)));
+  return [...releases].sort(
+    (a, b) => ascending(releasedOn(a), releasedOn(b)) || Number(preferred.has(b.id)) - Number(preferred.has(a.id))
+  )[0];
+};
 
 /**
  * One release's runs, oldest first, so a run keeps its "Run N": by start date,
