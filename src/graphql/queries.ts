@@ -998,11 +998,8 @@ export const GLOBAL_SEARCH = gql`
         title
         coverUrl
         subtitle
+        gameSlug
       }
-      gameCount
-      bundleCount
-      dlcCount
-      totalCount
     }
   }
 `;

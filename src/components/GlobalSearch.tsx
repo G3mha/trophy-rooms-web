@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, useEffect, useId, useMemo, useRef } from "react";
+import { Fragment, useState, useEffect, useId, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useLazyQuery } from "@apollo/client";
 import { Search, Gamepad2, Package, Puzzle, X } from "lucide-react";
 import { GLOBAL_SEARCH } from "@/graphql/queries";
+import { dlcHref, gameHref, productHref } from "@/lib/links";
 import { AppImage } from "./AppImage";
 import { cn } from "@/lib/utils";
 
-type SearchResultType = "GAME" | "BUNDLE" | "DLC";
+type SearchResultType = "GAME" | "RELEASE" | "PRODUCT" | "DLC";
 
 interface SearchItem {
   id: string;
@@ -16,21 +17,22 @@ interface SearchItem {
   title: string;
   coverUrl?: string | null;
   subtitle?: string | null;
+  gameSlug?: string | null;
 }
 
-interface GlobalSearchResults {
-  items: SearchItem[];
-  gameCount: number;
-  bundleCount: number;
-  dlcCount: number;
-  totalCount: number;
-}
+// A release hit is a named edition of a game, so it lists with the games
+const GROUPS: { label: string; types: SearchResultType[] }[] = [
+  { label: "Games", types: ["GAME", "RELEASE"] },
+  { label: "Products", types: ["PRODUCT"] },
+  { label: "DLC", types: ["DLC"] },
+];
 
 function getResultIcon(type: SearchResultType) {
   switch (type) {
     case "GAME":
+    case "RELEASE":
       return <Gamepad2 size={16} />;
-    case "BUNDLE":
+    case "PRODUCT":
       return <Package size={16} />;
     case "DLC":
       return <Puzzle size={16} />;
@@ -40,22 +42,13 @@ function getResultIcon(type: SearchResultType) {
 function getResultHref(item: SearchItem): string {
   switch (item.type) {
     case "GAME":
-      return `/games/title/${item.id}`;
-    case "BUNDLE":
-      return `/bundles/${item.id}`;
+      return gameHref(item.gameSlug!);
+    case "RELEASE":
+      return gameHref(item.gameSlug!, item.id);
+    case "PRODUCT":
+      return productHref(item.id);
     case "DLC":
-      return `/dlcs/${item.id}`;
-  }
-}
-
-function getTypeLabel(type: SearchResultType): string {
-  switch (type) {
-    case "GAME":
-      return "Game";
-    case "BUNDLE":
-      return "Bundle";
-    case "DLC":
-      return "DLC";
+      return dlcHref(item.id);
   }
 }
 
@@ -67,7 +60,7 @@ interface GlobalSearchProps {
 }
 
 export function GlobalSearch({
-  placeholder = "Search games, DLCs, bundles...",
+  placeholder = "Search games, products, DLC...",
   className = "",
   variant = "hero",
   shortcut = false,
@@ -83,13 +76,18 @@ export function GlobalSearch({
   const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   const [search, { data, loading }] = useLazyQuery<{
-    globalSearch: GlobalSearchResults;
+    globalSearch: { items: SearchItem[] };
   }>(GLOBAL_SEARCH);
 
-  const results = useMemo(
-    () => data?.globalSearch?.items ?? [],
-    [data?.globalSearch?.items]
-  );
+  const groups = useMemo(() => {
+    const items = data?.globalSearch?.items ?? [];
+    return GROUPS.map((group) => ({
+      label: group.label,
+      items: items.filter((item) => group.types.includes(item.type)),
+    })).filter((group) => group.items.length > 0);
+  }, [data?.globalSearch?.items]);
+  // Arrow keys walk the results in the order they're shown, group by group
+  const results = useMemo(() => groups.flatMap((group) => group.items), [groups]);
 
   // Debounce search query
   useEffect(() => {
@@ -229,7 +227,7 @@ export function GlobalSearch({
           aria-expanded={listboxShown}
           aria-controls={listboxShown ? listboxId : undefined}
           aria-activedescendant={listboxShown && selectedIndex >= 0 ? optionId(selectedIndex) : undefined}
-          aria-label="Search games, DLCs and bundles"
+          aria-label="Search games, products and DLC"
           className={cn(
             "w-full border bg-transparent text-fg outline-none transition-colors duration-150 placeholder:text-fg-3 focus:border-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
             isHeader
@@ -278,48 +276,55 @@ export function GlobalSearch({
           )}
 
           {listboxShown && (
-            <ul id={listboxId} role="listbox" className="divide-y divide-line">
-              {results.map((item, index) => (
-                <li
-                  key={`${item.type}-${item.id}`}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={index === selectedIndex}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors duration-150",
-                    index === selectedIndex && "bg-white/5"
-                  )}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => handleSelect(item)}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                >
-                  <div className="size-8 shrink-0 overflow-hidden rounded-sm bg-bg">
-                    <AppImage
-                      src={item.coverUrl}
-                      alt=""
-                      fallback={
-                        <div className="flex size-8 items-center justify-center text-fg-3">
-                          {getResultIcon(item.type)}
-                        </div>
-                      }
-                    />
+            <div id={listboxId} role="listbox">
+              {groups.map((group) => (
+                <Fragment key={group.label}>
+                  <div id={`${listboxId}-${group.label}`} aria-hidden className="px-3 pb-1 pt-3 text-xs text-fg-3">
+                    {group.label}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-fg">{item.title}</span>
-                    {item.subtitle && (
-                      <span className="block truncate text-xs text-fg-3">
-                        {item.subtitle}
-                      </span>
-                    )}
-                  </div>
-                  {item.type !== "GAME" && (
-                    <span className="shrink-0 text-xs text-fg-3">
-                      {getTypeLabel(item.type)}
-                    </span>
-                  )}
-                </li>
+                  <ul role="group" aria-labelledby={`${listboxId}-${group.label}`} className="divide-y divide-line">
+                    {group.items.map((item) => {
+                      const index = results.indexOf(item);
+                      return (
+                        <li
+                          key={`${item.type}-${item.id}`}
+                          id={optionId(index)}
+                          role="option"
+                          aria-selected={index === selectedIndex}
+                          className={cn(
+                            "flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors duration-150",
+                            index === selectedIndex && "bg-white/5"
+                          )}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => handleSelect(item)}
+                          onMouseEnter={() => setSelectedIndex(index)}
+                        >
+                          <div className="size-8 shrink-0 overflow-hidden rounded-sm bg-bg">
+                            <AppImage
+                              src={item.coverUrl}
+                              alt=""
+                              fallback={
+                                <div className="flex size-8 items-center justify-center text-fg-3">
+                                  {getResultIcon(item.type)}
+                                </div>
+                              }
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="block truncate text-sm text-fg">{item.title}</span>
+                            {item.subtitle && (
+                              <span className="block truncate text-xs text-fg-3">
+                                {item.subtitle}
+                              </span>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Fragment>
               ))}
-            </ul>
+            </div>
           )}
         </div>
       )}
