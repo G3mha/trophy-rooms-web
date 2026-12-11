@@ -31,7 +31,9 @@ interface CreateRunData {
 export default function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const router = useRouter();
-  const releaseParam = useSearchParams().get("release");
+  const searchParams = useSearchParams();
+  const releaseParam = searchParams.get("release");
+  const runParam = searchParams.get("run");
   const { isLoaded, isSignedIn } = useAuth();
   const signedIn = Boolean(isSignedIn);
   const { setCurrentEntity, clearEntity } = useAdminMode();
@@ -65,9 +67,10 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
       setPinned((current) => (current?.gameId === gameId ? current : { gameId, releaseId }));
     }
   }, [gameId, releaseId, viewerPending]);
-  // The run picked in the switcher, else the release's run updated last that isn't dropped
+  // The run picked in the switcher, else ?run= when it's of this release, else the release's run updated last that isn't dropped
   const run =
     runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??
+    runs.find((r) => r.id === runParam && r.release.id === release?.id) ??
     runs.find((r) => r.release.id === release?.id && r.status !== "DROPPED");
 
   const {
