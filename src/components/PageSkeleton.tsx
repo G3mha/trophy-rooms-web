@@ -96,10 +96,12 @@ export function PageSkeleton({
             </div>
             <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-[52px] w-20" />
+                <Skeleton key={i} className="h-[53px] w-20" />
               ))}
             </div>
+            {/* The tier bar and its counts */}
             <Skeleton className="mt-6 h-1.5 max-w-md" />
+            <Skeleton className="mt-3 h-5 w-[220px] max-w-full" />
           </div>
           {[0, 1].map((row) => (
             <div key={row} className={coverGridClass}>
