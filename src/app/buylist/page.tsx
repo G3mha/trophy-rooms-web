@@ -147,7 +147,7 @@ export default function BuylistPage() {
 
   const handleShare = async () => {
     if (!publicUserId) {
-      toast.error("Unable to build your public buylist link right now.");
+      toast.error("Couldn’t make your buylist link. Try again in a moment.");
       return;
     }
 
@@ -158,7 +158,7 @@ export default function BuylistPage() {
       setTimeout(() => setCopiedLink(false), 2000);
       toast.success("Buylist link copied.");
     } catch {
-      toast.error("Failed to copy link.");
+      toast.error("Couldn’t copy the link.");
     }
   };
 

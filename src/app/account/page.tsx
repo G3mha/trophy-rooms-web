@@ -60,9 +60,9 @@ export default function AccountPage() {
     setUnblockingId(userId);
     try {
       const { data } = await unblockUser({ variables: { userId } });
-      if (!data?.unblockUser?.success) throw new Error(data?.unblockUser?.error?.message ?? "Couldn't unblock");
+      if (!data?.unblockUser?.success) throw new Error(data?.unblockUser?.error?.message ?? "Couldn’t unblock this person.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't unblock");
+      toast.error(err instanceof Error ? err.message : "Couldn’t unblock this person.");
     }
     setUnblockingId(null);
   };

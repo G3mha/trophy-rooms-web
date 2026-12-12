@@ -86,7 +86,7 @@ export default function PublicProfilePage({
               size="sm"
               className="self-start"
               loading={unblocking}
-              onClick={() => run(unblockUser, "Couldn't unblock this person")}
+              onClick={() => run(unblockUser, "Couldn’t unblock this person.")}
             >
               Unblock
             </Button>
@@ -183,7 +183,7 @@ export default function PublicProfilePage({
         loading={blocking}
         onOpenChange={(open) => !blocking && setConfirmingBlock(open)}
         onConfirm={async () => {
-          if (await run(blockUser, "Couldn't block this person")) setConfirmingBlock(false);
+          if (await run(blockUser, "Couldn’t block this person.")) setConfirmingBlock(false);
         }}
       />
     </PageShell>

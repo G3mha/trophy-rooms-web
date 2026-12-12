@@ -86,10 +86,10 @@ export function BuylistSelector({
         setSelectedPriority("MEDIUM");
         toast.success("Added to buylist.");
       } else {
-        toast.error(result.addToBuylist.error?.message || "Failed to add to buylist.");
+        toast.error(result.addToBuylist.error?.message || "Couldn’t add it to your buylist.");
       }
     },
-    onError: (error) => toast.error(error.message || "Failed to add to buylist."),
+    onError: (error) => toast.error(error.message || "Couldn’t add it to your buylist."),
   });
 
   const [removeFromBuylist, { loading: removing }] = useMutation<{ removeFromBuylist: MutationResult }>(
@@ -102,10 +102,10 @@ export function BuylistSelector({
           setIsOpen(false);
           toast.success("Removed from buylist.");
         } else {
-          toast.error(result.removeFromBuylist.error?.message || "Failed to remove from buylist.");
+          toast.error(result.removeFromBuylist.error?.message || "Couldn’t remove it from your buylist.");
         }
       },
-      onError: (error) => toast.error(error.message || "Failed to remove from buylist."),
+      onError: (error) => toast.error(error.message || "Couldn’t remove it from your buylist."),
     }
   );
 

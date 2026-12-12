@@ -71,7 +71,7 @@ export default function AdminUsersPage() {
       }
       toast.success("User role updated.");
     },
-    onError: (error) => toast.error(error.message || "Failed to update user role."),
+    onError: (error) => toast.error(error.message || "Couldn’t update the role."),
   });
 
   const [suspending, setSuspending] = useState<User>();

@@ -54,11 +54,11 @@ export function AdminFloatingToolbar() {
         setIsDeleteConfirmOpen(false);
         router.push("/games");
       } else {
-        toast.error(data?.deleteGame?.error?.message || "Failed to delete game.");
+        toast.error(data?.deleteGame?.error?.message || "Couldn’t delete the game.");
       }
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to delete game.");
+      toast.error(error.message || "Couldn’t delete the game.");
     },
   });
 
