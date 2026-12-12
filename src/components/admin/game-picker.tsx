@@ -77,5 +77,8 @@ export function useAdminParams() {
     const query = next.toString();
     return query ? `${pathname}?${query}` : pathname;
   };
-  return { params, href, go: (changes: Record<string, string | null | undefined>) => router.push(href(changes)) };
+  // replace swaps the history entry, for a change the Back button shouldn't undo
+  const go = (changes: Record<string, string | null | undefined>, replace = false) =>
+    replace ? router.replace(href(changes)) : router.push(href(changes));
+  return { params, href, go };
 }
