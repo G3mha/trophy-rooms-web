@@ -20,7 +20,7 @@ export default function AgeSuitability() {
         </section>
 
         <section>
-          <h2>What Trophy Rooms Is</h2>
+          <h2>What Trophy Rooms is</h2>
           <p>
             Trophy Rooms is a catalog and tracker for video game collections. You record
             which games you own, which you are playing, the condition of your physical
@@ -30,7 +30,7 @@ export default function AgeSuitability() {
         </section>
 
         <section>
-          <h2>About the Game Catalog</h2>
+          <h2>About the game catalog</h2>
           <p>
             The app searches a reference catalog of more than 28,000 video games. That
             catalog spans every age rating, so it includes titles rated
@@ -54,7 +54,7 @@ export default function AgeSuitability() {
         </section>
 
         <section>
-          <h2>Social Features</h2>
+          <h2>Social features</h2>
           <p>
             Trophy Rooms has a deliberately narrow social surface. Leaderboards and an
             activity feed show other users&apos; display names alongside the games they have
@@ -68,7 +68,7 @@ export default function AgeSuitability() {
         </section>
 
         <section>
-          <h2>Commerce and Advertising</h2>
+          <h2>Commerce and advertising</h2>
           <p>
             The app is free. There are no in-app purchases, no subscriptions, no
             advertising, and no third-party advertising or analytics SDKs. The

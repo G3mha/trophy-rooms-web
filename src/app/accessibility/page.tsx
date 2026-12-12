@@ -11,7 +11,7 @@ export default function Accessibility() {
   return (
     <LegalPage title="Accessibility" updated="August 20, 2026">
         <section>
-          <h2>Our Approach</h2>
+          <h2>Our approach</h2>
           <p>
             Trophy Rooms is built with SwiftUI and uses the system&apos;s own
             accessibility features rather than working around them. This page lists what
@@ -72,7 +72,7 @@ export default function Accessibility() {
         </section>
 
         <section>
-          <h2>Known Gaps</h2>
+          <h2>Known gaps</h2>
           <p>
             <strong>Labels on cover art.</strong> The small badges drawn over a game&apos;s
             cover — status, region, condition — scale with your text size but stop at a
@@ -87,7 +87,7 @@ export default function Accessibility() {
         </section>
 
         <section>
-          <h2>Reporting a Problem</h2>
+          <h2>Reporting a problem</h2>
           <p>
             If something in Trophy Rooms is difficult or impossible to use, we want to
             hear about it. Email us at{" "}

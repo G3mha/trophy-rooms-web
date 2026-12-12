@@ -11,7 +11,7 @@ export default function TermsOfService() {
   return (
     <LegalPage title="Terms of service" updated="December 12, 2026">
         <section>
-          <h2>1. Acceptance of Terms</h2>
+          <h2>1. Acceptance of terms</h2>
           <p>
             By accessing or using Trophy Rooms, you agree to be bound by these Terms of Service
             and all applicable laws and regulations. If you do not agree with any of these terms,
@@ -20,7 +20,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>2. Description of Service</h2>
+          <h2>2. Description of service</h2>
           <p>
             Trophy Rooms is a cross-platform trophy tracking service that allows users to:
           </p>
@@ -37,7 +37,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>3. User Accounts</h2>
+          <h2>3. User accounts</h2>
           <p>
             To access certain features of Trophy Rooms, you must create an account. You are
             responsible for:
@@ -55,7 +55,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>4. User Conduct</h2>
+          <h2>4. User conduct</h2>
           <p>
             When using Trophy Rooms, you agree not to:
           </p>
@@ -77,7 +77,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>5. Intellectual Property</h2>
+          <h2>5. Intellectual property</h2>
           <p>
             The Trophy Rooms service, including its original content, features, and functionality,
             is owned by Trophy Rooms and is protected by international copyright, trademark, and
@@ -91,7 +91,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>6. User Content</h2>
+          <h2>6. User content</h2>
           <p>
             You retain ownership of any content you submit to Trophy Rooms. By submitting content,
             you grant us a non-exclusive, worldwide, royalty-free license to use, display, and
@@ -118,7 +118,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>8. Limitation of Liability</h2>
+          <h2>8. Limitation of liability</h2>
           <p>
             To the maximum extent permitted by law, Trophy Rooms and its affiliates shall not
             be liable for any indirect, incidental, special, consequential, or punitive damages,
@@ -137,7 +137,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>10. Changes to Terms</h2>
+          <h2>10. Changes to terms</h2>
           <p>
             We reserve the right to modify these Terms of Service at any time. We will notify
             users of significant changes by posting a notice on the service or sending an email.
@@ -147,7 +147,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>11. Governing Law</h2>
+          <h2>11. Governing law</h2>
           <p>
             These Terms of Service shall be governed by and construed in accordance with the
             laws of the jurisdiction in which Trophy Rooms operates, without regard to conflict
@@ -156,7 +156,7 @@ export default function TermsOfService() {
         </section>
 
         <section>
-          <h2>12. Contact Us</h2>
+          <h2>12. Contact us</h2>
           <p>
             If you have any questions about these Terms of Service, please contact us at:{" "}
             <a href="mailto:legal@trophyrooms.app">
