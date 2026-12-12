@@ -50,7 +50,7 @@ export function AdminFloatingToolbar() {
   const [deleteGame, { loading: deleting }] = useMutation(DELETE_GAME, {
     onCompleted: (data) => {
       if (data?.deleteGame?.success) {
-        toast.success("Game deleted successfully.");
+        toast.success("Game deleted.");
         setIsDeleteConfirmOpen(false);
         router.push("/games");
       } else {

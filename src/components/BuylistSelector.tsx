@@ -84,7 +84,7 @@ export function BuylistSelector({
         setTargetPrice("");
         setNotes("");
         setSelectedPriority("MEDIUM");
-        toast.success("Added to buylist.");
+        toast.success("Added to your buylist.");
       } else {
         toast.error(result.addToBuylist.error?.message || "Couldn’t add it to your buylist.");
       }
@@ -100,7 +100,7 @@ export function BuylistSelector({
       onCompleted: (result) => {
         if (result.removeFromBuylist.success) {
           setIsOpen(false);
-          toast.success("Removed from buylist.");
+          toast.success("Removed from your buylist.");
         } else {
           toast.error(result.removeFromBuylist.error?.message || "Couldn’t remove it from your buylist.");
         }

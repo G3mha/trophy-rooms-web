@@ -40,15 +40,15 @@ interface Report {
 }
 
 // The simple actions per kind of item. Edit, Delete and Suspend are handled apart.
-const ACTIONS: Record<Target, { action: string; label: string }[]> = {
+const ACTIONS: Record<Target, { action: string; label: string; done: string }[]> = {
   USER: [
-    { action: "CLEAR_NAME", label: "Clear name" },
-    { action: "CLEAR_BIO", label: "Clear bio" },
-    { action: "REMOVE_AVATAR", label: "Remove avatar" },
-    { action: "REMOVE_SOCIAL_LINKS", label: "Remove social handles" },
+    { action: "CLEAR_NAME", label: "Clear name", done: "Name cleared." },
+    { action: "CLEAR_BIO", label: "Clear bio", done: "Bio cleared." },
+    { action: "REMOVE_AVATAR", label: "Remove avatar", done: "Avatar removed." },
+    { action: "REMOVE_SOCIAL_LINKS", label: "Remove social handles", done: "Social handles removed." },
   ],
-  PRODUCT: [{ action: "REMOVE_PRODUCT_PHOTOS", label: "Remove photos" }],
-  LIST: [{ action: "MAKE_LIST_PRIVATE", label: "Make private" }],
+  PRODUCT: [{ action: "REMOVE_PRODUCT_PHOTOS", label: "Remove photos", done: "Photos removed." }],
+  LIST: [{ action: "MAKE_LIST_PRIVATE", label: "Make private", done: "List made private." }],
 };
 
 function itemHref(group: Group) {
@@ -232,8 +232,8 @@ function ReportDetail({ group, href, onChanged }: { group: Group; href: string |
         <Button variant="secondary" size="sm" disabled={busy} onClick={() => act("DISMISS", "Dismissed.")}>
           Dismiss
         </Button>
-        {ACTIONS[group.target].map(({ action, label }) => (
-          <Button key={action} variant="secondary" size="sm" disabled={busy} onClick={() => act(action, `${label}: done.`)}>
+        {ACTIONS[group.target].map(({ action, label, done }) => (
+          <Button key={action} variant="secondary" size="sm" disabled={busy} onClick={() => act(action, done)}>
             {label}
           </Button>
         ))}
