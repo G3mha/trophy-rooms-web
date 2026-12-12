@@ -80,7 +80,7 @@ export default function GamesPage() {
       <CatalogHero
         title="Games"
         titleMeta={data && (totalGames === 1 ? "1 game" : `${totalGames.toLocaleString("en-US")} games`)}
-        action={isSignedIn && isAdmin ? <Button href="/games/new" size="sm">Add game</Button> : undefined}
+        action={isSignedIn && isAdmin ? <Button href="/admin/games?new" size="sm">Add game</Button> : undefined}
       />
 
       <CatalogFilterPanel
@@ -156,7 +156,7 @@ export default function GamesPage() {
                   Clear filters
                 </Button>
               ) : isSignedIn ? (
-                <Button href="/games/new">Add first game</Button>
+                <Button href="/admin/games?new">Add first game</Button>
               ) : (
                 <Button href="/sign-up">Sign up to add games</Button>
               )
