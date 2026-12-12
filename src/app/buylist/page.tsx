@@ -162,6 +162,8 @@ export default function BuylistPage() {
     }
   };
 
+  const showTabs = !error && (filtered || items.length > 0);
+
   return (
     <PageShell className="py-10">
       <CatalogHero
@@ -178,9 +180,10 @@ export default function BuylistPage() {
             ? [{ icon: <DollarSign size={16} />, label: `$${stats.totalTargetCost.toFixed(2)} in target prices` }]
             : []
         }
+        divider={!showTabs}
       />
 
-      {!error && (filtered || items.length > 0) && (
+      {showTabs && (
         <div className="mb-6 flex flex-wrap gap-x-8 border-b border-line">
           <FilterTabs
             tabs={priorityTabs}

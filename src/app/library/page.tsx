@@ -75,6 +75,7 @@ export default function LibraryPage() {
       <CatalogHero
         title="My library"
         titleMeta={error ? undefined : runs.length === 1 ? "1 run" : `${runs.length} runs`}
+        divider={Boolean(error)}
       />
 
       {/* Without the runs, every count would read 0 */}

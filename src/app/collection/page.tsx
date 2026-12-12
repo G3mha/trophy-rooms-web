@@ -85,6 +85,7 @@ export default function CollectionPage() {
         title="My collection"
         titleMeta={copies.length > 0 ? copiesLabel(copies.length) : undefined}
         action={copies.length > 0 ? <CollectionSelector compact /> : undefined}
+        divider={copies.length === 0}
       />
 
       {copies.length > 0 && (

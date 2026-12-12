@@ -110,7 +110,7 @@ export default function LeaderboardsPage() {
 
   return (
     <PageShell className="py-10">
-      <CatalogHero title="Leaderboards" />
+      <CatalogHero title="Leaderboards" divider={false} />
 
       <FilterTabs label="Board" className="mb-2" tabs={TABS} value={activeTab} onChange={setActiveTab} />
 

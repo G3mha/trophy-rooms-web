@@ -59,7 +59,7 @@ export default function ActivityPage() {
 
   return (
     <PageShell className="py-10">
-      <CatalogHero title="Activity feed" />
+      <CatalogHero title="Activity feed" divider={false} />
 
       <FilterTabs
         label="Show"
