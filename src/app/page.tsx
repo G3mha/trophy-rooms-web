@@ -8,6 +8,7 @@ import { AppImage, Button, GlobalSearch, PageShell, PlatformIcon, Skeleton } fro
 import { CoverWall, type WallCover } from "@/components/home/CoverWall";
 import { PopularShelf, type PopularGame } from "@/components/home/PopularShelf";
 import { RecentPlatinums, type RecentPlatinum } from "@/components/home/RecentPlatinums";
+import { RotatingWord } from "@/components/home/RotatingWord";
 
 interface GameNode {
   id: string;
@@ -86,7 +87,11 @@ export default function HomePage() {
     <>
       <PageShell className="grid items-center gap-16 pb-16 pt-[72px] lg:grid-cols-[1fr_520px]">
         <div>
-          <h1 className="heading-display text-[36px] sm:text-[60px]">Every game you own, in one place.</h1>
+          <h1 className="heading-display text-[36px] sm:text-[60px]">
+            Every <RotatingWord />
+            <br />
+            you own, in one place.
+          </h1>
           <div className="mt-5 flex items-center gap-2.5">
             {HERO_PLATFORMS.map(({ slug, name }) => (
               <PlatformIcon key={slug} slug={slug} name={name} className="size-6" />
