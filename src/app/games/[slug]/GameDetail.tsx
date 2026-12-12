@@ -449,8 +449,8 @@ export function GameDetail({
                     </>
                   )}
                   {extraSets.length > 0 && (
-                    <div className="mt-10">
-                      <h2 className="mb-3 text-[15px] font-medium">Extra lists</h2>
+                    <div className="mt-5">
+                      <h2 className={blockLabel}>Extra lists</h2>
                       {extraSets.map((set) => (
                         <TrophySet
                           key={set.id}
