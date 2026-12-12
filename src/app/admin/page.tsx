@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
-import {
-  GET_PLATFORMS,
-  GET_GAMES_ADMIN,
-  GET_ACHIEVEMENT_SETS_ADMIN,
-  GET_USERS_ADMIN,
-  GET_BUNDLES,
-} from "@/graphql/admin_queries";
+import { GET_PLATFORMS, GET_GAMES_ADMIN, GET_USERS_ADMIN } from "@/graphql/admin_queries";
 import { Gamepad, Layers, Trophy, Star, Users, Puzzle, Package } from "lucide-react";
 import { Skeleton, CatalogHero } from "@/components";
 
@@ -17,21 +11,20 @@ export default function AdminDashboardPage() {
   const { data: gamesData, loading: gamesLoading } = useQuery(GET_GAMES_ADMIN, {
     variables: { first: 1 },
   });
-  const { data: setsData, loading: setsLoading } = useQuery(GET_ACHIEVEMENT_SETS_ADMIN);
   const { data: usersData, loading: usersLoading } = useQuery(GET_USERS_ADMIN, {
     variables: { first: 1 },
   });
-  const { data: bundlesData, loading: bundlesLoading } = useQuery(GET_BUNDLES);
 
-  // Game versions, trophies and DLCs have no count query here, so no count.
+  // Only platforms, games and users have a count the API gives. A count that
+  // failed to load shows nothing rather than 0.
   const areas = [
-    { label: "Platforms", href: "/admin/platforms", icon: Gamepad, count: platformsData?.platforms?.length || 0, loading: platformsLoading },
-    { label: "Games", href: "/admin/games", icon: Layers, count: gamesData?.games?.totalCount || 0, loading: gamesLoading },
-    { label: "Trophy lists", href: "/admin/trophy-lists", icon: Trophy, count: setsData?.achievementSets?.length || 0, loading: setsLoading },
+    { label: "Platforms", href: "/admin/platforms", icon: Gamepad, count: platformsData?.platforms?.length, loading: platformsLoading },
+    { label: "Games", href: "/admin/games", icon: Layers, count: gamesData?.games?.totalCount, loading: gamesLoading },
+    { label: "Trophy lists", href: "/admin/trophy-lists", icon: Trophy },
     { label: "Trophies", href: "/admin/trophies", icon: Star },
     { label: "DLCs and expansions", href: "/admin/dlcs", icon: Puzzle },
-    { label: "Bundles", href: "/admin/bundles", icon: Package, count: bundlesData?.bundles?.length || 0, loading: bundlesLoading },
-    { label: "Users and roles", href: "/admin/users", icon: Users, count: usersData?.users?.totalCount || 0, loading: usersLoading },
+    { label: "Bundles", href: "/admin/bundles", icon: Package },
+    { label: "Users and roles", href: "/admin/users", icon: Users, count: usersData?.users?.totalCount, loading: usersLoading },
   ];
 
   return (
@@ -48,7 +41,7 @@ export default function AdminDashboardPage() {
               <span className="min-w-0 flex-1">{label}</span>
               {loading ? (
                 <Skeleton className="h-3.5 w-8" />
-              ) : count !== undefined ? (
+              ) : count != null ? (
                 <span className="tabular-nums text-fg-3">{count.toLocaleString()}</span>
               ) : null}
             </Link>
