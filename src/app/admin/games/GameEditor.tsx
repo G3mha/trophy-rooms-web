@@ -457,7 +457,7 @@ function Relations({ game, onChanged }: { game: AdminGame; onChanged: () => void
           ))}
         </ul>
       )}
-      <div className="grid items-end gap-3 sm:grid-cols-[200px_1fr_auto]">
+      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[200px_minmax(0,1fr)_auto]">
         <FormField label="This game is" htmlFor="relation-kind">
           <CatalogSelectField id="relation-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
             {Object.entries(RELATION_KINDS).map(([value, label]) => (
