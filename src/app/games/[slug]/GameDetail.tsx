@@ -24,6 +24,7 @@ import {
   UserAvatar,
   notPlatinum,
   reportableId,
+  ReportListButton,
   showsUnderFilter,
   sortTrophies,
   type FilterTab,
@@ -425,6 +426,11 @@ export function GameDetail({
                     // The API returns each list sorted by title; there's no stored list order
                     sortLabel="A to Z"
                   />
+                  {isSignedIn &&
+                    gatingSets.map((set) => {
+                      const id = reportableId(set);
+                      return id && <ReportListButton key={id} id={id} label={`Report ${set.title}`} />;
+                    })}
                   {total > 0 && (
                     <>
                       {visibleTrophies.length > 0 ? (

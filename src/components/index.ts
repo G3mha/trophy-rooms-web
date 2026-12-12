@@ -41,6 +41,7 @@ export {
   showsUnderFilter,
   notPlatinum,
   reportableId,
+  ReportListButton,
   sortByTier,
   sortTrophies,
   type TrophyFilter,

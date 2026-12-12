@@ -133,6 +133,19 @@ interface TrophySetProps<T extends Trophy> {
   reportId?: string;
 }
 
+export function ReportListButton({ id, label = "Report list" }: { id: string; label?: string }) {
+  const [reporting, setReporting] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={() => setReporting(true)}>
+        <Flag size={16} aria-hidden />
+        {label}
+      </Button>
+      <ReportDialog target="LIST" targetId={id} open={reporting} onOpenChange={setReporting} />
+    </>
+  );
+}
+
 // One trophy list, folded behind its name and count
 export function TrophySet<T extends Trophy>({
   title,
@@ -146,7 +159,6 @@ export function TrophySet<T extends Trophy>({
   reportId,
 }: TrophySetProps<T>) {
   const { isSignedIn: viewerSignedIn } = useAuth();
-  const [reporting, setReporting] = useState(false);
   const counted = achievements.filter(notPlatinum);
   const visible = sortTrophies(achievements, sort).filter((a) => showsUnderFilter(filter, a));
   return (
@@ -171,11 +183,7 @@ export function TrophySet<T extends Trophy>({
       <div className="pb-4">
         {reportId && viewerSignedIn && (
           <div className="pb-2">
-            <Button variant="ghost" size="sm" onClick={() => setReporting(true)}>
-              <Flag size={16} aria-hidden />
-              Report list
-            </Button>
-            <ReportDialog target="LIST" targetId={reportId} open={reporting} onOpenChange={setReporting} />
+            <ReportListButton id={reportId} />
           </div>
         )}
         {visible.length > 0 ? (
