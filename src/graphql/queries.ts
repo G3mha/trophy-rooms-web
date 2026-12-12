@@ -811,6 +811,7 @@ export const GET_USER = gql`
   query GetUser($id: ID!) {
     user(id: $id) {
       ...ProfileFields
+      isBlockedByMe
       createdAt
       trophyCount
       achievementCount
@@ -1070,3 +1071,24 @@ export const GET_MY_PLAY_JOURNAL = gql`
   ${PLAYED_RELEASE_FIELDS}
 `;
 
+
+// The viewer's suspension, for the banner
+export const GET_MY_SUSPENSION = gql`
+  query GetMySuspension {
+    me {
+      id
+      suspendedAt
+      suspensionReason
+    }
+  }
+`;
+
+export const GET_MY_BLOCKED_USERS = gql`
+  query GetMyBlockedUsers {
+    myBlockedUsers {
+      id
+      name
+      avatarUrl
+    }
+  }
+`;

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Trophy, Share2, Pencil } from "lucide-react";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { SOCIAL_NETWORKS, socialLabel, type SocialLink } from "@/lib/profile";
@@ -28,6 +29,8 @@ interface ProfileHeaderProps {
   avatarUrl?: string | null;
   bio?: string | null;
   socialLinks?: SocialLink[];
+  // Beside the name on someone else's profile, e.g. the more menu
+  actions?: ReactNode;
 }
 
 const linkClass =
@@ -46,6 +49,7 @@ export function ProfileHeader({
   avatarUrl,
   bio,
   socialLinks = [],
+  actions,
 }: ProfileHeaderProps) {
   const networkOrder = SOCIAL_NETWORKS.map((n) => n.network as string);
   const sortedLinks = [...socialLinks].sort(
@@ -113,6 +117,7 @@ export function ProfileHeader({
               )}
             </div>
           )}
+          {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
         </div>
       </div>
 

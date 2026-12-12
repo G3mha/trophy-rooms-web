@@ -3,7 +3,7 @@
 import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
-import { Package, Pencil } from "lucide-react";
+import { Flag, Package, Pencil } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { GET_ME, GET_MY_COPIES, GET_PRODUCT } from "@/graphql/queries";
 import {
@@ -16,6 +16,7 @@ import {
   QueryState,
   SectionHeading,
 } from "@/components";
+import { ReportDialog } from "@/components/ReportDialog";
 import { AddCopyFlow, type Copy } from "@/components/AddCopyFlow";
 import { CardCover, cardLinkClass, cardSubClass, cardTitleClass, coverGridClass } from "@/components/CardCover";
 import { ProductForm, type EditableProduct } from "@/components/ProductForm";
@@ -61,6 +62,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   const [editingProduct, setEditingProduct] = useState(false);
   const [productSaving, setProductSaving] = useState(false);
   const [editingCopy, setEditingCopy] = useState<Copy>();
+  const [reporting, setReporting] = useState(false);
   // Where focus goes after a removal takes the copy it came from: the next copy's edit button, else this column
   const asideRef = useRef<HTMLElement>(null);
 
@@ -139,6 +141,12 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                   <Button variant="secondary" size="sm" onClick={() => setEditingProduct(true)}>
                     <Pencil size={16} />
                     Edit product
+                  </Button>
+                )}
+                {me && product.createdBy?.id !== me.id && (
+                  <Button variant="ghost" size="sm" onClick={() => setReporting(true)}>
+                    <Flag size={16} aria-hidden />
+                    Report
                   </Button>
                 )}
               </div>
@@ -244,6 +252,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 </DialogContent>
               </Dialog>
             )}
+            <ReportDialog target="PRODUCT" targetId={product.id} open={reporting} onOpenChange={setReporting} />
             {editingCopy && (
               <AddCopyFlow copy={editingCopy} onDone={() => setEditingCopy(undefined)} focusAfterRemove={asideRef} />
             )}

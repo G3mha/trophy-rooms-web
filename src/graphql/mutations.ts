@@ -290,3 +290,38 @@ export const SET_PROFILE_SHOWCASE = gql`
   }
   ${PROFILE_FRAGMENT}
 `;
+
+export const REPORT_CONTENT = gql`
+  mutation ReportContent($input: ReportContentInput!) {
+    reportContent(input: $input) {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+export const BLOCK_USER = gql`
+  mutation BlockUser($userId: ID!) {
+    blockUser(userId: $userId) {
+      success
+      error {
+        message
+      }
+    }
+  }
+`;
+
+export const UNBLOCK_USER = gql`
+  mutation UnblockUser($userId: ID!) {
+    unblockUser(userId: $userId) {
+      success
+      error {
+        message
+      }
+    }
+  }
+`;

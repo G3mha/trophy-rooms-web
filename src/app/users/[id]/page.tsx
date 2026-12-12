@@ -1,9 +1,16 @@
 "use client";
 
-import { use } from "react";
-import { useQuery } from "@apollo/client";
-import { User } from "lucide-react";
-import { GET_USER, GET_USER_RUNS, GET_USER_TROPHIES } from "@/graphql/queries";
+import { use, useState } from "react";
+import { useMutation, useQuery } from "@apollo/client";
+import { Ellipsis, User } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/lib/auth";
+import { getDisplayName } from "@/lib/avatar-utils";
+import { BLOCK_USER, GET_ME, GET_MY_BLOCKED_USERS, GET_USER, GET_USER_RUNS, GET_USER_TROPHIES, UNBLOCK_USER } from "@/graphql";
+import { AdminConfirmDialog } from "@/components/admin";
+import { ReportDialog } from "@/components/ReportDialog";
+import { UserAvatar } from "@/components/UserAvatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   PageShell,
   PageSkeleton,
@@ -33,7 +40,62 @@ export default function PublicProfilePage({
     variables: { userId: id, status: "PLAYING", first: 100 },
   });
 
+  const { isSignedIn } = useAuth();
+  const { data: meData } = useQuery<{ me: { id: string } | null }>(GET_ME, { skip: !isSignedIn });
+  const [reporting, setReporting] = useState(false);
+  const [confirmingBlock, setConfirmingBlock] = useState(false);
+  const refetchQueries = [{ query: GET_USER, variables: { id } }, { query: GET_MY_BLOCKED_USERS }];
+  const [blockUser, { loading: blocking }] = useMutation(BLOCK_USER, { refetchQueries });
+  const [unblockUser, { loading: unblocking }] = useMutation(UNBLOCK_USER, { refetchQueries });
+
+  const run = async (
+    action: typeof blockUser,
+    fallback: string,
+  ) => {
+    try {
+      const { data } = await action({ variables: { userId: id } });
+      const result = data?.blockUser ?? data?.unblockUser;
+      if (!result?.success) throw new Error(result?.error?.message ?? fallback);
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : fallback);
+      return false;
+    }
+  };
+
   const queries = [user, trophies, runs];
+
+  // A person the viewer blocked: only their name, picture and Unblock
+  if (user.data?.user?.isBlockedByMe) {
+    const blocked = user.data.user;
+    return (
+      <PageShell className="py-10">
+        <section aria-label="Profile" className="flex items-center gap-4 border-b border-line pb-8 sm:gap-6">
+          <UserAvatar
+            name={blocked.name}
+            userId={id}
+            avatarUrl={blocked.avatarUrl}
+            className="size-16 text-2xl sm:size-[88px]"
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <h1 className="heading-display text-[32px] break-words sm:text-[40px]">
+              {getDisplayName(blocked.name, id)}
+            </h1>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="self-start"
+              loading={unblocking}
+              onClick={() => run(unblockUser, "Couldn't unblock this person")}
+            >
+              Unblock
+            </Button>
+          </div>
+        </section>
+      </PageShell>
+    );
+  }
+
   if (queries.some((query) => query.loading && !query.data)) {
     return (
       <PageShell className="py-10">
@@ -87,6 +149,23 @@ export default function PublicProfilePage({
           avatarUrl={profile.avatarUrl}
           bio={profile.bio}
           socialLinks={profile.socialLinks}
+          actions={
+            isSignedIn && meData?.me && meData.me.id !== id ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button variant="secondary" size="icon" className="h-9 w-9" aria-label="More options">
+                      <Ellipsis size={16} aria-hidden />
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setReporting(true)}>Report</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setConfirmingBlock(true)}>Block</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : undefined
+          }
         />
         <ProfileShowcases profile={profile} />
         <ProfileGames
@@ -95,6 +174,18 @@ export default function PublicProfilePage({
           isOwnProfile={false}
         />
       </div>
+      <ReportDialog target="USER" targetId={id} open={reporting} onOpenChange={setReporting} />
+      <AdminConfirmDialog
+        open={confirmingBlock}
+        title={`Block ${getDisplayName(profile.name, id)}?`}
+        description="You won't see each other's profiles or activity."
+        confirmLabel="Block"
+        loading={blocking}
+        onOpenChange={(open) => !blocking && setConfirmingBlock(open)}
+        onConfirm={async () => {
+          if (await run(blockUser, "Couldn't block this person")) setConfirmingBlock(false);
+        }}
+      />
     </PageShell>
   );
 }
