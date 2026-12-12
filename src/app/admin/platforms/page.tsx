@@ -15,7 +15,7 @@ import {
 } from "@/graphql/admin_mutations";
 import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { LAUNCH_REGIONS, PLATFORM_KINDS, fromDateInput, toDateInput } from "@/components/admin/labels";
 import { PLAY_METHODS } from "@/components/RunDialog";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -52,9 +52,11 @@ export default function AdminPlatformsPage() {
   const [deleting, setDeleting] = useState<Platform>();
   const [expanded, setExpanded] = useState<string>();
   const [deletePlatform, { loading: removing }] = useMutation(DELETE_PLATFORM);
+  const focus = useFocusAfterRemove();
 
   const remove = async (platform: Platform) => {
     if (await catalogWrite(deletePlatform({ variables: { id: platform.id } }), `Deleted ${platform.name}.`)) {
+      focus.removed();
       setDeleting(undefined);
       refetch();
     }
@@ -73,64 +75,66 @@ export default function AdminPlatformsPage() {
         }
       />
 
-      <QueryState
-        isLoading={loading && !data}
-        skeleton={<PageSkeleton variant="rows" label="Loading platforms" header={false} />}
-        error={error}
-        errorTitle="Couldn’t load the platforms"
-        errorAction={
-          <Button variant="secondary" onClick={() => refetch()}>
-            Try again
-          </Button>
-        }
-        isEmpty={platforms.length === 0}
-        emptyState={<EmptyState icon={<Gamepad />} title="No platforms yet" />}
-      >
-        <ul className="divide-y divide-line border-y border-line">
-          {platforms.map((platform) => {
-            const open = expanded === platform.id;
-            return (
-              <li key={platform.id} className="py-3">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={`platform-${platform.id}`}
-                    onClick={() => setExpanded(open ? undefined : platform.id)}
-                    className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                  >
-                    {open ? (
-                      <ChevronDown size={16} className="shrink-0 text-fg-3" />
-                    ) : (
-                      <ChevronRight size={16} className="shrink-0 text-fg-3" />
-                    )}
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium text-fg">{platform.name}</span>
-                      <span className="block text-[13px] text-fg-3">
-                        {[PLATFORM_KINDS[platform.kind], !platform.hasReleases && "Plays other platforms’ releases"]
-                          .filter(Boolean)
-                          .join(" · ")}
+      <div ref={focus.target} tabIndex={-1} className="outline-none">
+        <QueryState
+          isLoading={loading && !data}
+          skeleton={<PageSkeleton variant="rows" label="Loading platforms" header={false} />}
+          error={error}
+          errorTitle="Couldn’t load the platforms"
+          errorAction={
+            <Button variant="secondary" onClick={() => refetch()}>
+              Try again
+            </Button>
+          }
+          isEmpty={platforms.length === 0}
+          emptyState={<EmptyState icon={<Gamepad />} title="No platforms yet" />}
+        >
+          <ul className="divide-y divide-line border-y border-line">
+            {platforms.map((platform) => {
+              const open = expanded === platform.id;
+              return (
+                <li key={platform.id} className="py-3">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={`platform-${platform.id}`}
+                      onClick={() => setExpanded(open ? undefined : platform.id)}
+                      className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                    >
+                      {open ? (
+                        <ChevronDown size={16} className="shrink-0 text-fg-3" />
+                      ) : (
+                        <ChevronRight size={16} className="shrink-0 text-fg-3" />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium text-fg">{platform.name}</span>
+                        <span className="block text-[13px] text-fg-3">
+                          {[PLATFORM_KINDS[platform.kind], !platform.hasReleases && "Plays other platforms’ releases"]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Edit ${platform.name}`} onClick={() => setEditing(platform)}>
-                    <Pencil size={16} />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${platform.name}`} onClick={() => setDeleting(platform)}>
-                    <Trash2 size={16} />
-                  </Button>
-                </div>
-                {open && (
-                  <div id={`platform-${platform.id}`} className="mt-4 grid gap-8 pb-2 pl-6 md:grid-cols-2">
-                    <LaunchDates platform={platform} onChanged={refetch} />
-                    <Compatibility platform={platform} platforms={platforms} onChanged={refetch} />
+                    </button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Edit ${platform.name}`} onClick={() => setEditing(platform)}>
+                      <Pencil size={16} />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Delete ${platform.name}`} onClick={() => setDeleting(platform)}>
+                      <Trash2 size={16} />
+                    </Button>
                   </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </QueryState>
+                  {open && (
+                    <div id={`platform-${platform.id}`} className="mt-4 grid gap-8 pb-2 pl-6 md:grid-cols-2">
+                      <LaunchDates platform={platform} onChanged={refetch} />
+                      <Compatibility platform={platform} platforms={platforms} onChanged={refetch} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </QueryState>
+      </div>
 
       {editing && (
         <PlatformDialog
@@ -148,6 +152,7 @@ export default function AdminPlatformsPage() {
           confirmLabel="Delete platform"
           loading={removing}
           onConfirm={() => remove(deleting)}
+          finalFocus={focus.finalFocus}
         />
       )}
     </div>
@@ -229,6 +234,17 @@ function LaunchDates({ platform, onChanged }: { platform: Platform; onChanged: (
   const [busy, setBusy] = useState(false);
   const [createLaunch] = useMutation(CREATE_PLATFORM_RELEASE);
   const picked = free.includes(region) ? region : free[0];
+  const [deleting, setDeleting] = useState<LaunchDate>();
+  const [deleteLaunch, { loading: removing }] = useMutation(DELETE_PLATFORM_RELEASE);
+  const focus = useFocusAfterRemove<HTMLElement>();
+
+  const remove = async (launch: LaunchDate) => {
+    if (await catalogWrite(deleteLaunch({ variables: { id: launch.id } }))) {
+      focus.removed();
+      setDeleting(undefined);
+      onChanged();
+    }
+  };
 
   const add = async () => {
     setBusy(true);
@@ -243,12 +259,18 @@ function LaunchDates({ platform, onChanged }: { platform: Platform; onChanged: (
   };
 
   return (
-    <section>
+    <section ref={focus.target} tabIndex={-1} className="outline-none">
       <h3 className={blockLabel}>Launch dates</h3>
       {platform.launchDates.length > 0 && (
         <ul className="divide-y divide-line">
           {platform.launchDates.map((launch) => (
-            <LaunchDateRow key={launch.id} launch={launch} platformName={platform.name} onChanged={onChanged} />
+            <LaunchDateRow
+              key={launch.id}
+              launch={launch}
+              platformName={platform.name}
+              onChanged={onChanged}
+              onDelete={() => setDeleting(launch)}
+            />
           ))}
         </ul>
       )}
@@ -275,20 +297,41 @@ function LaunchDates({ platform, onChanged }: { platform: Platform; onChanged: (
           </Button>
         </div>
       )}
+      {deleting && (
+        <AdminConfirmDialog
+          open
+          onOpenChange={(open) => !open && setDeleting(undefined)}
+          title={`Delete the ${LAUNCH_REGIONS[deleting.region] ?? deleting.region} launch date?`}
+          description={`${platform.name} launched there on ${formatReleaseDate(deleting.date)}. Its other launch dates stay.`}
+          confirmLabel="Delete date"
+          loading={removing}
+          onConfirm={() => remove(deleting)}
+          finalFocus={focus.finalFocus}
+        />
+      )}
     </section>
   );
 }
 
-function LaunchDateRow({ launch, platformName, onChanged }: { launch: LaunchDate; platformName: string; onChanged: () => void }) {
+function LaunchDateRow({
+  launch,
+  platformName,
+  onChanged,
+  onDelete,
+}: {
+  launch: LaunchDate;
+  platformName: string;
+  onChanged: () => void;
+  onDelete: () => void;
+}) {
   const [date, setDate] = useState(toDateInput(launch.date));
   const [busy, setBusy] = useState(false);
   const [updateLaunch] = useMutation(UPDATE_PLATFORM_RELEASE);
-  const [deleteLaunch] = useMutation(DELETE_PLATFORM_RELEASE);
   const region = LAUNCH_REGIONS[launch.region] ?? launch.region;
 
-  const run = async (write: () => ReturnType<typeof updateLaunch>) => {
+  const save = async () => {
     setBusy(true);
-    const id = await catalogWrite(write());
+    const id = await catalogWrite(updateLaunch({ variables: { id: launch.id, input: { date: fromDateInput(date) } } }));
     setBusy(false);
     if (id) onChanged();
   };
@@ -309,7 +352,7 @@ function LaunchDateRow({ launch, platformName, onChanged }: { launch: LaunchDate
         variant="secondary"
         size="sm"
         disabled={!date || date === toDateInput(launch.date) || busy}
-        onClick={() => run(() => updateLaunch({ variables: { id: launch.id, input: { date: fromDateInput(date) } } }))}
+        onClick={save}
       >
         Save
       </Button>
@@ -318,7 +361,7 @@ function LaunchDateRow({ launch, platformName, onChanged }: { launch: LaunchDate
         size="icon-sm"
         disabled={busy}
         aria-label={`Delete ${platformName}’s ${region} launch date, ${formatReleaseDate(launch.date)}`}
-        onClick={() => run(() => deleteLaunch({ variables: { id: launch.id } }))}
+        onClick={onDelete}
       >
         <Trash2 size={16} />
       </Button>
