@@ -83,7 +83,7 @@ export const releaseLabel = (release: ProductRelease) =>
 
 const encode = (canvas: HTMLCanvasElement, type: string) =>
   new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't read that image"))), type, 0.85),
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn’t read that image."))), type, 0.85),
   );
 
 // Scales a box photo down, like the profile picture, so phone photos fit the bucket's 5 MB limit

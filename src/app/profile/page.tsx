@@ -62,7 +62,7 @@ async function toAvatarBlob(file: File): Promise<Blob> {
     .drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
   bitmap.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't read that image"))), "image/webp", 0.85)
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn’t read that image."))), "image/webp", 0.85)
   );
 }
 
@@ -187,7 +187,7 @@ export default function EditProfilePage() {
       await saveAvatar(path);
       toast.success("Profile picture updated.");
     } catch (err) {
-      setAvatarError(err instanceof Error ? err.message : "Couldn't upload that picture");
+      setAvatarError(err instanceof Error ? err.message : "Couldn’t upload that picture.");
     } finally {
       setAvatarBusy(false);
       if (fileInput.current) fileInput.current.value = "";
@@ -201,7 +201,7 @@ export default function EditProfilePage() {
       await saveAvatar(null);
       toast.success("Profile picture removed.");
     } catch (err) {
-      setAvatarError(err instanceof Error ? err.message : "Couldn't remove your picture");
+      setAvatarError(err instanceof Error ? err.message : "Couldn’t remove your picture.");
     } finally {
       setAvatarBusy(false);
     }
@@ -240,7 +240,7 @@ export default function EditProfilePage() {
       setSavedSnapshot(snapshot);
       toast.success("Profile saved.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save your profile");
+      setError(err instanceof Error ? err.message : "Couldn’t save your profile.");
     } finally {
       setSaving(false);
     }

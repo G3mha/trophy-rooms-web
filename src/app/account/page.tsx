@@ -149,7 +149,7 @@ export default function AccountPage() {
   const handlePasswordChange = (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      setPasswordError("Passwords don't match");
+      setPasswordError("Passwords don’t match.");
       return;
     }
     savePassword();
@@ -195,11 +195,11 @@ export default function AccountPage() {
     try {
       const { data } = await deleteMyAccount();
       if (!data?.deleteMyAccount?.success) {
-        throw new Error(data?.deleteMyAccount?.error?.message ?? "Couldn't delete your account");
+        throw new Error(data?.deleteMyAccount?.error?.message ?? "Couldn’t delete your account.");
       }
     } catch (err) {
       setConfirmingDelete(false);
-      setDeleteError(err instanceof Error ? err.message : "Couldn't delete your account");
+      setDeleteError(err instanceof Error ? err.message : "Couldn’t delete your account.");
       return;
     }
     // The identity is already gone server-side, so only clear this browser's session

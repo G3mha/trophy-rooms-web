@@ -56,9 +56,9 @@ export function ReportDialog({ target, targetId, open, onOpenChange }: ReportDia
         variables: { input: { target, targetId, reason, details: details.trim() || undefined } },
       });
       const result = data?.reportContent;
-      if (!result?.success) throw new Error(result?.error?.message ?? "Couldn't send your report");
+      if (!result?.success) throw new Error(result?.error?.message ?? "Couldn’t send your report.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't send your report");
+      setError(err instanceof Error ? err.message : "Couldn’t send your report.");
       return;
     }
     toast.success("Thanks. We’ll take a look.");
