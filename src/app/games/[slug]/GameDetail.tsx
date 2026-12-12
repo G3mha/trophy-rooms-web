@@ -382,7 +382,7 @@ export function GameDetail({
         </header>
       </PageShell>
 
-      {total > 0 && (
+      {total > 0 ? (
         <PageShell>
           <div className="grid gap-5 border-b border-line pb-7 md:grid-cols-[200px_1fr] md:gap-9">
             <p className="text-sm text-fg-2">
@@ -393,6 +393,11 @@ export function GameDetail({
             </p>
             <TierProgress tiers={tiers} showEarned={ticking} />
           </div>
+        </PageShell>
+      ) : (
+        // Without the counts, the header still ends on a line
+        <PageShell>
+          <div className="border-b border-line" />
         </PageShell>
       )}
 
