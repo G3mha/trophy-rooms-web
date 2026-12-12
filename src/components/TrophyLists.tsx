@@ -1,7 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronRight, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, Eye, EyeOff, Flag } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { Button } from "./ui/button";
+import { ReportDialog } from "./ReportDialog";
 import { FilterTabs, type FilterTab } from "./FilterTabs";
 import type { AchievementTier } from "./AchievementCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -13,6 +17,10 @@ interface Trophy {
   tier?: AchievementTier;
   isCompleted?: boolean;
 }
+
+// Someone else's public custom list can be reported
+export const reportableId = (set: { id: string; type?: string | null; visibility?: string | null; createdByMe?: boolean | null }) =>
+  set.type === "CUSTOM" && set.visibility === "PUBLIC" && set.createdByMe === false ? set.id : undefined;
 
 export type TrophyFilter = "all" | "left" | "earned";
 
@@ -121,6 +129,8 @@ interface TrophySetProps<T extends Trophy> {
   defaultOpen?: boolean;
   sort?: TrophySort;
   renderAchievement: (achievement: T) => ReactNode;
+  // The list's id, when someone else's public custom list can be reported
+  reportId?: string;
 }
 
 // One trophy list, folded behind its name and count
@@ -133,7 +143,10 @@ export function TrophySet<T extends Trophy>({
   defaultOpen = false,
   sort = "tier",
   renderAchievement,
+  reportId,
 }: TrophySetProps<T>) {
+  const { isSignedIn: viewerSignedIn } = useAuth();
+  const [reporting, setReporting] = useState(false);
   const counted = achievements.filter(notPlatinum);
   const visible = sortTrophies(achievements, sort).filter((a) => showsUnderFilter(filter, a));
   return (
@@ -156,6 +169,15 @@ export function TrophySet<T extends Trophy>({
         </span>
       </summary>
       <div className="pb-4">
+        {reportId && viewerSignedIn && (
+          <div className="pb-2">
+            <Button variant="ghost" size="sm" onClick={() => setReporting(true)}>
+              <Flag size={16} aria-hidden />
+              Report list
+            </Button>
+            <ReportDialog target="LIST" targetId={reportId} open={reporting} onOpenChange={setReporting} />
+          </div>
+        )}
         {visible.length > 0 ? (
           <TrophyGrid>{visible.map(renderAchievement)}</TrophyGrid>
         ) : achievements.length > 0 ? (

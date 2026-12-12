@@ -211,6 +211,9 @@ export const GET_RELEASE_LISTS = gql`
       achievementSets {
         id
         title
+        type
+        visibility
+        createdByMe
         achievements {
           id
           title
@@ -295,6 +298,9 @@ export const GET_DLC_PAGE = gql`
       achievementSets {
         id
         title
+        type
+        visibility
+        createdByMe
         releases {
           id
         }

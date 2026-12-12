@@ -23,6 +23,7 @@ import {
   TrophyToolbar,
   UserAvatar,
   notPlatinum,
+  reportableId,
   showsUnderFilter,
   sortTrophies,
   type FilterTab,
@@ -99,7 +100,14 @@ export interface ReleaseLists {
   myTrophy: { id: string; earnedAt: string; run: { id: string } | null } | null;
   gatingAchievementSets: { id: string }[];
   // The gating lists first
-  achievementSets: { id: string; title: string; achievements: Achievement[] }[];
+  achievementSets: {
+    id: string;
+    title: string;
+    type?: string | null;
+    visibility?: string | null;
+    createdByMe?: boolean | null;
+    achievements: Achievement[];
+  }[];
 }
 
 export interface Run {
@@ -439,6 +447,7 @@ export function GameDetail({
                           isSignedIn={ticking}
                           sort={sort}
                           renderAchievement={renderAchievement}
+                          reportId={reportableId(set)}
                         />
                       ))}
                     </div>

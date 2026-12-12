@@ -18,6 +18,7 @@ import {
   QueryState,
   SectionHeading,
   TrophySet,
+  reportableId,
   TrophyToolbar,
   type TrophyFilter,
 } from "@/components";
@@ -57,7 +58,15 @@ interface DlcData {
   } | null;
   // Sold for it, in an Edition that includes it, or linked by a list the viewer can see
   releases: DlcRelease[];
-  achievementSets: { id: string; title: string; releases: { id: string }[]; achievements: Achievement[] }[];
+  achievementSets: {
+    id: string;
+    title: string;
+    type?: string | null;
+    visibility?: string | null;
+    createdByMe?: boolean | null;
+    releases: { id: string }[];
+    achievements: Achievement[];
+  }[];
 }
 
 interface ReleaseTrophy {
@@ -270,6 +279,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
                           isSignedIn={ticking}
                           defaultOpen
                           renderAchievement={renderAchievement}
+                          reportId={reportableId(set)}
                         />
                       ))}
                     </>

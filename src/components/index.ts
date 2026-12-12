@@ -40,6 +40,7 @@ export {
   FilterEmpty,
   showsUnderFilter,
   notPlatinum,
+  reportableId,
   sortByTier,
   sortTrophies,
   type TrophyFilter,
