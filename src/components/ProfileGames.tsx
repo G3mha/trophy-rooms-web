@@ -1,48 +1,89 @@
 import { Gamepad2 } from "lucide-react";
+import { gameHref } from "@/lib/links";
 import { Button } from "./Button";
 import { coverGridClass } from "./CardCover";
 import { EmptyState } from "./EmptyState";
 import { GameProgressCard } from "./GameProgressCard";
 import { SectionHeading } from "./SectionHeading";
-import { titleSlug } from "@/lib/slug-utils";
 
-export type GameProgress = {
-  gameFamilyId: string;
-  gameTitle: string;
-  gameCoverUrl: string | null;
-  earnedCount: number;
-  totalCount: number;
-  percentComplete: number;
-  hasTrophy: boolean;
-  trophyEarnedAt: string | null;
-  lastActivityAt: string | null;
-};
+interface PlayedRelease {
+  id: string;
+  coverUrl: string | null;
+  platform: { name: string };
+  edition: { game: { id: string; slug: string; title: string; coverUrl: string | null } };
+}
 
-function ProgressGrid({ games }: { games: GameProgress[] }) {
+type Progress = { ticked: number; total: number };
+
+export interface ProfileRun {
+  id: string;
+  status: string;
+  progress: Progress;
+  release: PlayedRelease;
+}
+
+export interface ProfileTrophy {
+  id: string;
+  earnedAt: string;
+  run: { id: string; progress: Progress } | null;
+  release: PlayedRelease;
+}
+
+// One entry per game, in the order each game first appears
+function byGame<T extends { release: PlayedRelease }>(items: T[]): T[][] {
+  const games = new Map<string, T[]>();
+  for (const item of items) {
+    const id = item.release.edition.game.id;
+    games.set(id, [...(games.get(id) ?? []), item]);
+  }
+  return [...games.values()];
+}
+
+function Card({
+  release,
+  runId,
+  progress,
+  line,
+  trophyEarnedAt,
+}: {
+  release: PlayedRelease;
+  runId?: string;
+  progress?: Progress;
+  line: string;
+  trophyEarnedAt?: string;
+}) {
+  const game = release.edition.game;
   return (
-    <div className={`${coverGridClass} mt-6`}>
-      {games.map((game) => (
-        <GameProgressCard
-          key={game.gameFamilyId}
-          // shortcut: the old family link, until Task 8 moves profiles to runs and game slugs
-          href={`/games/title/${titleSlug(game.gameTitle)}`}
-          gameTitle={game.gameTitle}
-          gameCoverUrl={game.gameCoverUrl}
-          earnedCount={game.earnedCount}
-          totalCount={game.totalCount}
-          percentComplete={game.percentComplete}
-          hasTrophy={game.hasTrophy}
-          trophyEarnedAt={game.trophyEarnedAt}
-        />
-      ))}
-    </div>
+    <GameProgressCard
+      href={gameHref(game.slug, release.id, runId)}
+      gameTitle={game.title}
+      gameCoverUrl={release.coverUrl ?? game.coverUrl}
+      lines={[line]}
+      earnedCount={progress?.ticked ?? 0}
+      totalCount={progress?.total ?? 0}
+      percentComplete={progress?.total ? progress.ticked / progress.total : 0}
+      hasTrophy={trophyEarnedAt !== undefined}
+      trophyEarnedAt={trophyEarnedAt}
+    />
   );
 }
 
-// A player's Platinums, then the games they're still working on.
-export function ProfileGames({ progress, isOwnProfile }: { progress: GameProgress[]; isOwnProfile: boolean }) {
-  const platinums = progress.filter((g) => g.hasTrophy);
-  const inProgress = progress.filter((g) => !g.hasTrophy);
+// A player's Platinums, then the games they're playing. Lists come newest
+// first, so each game's card is its latest Platinum or run.
+export function ProfileGames({
+  trophies,
+  runs,
+  isOwnProfile,
+}: {
+  trophies: ProfileTrophy[];
+  runs: ProfileRun[];
+  isOwnProfile: boolean;
+}) {
+  const platinums = byGame(trophies);
+  const platinumGames = new Set(platinums.map(([trophy]) => trophy.release.edition.game.id));
+  const playing = byGame(
+    runs.filter((run) => run.status === "PLAYING" && !platinumGames.has(run.release.edition.game.id))
+  );
 
   return (
     <>
@@ -50,33 +91,57 @@ export function ProfileGames({ progress, isOwnProfile }: { progress: GameProgres
         <section aria-labelledby="profile-platinums">
           {/* No count: the header's Platinums stat already shows it */}
           <SectionHeading id="profile-platinums" title="Platinums" />
-          <ProgressGrid games={platinums} />
+          <div className={`${coverGridClass} mt-6`}>
+            {platinums.map((group) => {
+              const [trophy] = group;
+              return (
+                <Card
+                  key={trophy.id}
+                  release={trophy.release}
+                  runId={trophy.run?.id}
+                  progress={trophy.run?.progress}
+                  line={[...new Set(group.map((t) => t.release.platform.name))].join(" · ")}
+                  trophyEarnedAt={trophy.earnedAt}
+                />
+              );
+            })}
+          </div>
         </section>
       )}
 
       <section aria-labelledby="profile-in-progress">
-        <SectionHeading
-          id="profile-in-progress"
-          title="In progress"
-          count={inProgress.length === 1 ? "1 game" : `${inProgress.length} games`}
-        />
+        {/* No count: it would often repeat the header's Games played */}
+        <SectionHeading id="profile-in-progress" title="In progress" />
 
-        {inProgress.length > 0 ? (
-          <ProgressGrid games={inProgress} />
-        ) : progress.length === 0 ? (
+        {playing.length > 0 ? (
+          <div className={`${coverGridClass} mt-6`}>
+            {playing.map((group) => {
+              const [run] = group;
+              return (
+                <Card
+                  key={run.id}
+                  release={run.release}
+                  runId={run.id}
+                  progress={run.progress}
+                  line={[run.release.platform.name, group.length > 1 && `${group.length} runs`].filter(Boolean).join(" · ")}
+                />
+              );
+            })}
+          </div>
+        ) : platinums.length === 0 ? (
           <EmptyState
             icon={<Gamepad2 size={48} />}
-            title="No trophies yet"
+            title="Nothing in progress"
             description={
               isOwnProfile
-                ? "Start playing games and marking your trophies to fill your trophy room!"
-                : "This user hasn't earned any trophies yet."
+                ? "Start playing a game and it shows up here."
+                : "This player isn’t playing anything right now."
             }
             action={isOwnProfile ? <Button href="/games">Browse games</Button> : undefined}
           />
         ) : (
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="text-fg-2">Every tracked game has its Platinum.</p>
+            <p className="text-fg-2">Nothing in progress right now.</p>
             {isOwnProfile && (
               <Button href="/games" variant="secondary" size="sm">
                 Browse games

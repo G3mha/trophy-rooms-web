@@ -68,7 +68,7 @@ export function ProfileHeader({
   const statItems = [
     { label: "Platinums", value: trophyCount },
     { label: "Trophies", value: achievementCount },
-    { label: "Games", value: gamesPlayed },
+    { label: "Games played", value: gamesPlayed },
     ...(stats ? [{ label: "Completion", value: `${stats.completionRate}%` }] : []),
   ];
 

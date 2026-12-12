@@ -3,21 +3,17 @@
 import { use } from "react";
 import { useQuery } from "@apollo/client";
 import { User } from "lucide-react";
-import {
-  GET_USER,
-  GET_USER_TROPHIES,
-  GET_USER_GAME_PROGRESS,
-} from "@/graphql/queries";
+import { GET_USER, GET_USER_RUNS, GET_USER_TROPHIES } from "@/graphql/queries";
 import {
   PageShell,
   PageSkeleton,
   EmptyState,
+  ErrorState,
   Button,
   ProfileHeader,
   ProfileShowcases,
-  RecentActivity,
 } from "@/components";
-import { ProfileGames, type GameProgress } from "@/components/ProfileGames";
+import { ProfileGames, type ProfileRun, type ProfileTrophy } from "@/components/ProfileGames";
 
 export default function PublicProfilePage({
   params,
@@ -25,34 +21,19 @@ export default function PublicProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  // So "Try again" shows the skeleton while it retries
+  const options = { notifyOnNetworkStatusChange: true };
 
-  const { data: userData, loading: userLoading, error: userError } = useQuery(
-    GET_USER,
-    {
-      variables: { id },
-    }
-  );
+  const user = useQuery(GET_USER, { ...options, variables: { id } });
+  const trophies = useQuery(GET_USER_TROPHIES, { ...options, variables: { userId: id, first: 100 } });
+  // shortcut: the first 100 playing runs; page with `after` if anyone plays more at once
+  const runs = useQuery<{ userRuns: ProfileRun[] }>(GET_USER_RUNS, {
+    ...options,
+    variables: { userId: id, status: "PLAYING", first: 100 },
+  });
 
-  const { data: trophiesData, loading: trophiesLoading } = useQuery(
-    GET_USER_TROPHIES,
-    {
-      variables: { userId: id, first: 100 },
-    }
-  );
-
-  const { data: progressData, loading: progressLoading } = useQuery(
-    GET_USER_GAME_PROGRESS,
-    {
-      variables: { userId: id },
-    }
-  );
-
-  const loading = userLoading || trophiesLoading || progressLoading;
-  const user = userData?.user;
-  const trophyCount = trophiesData?.userTrophies?.totalCount || 0;
-  const gameProgress: GameProgress[] = progressData?.userGameProgress || [];
-
-  if (loading) {
+  const queries = [user, trophies, runs];
+  if (queries.some((query) => query.loading && !query.data)) {
     return (
       <PageShell className="py-10">
         <PageSkeleton variant="profile" label="Loading profile" />
@@ -60,7 +41,25 @@ export default function PublicProfilePage({
     );
   }
 
-  if (userError || !user) {
+  const failed = queries.find((query) => query.error);
+  if (failed) {
+    return (
+      <PageShell className="py-10">
+        <ErrorState
+          title="Couldn’t load this profile"
+          description={failed.error?.message}
+          action={
+            <Button variant="secondary" onClick={() => queries.forEach((query) => query.refetch())}>
+              Try again
+            </Button>
+          }
+        />
+      </PageShell>
+    );
+  }
+
+  const profile = user.data?.user;
+  if (!profile) {
     return (
       <PageShell className="py-10">
         <EmptyState
@@ -77,20 +76,23 @@ export default function PublicProfilePage({
     <PageShell className="py-10">
       <div className="flex flex-col gap-12">
         <ProfileHeader
-          name={user.name}
+          name={profile.name}
           userId={id}
-          memberSince={user.createdAt || new Date().toISOString()}
-          achievementCount={user.achievementCount || 0}
-          trophyCount={trophyCount}
-          gamesPlayed={gameProgress.length}
-          stats={user.stats}
-          avatarUrl={user.avatarUrl}
-          bio={user.bio}
-          socialLinks={user.socialLinks}
+          memberSince={profile.createdAt}
+          achievementCount={profile.achievementCount}
+          trophyCount={profile.trophyCount}
+          gamesPlayed={profile.gamesPlayedCount}
+          stats={profile.stats}
+          avatarUrl={profile.avatarUrl}
+          bio={profile.bio}
+          socialLinks={profile.socialLinks}
         />
-        <ProfileShowcases profile={user} />
-        <RecentActivity achievements={user.recentAchievements ?? []} />
-        <ProfileGames progress={gameProgress} isOwnProfile={false} />
+        <ProfileShowcases profile={profile} />
+        <ProfileGames
+          trophies={(trophies.data?.userTrophies?.edges ?? []).map((edge: { node: ProfileTrophy }) => edge.node)}
+          runs={runs.data?.userRuns ?? []}
+          isOwnProfile={false}
+        />
       </div>
     </PageShell>
   );

@@ -3,50 +3,34 @@
 import { useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
+import { userHref } from "@/lib/links";
+import { GET_ME, GET_MY_TROPHIES, GET_MY_RUNS, GET_MY_PROFILE } from "@/graphql/queries";
 import {
-  GET_ME,
-  GET_MY_TROPHIES,
-  GET_MY_GAME_PROGRESS,
-  GET_MY_PROFILE,
-} from "@/graphql/queries";
-import {
+  Button,
+  ErrorState,
   PageShell,
   PageSkeleton,
   ProfileHeader,
   ProfileShowcases,
 } from "@/components";
-import { ProfileGames, type GameProgress } from "@/components/ProfileGames";
+import { ProfileGames, type ProfileRun, type ProfileTrophy } from "@/components/ProfileGames";
 
 export default function TrophyRoom() {
   const { isSignedIn, isLoaded } = useAuth();
+  // So "Try again" shows the skeleton while it retries
+  const options = { skip: !isSignedIn, notifyOnNetworkStatusChange: true };
 
-  const { data: userData, loading: userLoading } = useQuery(GET_ME, {
-    skip: !isSignedIn,
-  });
+  const me = useQuery(GET_ME, options);
+  const trophies = useQuery(GET_MY_TROPHIES, { ...options, variables: { first: 100 } });
+  // The library's list, so the two share one cache entry
+  const runs = useQuery<{ myRuns: ProfileRun[] }>(GET_MY_RUNS, options);
+  const myProfile = useQuery(GET_MY_PROFILE, options);
 
-  const { data: trophiesData, loading: trophiesLoading } = useQuery(
-    GET_MY_TROPHIES,
-    {
-      variables: { first: 100 },
-      skip: !isSignedIn,
-    }
-  );
-
-  const { data: progressData, loading: progressLoading } = useQuery(
-    GET_MY_GAME_PROGRESS,
-    {
-      skip: !isSignedIn,
-    }
-  );
-
-  const { data: profileData, loading: profileLoading } = useQuery(GET_MY_PROFILE, {
-    skip: !isSignedIn,
-  });
-
-  if (!isLoaded) {
+  const queries = [me, trophies, runs, myProfile];
+  if (!isLoaded || (isSignedIn && queries.some((query) => query.loading && !query.data))) {
     return (
       <PageShell className="py-10">
-        <PageSkeleton variant="rows" label="Loading your trophy room" />
+        <PageSkeleton variant="profile" label="Loading your trophy room" />
       </PageShell>
     );
   }
@@ -55,23 +39,27 @@ export default function TrophyRoom() {
     return <RedirectToSignIn />;
   }
 
-  const loading = userLoading || trophiesLoading || progressLoading || profileLoading;
-  const profile = profileData?.me;
-  const user = userData?.me;
-  const trophyCount = trophiesData?.myTrophies?.totalCount || 0;
-  const gameProgress: GameProgress[] = progressData?.myGameProgress || [];
-
-  if (loading) {
+  const user = me.data?.me;
+  const profile = myProfile.data?.me;
+  const failed = queries.find((query) => query.error);
+  if (failed || !user) {
     return (
       <PageShell className="py-10">
-        <PageSkeleton variant="rows" label="Loading your trophy room" />
+        <ErrorState
+          title="Couldn’t load your trophy room"
+          description={failed?.error?.message}
+          action={
+            <Button variant="secondary" onClick={() => queries.forEach((query) => query.refetch())}>
+              Try again
+            </Button>
+          }
+        />
       </PageShell>
     );
   }
 
   const handleShare = () => {
-    const url = `${window.location.origin}/users/${user?.id}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(`${window.location.origin}${userHref(user.id)}`);
     toast.success("Profile link copied to clipboard!");
   };
 
@@ -79,13 +67,13 @@ export default function TrophyRoom() {
     <PageShell className="py-10">
       <div className="flex flex-col gap-12">
         <ProfileHeader
-          name={user?.name}
-          userId={user?.id || ""}
-          memberSince={user?.createdAt || new Date().toISOString()}
-          achievementCount={user?.achievementCount || 0}
-          trophyCount={trophyCount}
-          gamesPlayed={gameProgress.length}
-          stats={user?.stats}
+          name={user.name}
+          userId={user.id}
+          memberSince={user.createdAt}
+          achievementCount={user.achievementCount}
+          trophyCount={user.trophyCount}
+          gamesPlayed={user.gamesPlayedCount}
+          stats={user.stats}
           isOwnProfile={true}
           onShare={handleShare}
           avatarUrl={profile?.avatarUrl}
@@ -93,7 +81,11 @@ export default function TrophyRoom() {
           socialLinks={profile?.socialLinks}
         />
         {profile && <ProfileShowcases profile={profile} />}
-        <ProfileGames progress={gameProgress} isOwnProfile />
+        <ProfileGames
+          trophies={(trophies.data?.myTrophies?.edges ?? []).map((edge: { node: ProfileTrophy }) => edge.node)}
+          runs={runs.data?.myRuns ?? []}
+          isOwnProfile
+        />
       </div>
     </PageShell>
   );

@@ -795,6 +795,22 @@ export const PLAYED_RELEASE_FIELDS = gql`
   }
 `;
 
+// The fields of a run anyone may see on a profile: no notes, copy or device
+export const PROFILE_RUN_FIELDS = gql`
+  fragment ProfileRunFields on Run {
+    id
+    status
+    progress {
+      ticked
+      total
+    }
+    release {
+      ...PlayedReleaseFields
+    }
+  }
+  ${PLAYED_RELEASE_FIELDS}
+`;
+
 export const PROFILE_TROPHY_FIELDS = gql`
   fragment ProfileTrophyFields on Trophy {
     id
@@ -947,35 +963,16 @@ export const GET_MY_SHOWCASE_CANDIDATES = gql`
 export const GET_USER = gql`
   query GetUser($id: ID!) {
     user(id: $id) {
-      id
-      name
       ...ProfileFields
-      achievementCount
-      trophyCount
-      gamesWithAchievementsCount
       createdAt
+      trophyCount
+      achievementCount
+      gamesPlayedCount
       stats {
         goldCount
         silverCount
         bronzeCount
         completionRate
-      }
-      recentAchievements {
-        id
-        createdAt
-        achievement {
-          id
-          title
-          tier
-          achievementSet {
-            gameFamilyId
-            gameFamily {
-              id
-              title
-              slug
-            }
-          }
-        }
       }
     }
   }
@@ -988,13 +985,7 @@ export const GET_USER_TROPHIES = gql`
       edges {
         cursor
         node {
-          id
-          createdAt
-          game {
-            id
-            title
-            coverUrl
-          }
+          ...ProfileTrophyFields
         }
       }
       pageInfo {
@@ -1004,6 +995,17 @@ export const GET_USER_TROPHIES = gql`
       totalCount
     }
   }
+  ${PROFILE_TROPHY_FIELDS}
+`;
+
+// A player's runs of one status, newest first. Public, so only ProfileRunFields
+export const GET_USER_RUNS = gql`
+  query GetUserRuns($userId: ID!, $status: RunStatus, $first: Int) {
+    userRuns(userId: $userId, status: $status, first: $first) {
+      ...ProfileRunFields
+    }
+  }
+  ${PROFILE_RUN_FIELDS}
 `;
 
 // Leaderboard queries
@@ -1099,39 +1101,6 @@ export const GET_RECENT_RUN_ACTIVITY = gql`
     }
   }
   ${ACTIVITY_ENTRY_FIELDS}
-`;
-
-// Game progress queries
-export const GET_MY_GAME_PROGRESS = gql`
-  query GetMyGameProgress {
-    myGameProgress {
-      gameFamilyId
-      gameTitle
-      gameCoverUrl
-      earnedCount
-      totalCount
-      percentComplete
-      hasTrophy
-      trophyEarnedAt
-      lastActivityAt
-    }
-  }
-`;
-
-export const GET_USER_GAME_PROGRESS = gql`
-  query GetUserGameProgress($userId: String!) {
-    userGameProgress(userId: $userId) {
-      gameFamilyId
-      gameTitle
-      gameCoverUrl
-      earnedCount
-      totalCount
-      percentComplete
-      hasTrophy
-      trophyEarnedAt
-      lastActivityAt
-    }
-  }
 `;
 
 // A buylist item is a release (any copy of it will do) or one product.
