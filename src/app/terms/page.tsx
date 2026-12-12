@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfService() {
   return (
-    <LegalPage title="Terms of service" updated="March 15, 2026">
+    <LegalPage title="Terms of service" updated="December 12, 2026">
         <section>
           <h2>1. Acceptance of Terms</h2>
           <p>
@@ -69,6 +69,11 @@ export default function TermsOfService() {
             <li>Use automated systems to access the service without permission</li>
             <li>Falsify trophy data or game progress</li>
           </ul>
+          <p>
+            We don&apos;t tolerate objectionable content or abusive users. You can report content
+            and block other people. We review reports within 24 hours, remove content that breaks
+            these terms, and may suspend the account that posted it.
+          </p>
         </section>
 
         <section>

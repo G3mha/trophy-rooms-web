@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy policy" updated="December 11, 2026">
+    <LegalPage title="Privacy policy" updated="December 12, 2026">
         <section>
           <h2>1. Introduction</h2>
           <p>
@@ -58,6 +58,9 @@ export default function PrivacyPolicy() {
               added them
             </li>
             <li>Box photos you upload for products (anyone can see them on the product page)</li>
+            <li>Reports you file, with the item, your reason and any details you add</li>
+            <li>The people you block</li>
+            <li>Whether your account is suspended, and why</li>
             <li>Communications with us (support requests, feedback)</li>
           </ul>
           <p>
@@ -175,6 +178,11 @@ export default function PrivacyPolicy() {
             you created, and your profile, including the profile picture file itself.
             Replacing or removing a profile picture deletes the old file too. Products you
             added stay in the catalog without your name, and their box photos are deleted.
+          </p>
+          <p>
+            A block lasts until you remove it or either account is deleted. Reports stay after
+            they&apos;re closed, as our moderation record. If you delete your account, reports
+            you filed stay without your name.
           </p>
           <p>
             If you can&apos;t sign in, you can also ask us to delete your account by email.
