@@ -14,6 +14,7 @@ import {
   Button,
   AppImage,
   CatalogHero,
+  SectionHeading,
   SummaryStats,
   ErrorState,
   Skeleton,
@@ -255,193 +256,190 @@ export default function JournalPage() {
       )}
 
       <div className="lg:grid lg:grid-cols-[340px_1fr] lg:gap-12">
-        <form
-          aria-labelledby="log-session-heading"
-          className="mb-10 flex flex-col gap-5 lg:mb-0 lg:self-start"
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleLog();
-          }}
-        >
-          <h2 id="log-session-heading" ref={headingRef} tabIndex={-1} className="heading-display text-[24px] outline-none">
-            {editing ? "Edit session" : "Log a session"}
-          </h2>
-
-          {editing ? (
-            <p className="text-sm text-fg-2">
-              {editing.run.release.edition.game.title} · {editing.run.release.platform.name}
-            </p>
-          ) : !runsData ? (
-            // Until the runs load, "Start a run" could start a duplicate of one that hasn't shown up yet
-            runsError ? (
-              <div className="flex flex-col items-start gap-2">
-                <p className="text-sm text-fg-2">Couldn’t load your runs.</p>
-                <Button type="button" variant="secondary" size="sm" onClick={() => refetchRuns()}>
-                  Try again
+        <section className="mb-10 lg:mb-0 lg:self-start">
+          <SectionHeading id="log-session-heading" ref={headingRef} title={editing ? "Edit session" : "Log a session"} />
+          <form
+            aria-labelledby="log-session-heading"
+            className="mt-4 flex flex-col gap-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleLog();
+            }}
+          >
+            {editing ? (
+              <p className="text-sm text-fg-2">
+                {editing.run.release.edition.game.title} · {editing.run.release.platform.name}
+              </p>
+            ) : !runsData ? (
+              // Until the runs load, "Start a run" could start a duplicate of one that hasn't shown up yet
+              runsError ? (
+                <div className="flex flex-col items-start gap-2">
+                  <p className="text-sm text-fg-2">Couldn’t load your runs.</p>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => refetchRuns()}>
+                    Try again
+                  </Button>
+                </div>
+              ) : (
+                <Skeleton className="h-11 w-full" />
+              )
+            ) : (
+              <div className="flex flex-col gap-2">
+                {runs.length > 0 && (
+                  <>
+                    <label htmlFor="journal-run" className="text-sm text-fg-2">
+                      Run
+                    </label>
+                    <CatalogSelectField
+                      id="journal-run"
+                      value={selectedRunId}
+                      onChange={(e) => setSelectedRunId(e.target.value)}
+                    >
+                      <option value="">Select a run</option>
+                      {playingRuns.length > 0 && (
+                        <optgroup label="Playing">
+                          {playingRuns.map((run) => (
+                            <option key={run.id} value={run.id}>
+                              {runLabel(run)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {otherRuns.length > 0 && (
+                        <optgroup label="Library">
+                          {otherRuns.map((run) => (
+                            <option key={run.id} value={run.id}>
+                              {runLabel(run)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </CatalogSelectField>
+                  </>
+                )}
+                <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setStartingRun(true)}>
+                  <Plus size={16} />
+                  {runs.length > 0 ? "Start a new run" : "Start a run"}
                 </Button>
               </div>
-            ) : (
-              <Skeleton className="h-11 w-full" />
-            )
-          ) : (
+            )}
+
             <div className="flex flex-col gap-2">
-              {runs.length > 0 && (
-                <>
-                  <label htmlFor="journal-run" className="text-sm text-fg-2">
-                    Run
-                  </label>
-                  <CatalogSelectField
-                    id="journal-run"
-                    value={selectedRunId}
-                    onChange={(e) => setSelectedRunId(e.target.value)}
+              <span id="journal-how-long" className="text-sm text-fg-2">
+                How long
+              </span>
+              <div role="group" aria-labelledby="journal-how-long" className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  aria-label="15 minutes less"
+                  // aria-disabled, not disabled, so a keyboard user pressing it to the limit keeps focus
+                  aria-disabled={minutes <= 15}
+                  className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+                  onClick={() => setMinutes((m) => Math.max(15, m - 15))}
+                >
+                  <Minus size={14} />
+                </Button>
+                <span className="min-w-14 text-center tabular-nums">{formatMinutes(minutes)}</span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  aria-label="15 minutes more"
+                  aria-disabled={minutes >= 1440}
+                  className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+                  onClick={() => setMinutes((m) => Math.min(1440, m + 15))}
+                >
+                  <Plus size={14} />
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {DURATION_PRESETS.map((preset) => (
+                  <Button
+                    key={preset}
+                    type="button"
+                    size="sm"
+                    variant={minutes === preset ? "primary" : "secondary"}
+                    aria-pressed={minutes === preset}
+                    onClick={() => setMinutes(preset)}
                   >
-                    <option value="">Select a run</option>
-                    {playingRuns.length > 0 && (
-                      <optgroup label="Playing">
-                        {playingRuns.map((run) => (
-                          <option key={run.id} value={run.id}>
-                            {runLabel(run)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                    {otherRuns.length > 0 && (
-                      <optgroup label="Library">
-                        {otherRuns.map((run) => (
-                          <option key={run.id} value={run.id}>
-                            {runLabel(run)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </CatalogSelectField>
+                    {formatMinutes(preset)}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span id="journal-when" className="text-sm text-fg-2">
+                When
+              </span>
+              <div role="group" aria-labelledby="journal-when" className="flex flex-wrap items-center gap-2">
+                {(["today", "yesterday", "other"] as const).map((choice) => (
+                  <Button
+                    key={choice}
+                    type="button"
+                    size="sm"
+                    variant={dayChoice === choice ? "primary" : "secondary"}
+                    aria-pressed={dayChoice === choice}
+                    onClick={() => setDayChoice(choice)}
+                  >
+                    {choice === "today" ? "Today" : choice === "yesterday" ? "Yesterday" : "Other"}
+                  </Button>
+                ))}
+              </div>
+              {dayChoice === "other" && (
+                <>
+                  <label htmlFor="journal-date" className="text-sm text-fg-2">
+                    Date played
+                  </label>
+                  <Input
+                    id="journal-date"
+                    type="date"
+                    max={today}
+                    value={customDate}
+                    onChange={(e) => setCustomDate(e.target.value)}
+                  />
                 </>
               )}
-              <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setStartingRun(true)}>
-                <Plus size={16} />
-                {runs.length > 0 ? "Start a new run" : "Start a run"}
-              </Button>
             </div>
-          )}
 
-          <div className="flex flex-col gap-2">
-            <span id="journal-how-long" className="text-sm text-fg-2">
-              How long
-            </span>
-            <div role="group" aria-labelledby="journal-how-long" className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                aria-label="15 minutes less"
-                // aria-disabled, not disabled, so a keyboard user pressing it to the limit keeps focus
-                aria-disabled={minutes <= 15}
-                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
-                onClick={() => setMinutes((m) => Math.max(15, m - 15))}
-              >
-                <Minus size={14} />
-              </Button>
-              <span className="min-w-14 text-center tabular-nums">{formatMinutes(minutes)}</span>
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                aria-label="15 minutes more"
-                aria-disabled={minutes >= 1440}
-                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
-                onClick={() => setMinutes((m) => Math.min(1440, m + 15))}
-              >
-                <Plus size={14} />
-              </Button>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="journal-notes" className="text-sm text-fg-2">
+                Notes (optional)
+              </label>
+              <Input
+                id="journal-notes"
+                placeholder="Beat the water temple…"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
-            <div className="flex flex-wrap gap-2">
-              {DURATION_PRESETS.map((preset) => (
-                <Button
-                  key={preset}
-                  type="button"
-                  size="sm"
-                  variant={minutes === preset ? "primary" : "secondary"}
-                  aria-pressed={minutes === preset}
-                  onClick={() => setMinutes(preset)}
-                >
-                  {formatMinutes(preset)}
-                </Button>
-              ))}
-            </div>
-          </div>
 
-          <div className="flex flex-col gap-2">
-            <span id="journal-when" className="text-sm text-fg-2">
-              When
-            </span>
-            <div role="group" aria-labelledby="journal-when" className="flex flex-wrap items-center gap-2">
-              {(["today", "yesterday", "other"] as const).map((choice) => (
-                <Button
-                  key={choice}
-                  type="button"
-                  size="sm"
-                  variant={dayChoice === choice ? "primary" : "secondary"}
-                  aria-pressed={dayChoice === choice}
-                  onClick={() => setDayChoice(choice)}
-                >
-                  {choice === "today" ? "Today" : choice === "yesterday" ? "Yesterday" : "Other"}
-                </Button>
-              ))}
-            </div>
-            {dayChoice === "other" && (
-              <>
-                <label htmlFor="journal-date" className="text-sm text-fg-2">
-                  Date played
-                </label>
-                <Input
-                  id="journal-date"
-                  type="date"
-                  max={today}
-                  value={customDate}
-                  onChange={(e) => setCustomDate(e.target.value)}
-                />
-              </>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="journal-notes" className="text-sm text-fg-2">
-              Notes (optional)
-            </label>
-            <Input
-              id="journal-notes"
-              placeholder="Beat the water temple…"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={logging || updating || (!editing && !selectedRunId) || (dayChoice === "other" && !customDate)}
-          >
-            {editing ? "Save" : `Log ${formatMinutes(minutes)}`}
-          </Button>
-          {editing && (
             <Button
-              type="button"
-              variant="secondary"
+              type="submit"
               className="w-full"
-              onClick={() => {
-                setEditing(undefined);
-                setNotes("");
-              }}
+              disabled={logging || updating || (!editing && !selectedRunId) || (dayChoice === "other" && !customDate)}
             >
-              Cancel
+              {editing ? "Save" : `Log ${formatMinutes(minutes)}`}
             </Button>
-          )}
-        </form>
+            {editing && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full"
+                onClick={() => {
+                  setEditing(undefined);
+                  setNotes("");
+                }}
+              >
+                Cancel
+              </Button>
+            )}
+          </form>
+        </section>
 
-        <div>
-          <h2 ref={historyRef} tabIndex={-1} className="sr-only">
-            Play history
-          </h2>
+        <section>
+          <SectionHeading ref={historyRef} title="Play history" />
           {loading && sessions.length === 0 ? (
             <PageSkeleton variant="rows" label="Loading sessions" header={false} />
           ) : error ? (
@@ -461,12 +459,13 @@ export default function JournalPage() {
             />
           ) : (
             dayGroups.map((group) => (
-              <section key={group.key} className="mb-8">
-                <div className="flex justify-between border-b border-line pb-2 text-sm">
+              // A day is a label over its rows; the heading's line is the only line above them
+              <section key={group.key} className="mt-8 first-of-type:mt-4">
+                <div className="flex justify-between text-sm">
                   <h3 className="text-fg">{group.label}</h3>
                   <span className="text-fg-3 tabular-nums">{formatMinutes(group.total)}</span>
                 </div>
-                <ul className="divide-y divide-line">
+                <ul className="mt-1 divide-y divide-line">
                   {group.sessions.map((session) => {
                     const { release } = session.run;
                     const game = release.edition.game;
@@ -514,7 +513,7 @@ export default function JournalPage() {
               </section>
             ))
           )}
-        </div>
+        </section>
       </div>
 
       {startingRun && (
