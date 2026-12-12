@@ -1,28 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-const PUBLIC_ROUTES = [
-  /^\/$/,
-  /^\/games(\/.*)?$/,
-  /^\/bundles(\/.*)?$/,
-  /^\/products(\/.*)?$/,
-  /^\/dlcs(\/.*)?$/,
-  /^\/leaderboards$/,
-  /^\/activity$/,
-  /^\/sign-in(\/.*)?$/,
-  /^\/sign-up(\/.*)?$/,
-  /^\/sso-callback(\/.*)?$/,
-  /^\/terms$/,
-  /^\/privacy$/,
-  /^\/age-rating$/,
-  /^\/accessibility$/,
-  // Shared profile links (e.g. /users/<id>/buylist) must work signed-out
-  /^\/users(\/.*)?$/,
-];
-
-function isPublicRoute(pathname: string): boolean {
-  return PUBLIC_ROUTES.some((route) => route.test(pathname));
-}
+import { isPrivateRoute } from "@/lib/routes";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -53,7 +31,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isPublicRoute(request.nextUrl.pathname)) {
+  if (!user && isPrivateRoute(request.nextUrl.pathname)) {
     const signInUrl = request.nextUrl.clone();
     signInUrl.pathname = "/sign-in";
     signInUrl.search = "";

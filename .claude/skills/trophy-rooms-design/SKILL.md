@@ -50,7 +50,7 @@ They're defined in `:root` in `src/app/globals.css` and mapped to Tailwind in `@
 | Page title (`CatalogHero`, profile name, dashboard) | `heading-display text-[32px] sm:text-[40px]` |
 | Section heading (`SectionHeading`) | `heading-display text-[24px]` |
 | Legal page section | `heading-display text-[22px]` |
-| Big stat number (`StatCard`, `SummaryStats`, profile header) | `heading-display text-[28px] tabular-nums` |
+| Big stat number (`SummaryStats`, profile header) | `heading-display text-[28px] tabular-nums` |
 | Game page progress total | `heading-display text-[34px] tabular-nums` |
 
 Uppercase appears in two places only:
