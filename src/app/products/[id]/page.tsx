@@ -25,8 +25,6 @@ import { CONDITIONS, mediumLabel, productLine } from "@/lib/product-labels";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
 interface ProductData extends Omit<EditableProduct, "includedDlcs"> {
-  frontImageUrl?: string | null;
-  backImageUrl?: string | null;
   platform: { id: string; slug: string; name: string };
   releaseDate?: string | null;
   mediaCount?: number | null;

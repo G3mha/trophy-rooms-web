@@ -131,7 +131,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - It finds the product by barcode or search, adds the product when it's missing, then takes the copy's details.
   - With `product` it starts at the details. With `copy` it edits or removes that copy.
   - `onAdded` runs after a new copy is added, before `onDone`.
-- **`ProductForm`** (`@/components/ProductForm`): `product?`, `release?`, `barcode?`, `onSaved`, `onCancel`, `onSavingChange?`. It adds or edits a product with its front and back photos. It renders a dialog's body and footer, so put it inside a `DialogContent`.
+- **`ProductForm`** (`@/components/ProductForm`): `product?`, `release?`, `barcode?`, `onSaved`, `onCancel`, `onSavingChange?`. It adds or edits a product with its front and back photos. It renders a dialog's body and footer, so put it inside a `DialogContent`. Editing, give `product` its `frontImageUrl` and `backImageUrl`: each saved photo shows with "Remove photo", which deletes the file after a confirm.
 - **`CollectionItemCard`**: `copy`, `onEdit?`. One copy in the collection grid, linking to its product.
 - **`ActivityFeedEntry`**: `entry`, `highlight?`. `entry` is a run or trophy row with `gameSlug` and `releaseId`. `highlight` marks the viewer's own.
 - **`FastestCompletionEntry`**: `rank`, `userId`, `userName`, `gameSlug`, `gameTitle`, `releaseId`, `completionTimeHours`, `completedAt`, `highlight?`.

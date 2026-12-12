@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { CREATE_PRODUCT, SET_PRODUCT_IMAGE, UPDATE_PRODUCT } from "@/graphql/mutations";
 import { GET_CATALOG_PLATFORMS, GET_PRODUCT_GAMES } from "@/graphql/queries";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import { FORMATS, REGIONS } from "@/lib/product-labels";
+import { AppImage } from "./AppImage";
 import { CatalogSelectField } from "./CatalogFilterPanel";
 
 /** A release as ProductReleaseFields selects it */
@@ -40,6 +41,8 @@ export interface EditableProduct {
   platform: { id: string };
   releases: ProductRelease[];
   includedDlcs: { id: string }[];
+  frontImageUrl?: string | null;
+  backImageUrl?: string | null;
 }
 
 /** The saved product, as the copy step shows it */
@@ -70,8 +73,8 @@ const PHOTO_MAX_SIDE = 1600;
 // The product-images bucket's limit
 const PHOTO_MAX_BYTES = 5_242_880;
 const SIDES = [
-  { side: "FRONT", label: "Front photo" },
-  { side: "BACK", label: "Back photo" },
+  { side: "FRONT", label: "Front photo", field: "frontImageUrl" },
+  { side: "BACK", label: "Back photo", field: "backImageUrl" },
 ] as const;
 type Side = (typeof SIDES)[number]["side"];
 
@@ -101,6 +104,7 @@ async function toPhotoBlob(file: File): Promise<Blob> {
  * Adds a product, or edits one, with its front and back photos. It renders a
  * dialog's body and footer. onSaved runs once the product is saved, even when
  * a photo didn't upload: a toast says so and the photos can be added later.
+ * Editing, each saved photo can be removed on its own, which deletes its file.
  */
 export function ProductForm({
   product,
@@ -133,6 +137,18 @@ export function ProductForm({
   const [photos, setPhotos] = useState<Partial<Record<Side, Blob>>>({});
   const [photoError, setPhotoError] = useState<Partial<Record<Side, string>>>({});
   const [reading, setReading] = useState(0);
+  // The saved photos, less any removed here; the side whose removal is being confirmed
+  const [savedPhotos, setSavedPhotos] = useState<Partial<Record<Side, string | null>>>({
+    FRONT: product?.frontImageUrl,
+    BACK: product?.backImageUrl,
+  });
+  const [confirmingRemove, setConfirmingRemove] = useState<Side>();
+  const removeRefs = useRef<Partial<Record<Side, HTMLButtonElement | null>>>({});
+  // The button that opened the confirm is out of reach, so focus moves to its Cancel
+  const keepRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirmingRemove) keepRef.current?.focus();
+  }, [confirmingRemove]);
   const [busy, setBusy] = useState(false);
   const saving = (value: boolean) => {
     setBusy(value);
@@ -264,6 +280,26 @@ export function ProductForm({
       show(undefined, "Couldn’t read that image. Try another one.");
     } finally {
       setReading((count) => count - 1);
+    }
+  };
+
+  // Removing deletes the file now, not on save, so the page shows it gone even after Cancel
+  const removePhoto = async (side: Side) => {
+    if (!product) return;
+    saving(true);
+    try {
+      const { data } = await setProductImage({ variables: { productId: product.id, side, path: null } });
+      if (!data?.setProductImage.success) throw new Error(getMutationMessage(data?.setProductImage.error));
+      const field = SIDES.find((s) => s.side === side)!.field;
+      cache.modify({ id: cache.identify({ __typename: "Product", id: product.id }), fields: { [field]: () => null } });
+      setSavedPhotos((current) => ({ ...current, [side]: null }));
+      setConfirmingRemove(undefined);
+      // The Remove button went with the photo; the side's file input stays
+      document.getElementById(`${id}-${side}`)?.focus();
+    } catch (error) {
+      toast.error((error as Error).message || "Couldn’t remove the photo.");
+    } finally {
+      saving(false);
     }
   };
 
@@ -441,6 +477,24 @@ export function ProductForm({
         <div className="grid gap-5 sm:grid-cols-2">
           {SIDES.map(({ side, label }) => (
             <FormField key={side} label={label} htmlFor={`${id}-${side}`} error={photoError[side]}>
+              {savedPhotos[side] && (
+                <div className="mb-2 flex items-center gap-3">
+                  <AppImage src={savedPhotos[side]} className="h-16 w-12 rounded-sm object-cover ring-1 ring-line" />
+                  <Button
+                    ref={(button) => {
+                      removeRefs.current[side] = button;
+                    }}
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => setConfirmingRemove(side)}
+                  >
+                    <Trash2 size={16} />
+                    Remove photo<span className="sr-only">: {label}</span>
+                  </Button>
+                </div>
+              )}
               <input
                 id={`${id}-${side}`}
                 type="file"
@@ -454,12 +508,45 @@ export function ProductForm({
       </DialogBody>
 
       <DialogFooter>
-        <Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>
-          {product ? "Cancel" : "Back"}
-        </Button>
-        <Button type="submit" loading={busy} disabled={releases.length === 0 || reading > 0}>
-          {product ? "Save" : "Add product"}
-        </Button>
+        {confirmingRemove ? (
+          <>
+            <p id={`${id}-confirm`} className="text-sm text-fg-2 sm:mr-auto sm:self-center">
+              Remove the {confirmingRemove === "FRONT" ? "front" : "back"} photo? This deletes the file, and it can’t
+              be undone.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              ref={keepRef}
+              aria-describedby={`${id}-confirm`}
+              disabled={busy}
+              onClick={() => {
+                setConfirmingRemove(undefined);
+                removeRefs.current[confirmingRemove]?.focus();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              aria-describedby={`${id}-confirm`}
+              loading={busy}
+              onClick={() => removePhoto(confirmingRemove)}
+            >
+              Remove
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>
+              {product ? "Cancel" : "Back"}
+            </Button>
+            <Button type="submit" loading={busy} disabled={releases.length === 0 || reading > 0}>
+              {product ? "Save" : "Add product"}
+            </Button>
+          </>
+        )}
       </DialogFooter>
     </form>
   );
