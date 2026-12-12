@@ -156,7 +156,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               <div className="flex min-w-0 flex-col gap-10">
                 <section aria-labelledby="product-games">
                   <SectionHeading id="product-games" title={product.releases.length === 1 ? "Game" : "Games"} />
-                  <div className={cn(coverGridClass, "mt-6 lg:grid-cols-4")}>
+                  <div className={cn(coverGridClass, "mt-4 lg:grid-cols-4")}>
                     {product.releases.map((release) => (
                       <Link
                         key={release.id}
@@ -179,7 +179,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 {product.includedDlcs.length > 0 && (
                   <section aria-labelledby="product-dlc">
                     <SectionHeading id="product-dlc" title="Included DLC" />
-                    <ul className="divide-y divide-line text-sm">
+                    <ul className="mt-1 divide-y divide-line text-sm">
                       {product.includedDlcs.map((dlc) => (
                         <li key={dlc.id} className="py-3">
                           <Link href={dlcHref(dlc.id)} className={rowLink}>
