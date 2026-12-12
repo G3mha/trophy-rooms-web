@@ -4,7 +4,6 @@ export { PageShell } from "./PageShell";
 export { SectionHeading } from "./SectionHeading";
 export { AppImage } from "./AppImage";
 export { UserAvatar } from "./UserAvatar";
-export { PlatformIcon } from "./PlatformIcon";
 export { PageSkeleton } from "./PageSkeleton";
 export { Skeleton } from "./Skeleton";
 export { GameCard } from "./GameCard";
