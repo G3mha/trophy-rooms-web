@@ -375,7 +375,8 @@ export default function AccountPage() {
             <span className="text-[13px] text-fg-3">
               Deletes your sign-in and everything you&apos;ve tracked: library, collection,
               trophies, play journal, buylist, sell list, profile and picture, and any achievement
-              sets you made.
+              sets you made. Products you added stay in the catalog without your name, and their
+              box photos are deleted.
             </span>
           </div>
           <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
