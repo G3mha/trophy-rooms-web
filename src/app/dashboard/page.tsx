@@ -3,7 +3,7 @@
 import { useQuery } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import Link from "next/link";
-import { Trophy, Star } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { GET_ME, GET_MY_RECENT_TICKS, GET_MY_TROPHIES } from "@/graphql/queries";
 import {
   AppImage,
@@ -12,7 +12,6 @@ import {
   SummaryStats,
   AchievementCard,
   Skeleton,
-  EmptyState,
   ErrorState,
   Button,
 } from "@/components";
@@ -200,12 +199,12 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <EmptyState
-              icon={<Star size={48} />}
-              title="No trophies yet"
-              description="Start playing games and mark your trophies!"
-              action={<Button href="/games">Browse games</Button>}
-            />
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <p className="text-sm text-fg-3">No trophies yet.</p>
+              <Button href="/games" variant="secondary" size="sm">
+                Browse games
+              </Button>
+            </div>
           )}
         </section>
 
@@ -252,11 +251,7 @@ export default function Dashboard() {
               ))}
             </ul>
           ) : (
-            <EmptyState
-              icon={<Trophy size={48} />}
-              title="No Platinums yet"
-              description="Earn every trophy in a game to get its Platinum!"
-            />
+            <p className="mt-4 text-sm text-fg-3">Earn every trophy in a game to get its Platinum.</p>
           )}
         </section>
       </div>
