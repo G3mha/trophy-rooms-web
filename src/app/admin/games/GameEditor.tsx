@@ -18,7 +18,7 @@ import {
 } from "@/graphql/admin_mutations";
 import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog, CoverPreview, GameCloneModal, GameEditModal } from "@/components/admin";
-import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import type { AdminGameDetails } from "@/components/admin/GameEditModal";
 import { AdminGamePicker, useAdminParams, type PickedGame } from "@/components/admin/game-picker";
 import { GAME_TYPES, RELATION_KINDS, fromDateInput, toDateInput } from "@/components/admin/labels";
@@ -76,6 +76,7 @@ export function GameEditor({ id }: { id: string }) {
   const [deleteGame, { loading: deletingGame }] = useMutation(DELETE_GAME);
   const [deleteEdition, { loading: deletingEdition }] = useMutation(DELETE_EDITION);
   const [deleteRelease, { loading: deletingRelease }] = useMutation(DELETE_RELEASE);
+  const focus = useFocusAfterRemove<HTMLElement>();
 
   const remove = async (target: Extract<Open, { kind: "delete" }>) => {
     const variables = { id: target.id };
@@ -86,6 +87,7 @@ export function GameEditor({ id }: { id: string }) {
           ? deleteEdition({ variables })
           : deleteRelease({ variables });
     if (!(await catalogWrite(write, `Deleted ${target.name}.`))) return;
+    if (target.what !== "game") focus.removed();
     close();
     if (target.what === "game") router.push(href({ game: null }));
     else refetch();
@@ -141,7 +143,12 @@ export function GameEditor({ id }: { id: string }) {
               </Button>
             </div>
 
-            <section aria-labelledby="editions-heading" className="mb-10">
+            <section
+              ref={focus.target}
+              tabIndex={-1}
+              aria-labelledby="editions-heading"
+              className="mb-10 outline-none"
+            >
               <div className="mb-3 flex items-center justify-between gap-4">
                 <h2 id="editions-heading" className="heading-display text-[24px] text-fg">
                   Editions
@@ -252,11 +259,12 @@ export function GameEditor({ id }: { id: string }) {
                     ? "Its editions, releases, DLC, trophy lists and relations go with it. The API refuses while players have runs, copies, trophies or other data on it."
                     : open.what === "edition"
                       ? "Its releases go with it. The API refuses while players have runs, copies or trophies on them."
-                      : "The API refuses while players have runs, copies or trophies on it."
+                      : "Its release dates go with it, and products, trophy lists and DLC no longer link it. The API refuses while players have runs, copies or trophies on it."
                 }
                 confirmLabel={`Delete ${open.what}`}
                 loading={deletingGame || deletingEdition || deletingRelease}
                 onConfirm={() => remove(open)}
+                finalFocus={focus.finalFocus}
               />
             )}
           </>
