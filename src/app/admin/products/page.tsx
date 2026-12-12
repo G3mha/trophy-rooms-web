@@ -20,7 +20,7 @@ import {
 import type { CopyProduct } from "@/components/AddCopyFlow";
 import { ProductForm, type EditableProduct } from "@/components/ProductForm";
 import { AdminConfirmDialog } from "@/components/admin";
-import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GameCombobox } from "@/components/ui/game-combobox";
 import { productHref } from "@/lib/links";
@@ -67,9 +67,11 @@ export default function AdminProductsPage() {
   const [merging, setMerging] = useState<CopyProduct>();
   const [deleting, setDeleting] = useState<CopyProduct>();
   const [deleteProduct, { loading: removing }] = useMutation(DELETE_PRODUCT);
+  const focus = useFocusAfterRemove();
 
   // Lists of products, and the gone product itself, refetch when next shown
   const forget = (productId: string) => {
+    focus.removed();
     restart();
     client.cache.evict({ id: client.cache.identify({ __typename: "Product", id: productId }) });
     client.cache.evict({ id: "ROOT_QUERY", fieldName: "products" });
@@ -114,83 +116,85 @@ export default function AdminProductsPage() {
         </CatalogSelectField>
       </div>
 
-      <QueryState
-        isLoading={loading && !data}
-        skeleton={<PageSkeleton variant="rows" label="Loading products" header={false} />}
-        error={error}
-        errorTitle="Couldn’t load the products"
-        errorAction={
-          <Button
-            variant="secondary"
-            onClick={() => {
-              restart();
-              refetch();
-            }}
-          >
-            Try again
-          </Button>
-        }
-        isEmpty={products.length === 0}
-        emptyState={
-          <EmptyState
-            icon={<Package />}
-            title={filtered ? "No products match your filters" : "No products yet"}
-            action={
-              filtered ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setSearch("");
-                    setPlatformSlug("");
-                  }}
-                >
-                  Clear filters
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      >
-        <ul className="divide-y divide-line border-y border-line">
-          {products.map((product) => (
-            <li key={product.id} className="flex items-center gap-3 py-3">
-              <div className="h-14 w-10 shrink-0 overflow-hidden rounded-sm bg-surface ring-1 ring-white/[0.06]">
-                {coverOf(product) && <AppImage src={coverOf(product)!} alt="" className="size-full object-cover" />}
-              </div>
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={productHref(product.id)}
-                  className="rounded-sm text-sm font-medium text-fg underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                >
-                  {product.name}
-                </Link>
-                <p className="text-[13px] text-fg-3">{lineOf(product)}</p>
-              </div>
-              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product)}>
-                <Pencil size={16} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Merge ${product.name} into another product`}
-                onClick={() => setMerging(product)}
-              >
-                <GitMerge size={16} />
-              </Button>
-              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${product.name}`} onClick={() => setDeleting(product)}>
-                <Trash2 size={16} />
-              </Button>
-            </li>
-          ))}
-        </ul>
-        {hasMore && (
-          <div className="mt-8 flex justify-center">
-            <Button variant="secondary" loading={loading} onClick={loadMore}>
-              Load more
+      <div ref={focus.target} tabIndex={-1} className="outline-none">
+        <QueryState
+          isLoading={loading && !data}
+          skeleton={<PageSkeleton variant="rows" label="Loading products" header={false} />}
+          error={error}
+          errorTitle="Couldn’t load the products"
+          errorAction={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                restart();
+                refetch();
+              }}
+            >
+              Try again
             </Button>
-          </div>
-        )}
-      </QueryState>
+          }
+          isEmpty={products.length === 0}
+          emptyState={
+            <EmptyState
+              icon={<Package />}
+              title={filtered ? "No products match your filters" : "No products yet"}
+              action={
+                filtered ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSearch("");
+                      setPlatformSlug("");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          <ul className="divide-y divide-line border-y border-line">
+            {products.map((product) => (
+              <li key={product.id} className="flex items-center gap-3 py-3">
+                <div className="h-14 w-10 shrink-0 overflow-hidden rounded-sm bg-surface ring-1 ring-white/[0.06]">
+                  {coverOf(product) && <AppImage src={coverOf(product)!} alt="" className="size-full object-cover" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={productHref(product.id)}
+                    className="rounded-sm text-sm font-medium text-fg underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                  >
+                    {product.name}
+                  </Link>
+                  <p className="text-[13px] text-fg-3">{lineOf(product)}</p>
+                </div>
+                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product)}>
+                  <Pencil size={16} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Merge ${product.name} into another product`}
+                  onClick={() => setMerging(product)}
+                >
+                  <GitMerge size={16} />
+                </Button>
+                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${product.name}`} onClick={() => setDeleting(product)}>
+                  <Trash2 size={16} />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {hasMore && (
+            <div className="mt-8 flex justify-center">
+              <Button variant="secondary" loading={loading} onClick={loadMore}>
+                Load more
+              </Button>
+            </div>
+          )}
+        </QueryState>
+      </div>
 
       {(adding || editing) && (
         <ProductDialog
@@ -208,6 +212,7 @@ export default function AdminProductsPage() {
           product={merging}
           onClose={() => setMerging(undefined)}
           onMerged={forget}
+          finalFocus={focus.finalFocus}
         />
       )}
       {deleting && (
@@ -219,6 +224,7 @@ export default function AdminProductsPage() {
           confirmLabel="Delete product"
           loading={removing}
           onConfirm={() => remove(deleting)}
+          finalFocus={focus.finalFocus}
         />
       )}
     </div>
@@ -268,10 +274,12 @@ function MergeDialog({
   product,
   onClose,
   onMerged,
+  finalFocus,
 }: {
   product: CopyProduct;
   onClose: () => void;
   onMerged: (mergedId: string) => void;
+  finalFocus: () => boolean;
 }) {
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
@@ -310,6 +318,7 @@ function MergeDialog({
       submitLabel={kept ? `Merge into ${kept.name}` : "Merge"}
       submitDisabled={!kept}
       destructive
+      finalFocus={finalFocus}
       onClose={onClose}
       onSubmit={merge}
     >
@@ -325,7 +334,7 @@ function MergeDialog({
       />
       <p className="text-sm text-fg-2">
         {kept
-          ? `${kept.name} (${lineOf(kept)}) is kept. The copies, buylist items, releases and DLC of ${product.name} move to it, and ${product.name} is deleted.`
+          ? `${kept.name} (${lineOf(kept)}) is kept. The copies, buylist items, releases and DLC of ${product.name} move to it, and ${product.name} is deleted with its box photos.`
           : `Pick the product to keep. ${product.name} merges into it and is deleted.`}
       </p>
     </AdminFormDialog>
