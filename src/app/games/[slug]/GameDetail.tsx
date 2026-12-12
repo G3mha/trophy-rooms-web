@@ -482,9 +482,17 @@ export function GameDetail({
                     <Thumb src={first?.coverUrl} title={edition.name} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[15px] font-medium">{edition.name}</p>
-                      <p className="text-[13px] text-fg-3">
-                        {edition.releases.map((r) => r.platform.name).join(", ")}
-                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-fg-3">
+                        {edition.releases.map((r) => (
+                          <PlatformIcon
+                            key={r.id}
+                            slug={r.platform.slug}
+                            name={r.platform.name}
+                            className="size-4"
+                            fallback={<span>{r.platform.name}</span>}
+                          />
+                        ))}
+                      </div>
                       {edition.includedDlcs.length > 0 && (
                         <p className="text-[13px] text-fg-3">
                           Includes {edition.includedDlcs.map((dlc) => dlc.name).join(", ")}
