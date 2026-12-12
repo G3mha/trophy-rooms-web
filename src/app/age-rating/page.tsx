@@ -2,14 +2,14 @@ import { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Age Suitability - Trophy Rooms",
+  title: "Age suitability - Trophy Rooms",
   description:
     "How Trophy Rooms is rated, what it shows, and why a 4+ app can catalog games of every rating.",
 };
 
 export default function AgeSuitability() {
   return (
-    <LegalPage title="Age Suitability" updated="October 5, 2026">
+    <LegalPage title="Age suitability" updated="October 5, 2026">
         <section>
           <h2>Rating</h2>
           <p>

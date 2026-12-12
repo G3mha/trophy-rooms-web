@@ -2,13 +2,13 @@ import { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - Trophy Rooms",
+  title: "Privacy policy - Trophy Rooms",
   description: "Learn how Trophy Rooms collects, uses, and protects your personal information.",
 };
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy Policy" updated="December 11, 2026">
+    <LegalPage title="Privacy policy" updated="December 11, 2026">
         <section>
           <h2>1. Introduction</h2>
           <p>
