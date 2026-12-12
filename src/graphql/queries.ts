@@ -1035,26 +1035,6 @@ export const GET_BUYLIST_STATS = gql`
   }
 `;
 
-// Games by title query - for game family page
-export const GET_GAMES_BY_TITLE = gql`
-  query GetGamesByTitle($title: String!) {
-    gamesByTitle(title: $title) {
-      id
-      gameFamilyId
-      title
-      description
-      coverUrl
-      achievementCount
-      trophyCount
-      platform {
-        id
-        name
-        slug
-      }
-    }
-  }
-`;
-
 // Global search query
 export const GLOBAL_SEARCH = gql`
   query GlobalSearch($query: String!, $limit: Int) {
