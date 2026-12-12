@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Info, Pencil, Plus, Star } from "lucide-react";
+import { Info, Pencil, Plus } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import {
   AchievementCard,
@@ -10,7 +10,6 @@ import {
   Button,
   BuylistSelector,
   CollectionSelector,
-  EmptyState,
   ExpandableText,
   FilterEmpty,
   FilterTabs,
@@ -420,7 +419,7 @@ export function GameDetail({
                   <PageSkeleton variant="rows" header={false} count={6} label="Loading trophies" />
                 </div>
               ) : total === 0 && extraSets.length === 0 ? (
-                <EmptyState icon={<Star size={48} />} title="No trophies yet" className="py-16" />
+                <p className="py-6 text-sm text-fg-3">No trophies yet.</p>
               ) : (
                 <>
                   <TrophyToolbar
