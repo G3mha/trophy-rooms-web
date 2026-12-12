@@ -46,6 +46,16 @@ export default function PrivacyPolicy() {
             <li>The trophies you tick in your runs, and the Platinums you earn</li>
             <li>Your copies of games, with their condition, the price you paid, the purchase date and your notes</li>
             <li>Your buylist items</li>
+            <li>
+              Your sell list, with the asking price, listing URL, sale price, sold date and
+              notes for each copy
+            </li>
+            <li>
+              Custom trophy lists you create, with their achievements and your progress on them
+            </li>
+            <li>
+              Products you add to the catalog, which show your name as the person who added them
+            </li>
             <li>Box photos you upload for products (anyone can see them on the product page)</li>
             <li>Communications with us (support requests, feedback)</li>
           </ul>
@@ -55,6 +65,15 @@ export default function PrivacyPolicy() {
             Your buylist is public too, on its own page, except for each item&apos;s notes. A
             run&apos;s notes, device, play method and subscription stay private to you, and so do
             your copies and your play sessions.
+          </p>
+          <p>
+            Your sell list is private to you. A custom trophy list you publish is public. One
+            you keep private is visible only to you and to the site&apos;s trusted moderators and
+            admins. Your name appears next to every product you add, for anyone viewing it.
+          </p>
+          <p>
+            Your name and your counts of Platinums, achievements and games played can appear on
+            public leaderboards, as can your fastest game completions.
           </p>
           <p>
             <strong>Information collected automatically:</strong>
