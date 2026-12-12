@@ -576,8 +576,8 @@ export function GameDetail({
                     const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(r) + 1}`;
                     const name = [r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(" · ");
                     const elsewhere = playedOn(r);
-                    // Only the selected release's trophy is loaded
-                    const trophy = myTrophy?.run?.id === r.id && myTrophy.earnedAt;
+                    // Only the selected release's trophy is loaded, and the Platinum block already dates the selected run's
+                    const trophy = r.id !== run?.id && myTrophy?.run?.id === r.id && myTrophy.earnedAt;
                     return (
                       <li key={r.id} className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
