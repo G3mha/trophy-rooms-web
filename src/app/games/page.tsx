@@ -150,7 +150,7 @@ export default function GamesPage() {
           <EmptyState
             icon={<Gamepad2 size={48} />}
             title={filtered ? "No games match your filters" : "No games yet"}
-            description={filtered ? undefined : "Be the first to add a game to the library!"}
+            description={filtered ? undefined : "Be the first to add a game to the library."}
             action={
               filtered ? (
                 <Button onClick={clearFilters} variant="secondary">
