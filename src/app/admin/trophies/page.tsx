@@ -8,7 +8,7 @@ import { CREATE_ACHIEVEMENT, DELETE_ACHIEVEMENT, UPDATE_ACHIEVEMENT } from "@/gr
 import { AppImage, Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
 import { TIER_STYLES, type AchievementTier } from "@/components/AchievementCard";
 import { AdminConfirmDialog } from "@/components/admin";
-import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { AdminGamePicker, useAdminParams } from "@/components/admin/game-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -43,9 +43,11 @@ export default function AdminTrophiesPage() {
   const [editing, setEditing] = useState<Achievement | "new">();
   const [deleting, setDeleting] = useState<Achievement>();
   const [deleteAchievement, { loading: removing }] = useMutation(DELETE_ACHIEVEMENT);
+  const focus = useFocusAfterRemove();
 
   const remove = async (achievement: Achievement) => {
     if (await catalogWrite(deleteAchievement({ variables: { id: achievement.id } }), `Deleted ${achievement.title}.`)) {
+      focus.removed();
       setDeleting(undefined);
       refetch();
     }
@@ -88,69 +90,71 @@ export default function AdminTrophiesPage() {
       {!gameId ? (
         <EmptyState icon={<Star />} title="Pick a game" description="Trophies sit in a game’s lists. Pick a game to see them." />
       ) : (
-        <QueryState
-          isLoading={loading && !data}
-          skeleton={<PageSkeleton variant="rows" label="Loading trophies" header={false} />}
-          error={error}
-          errorTitle="Couldn’t load this game’s trophies"
-          errorAction={
-            <Button variant="secondary" onClick={() => refetch()}>
-              Try again
-            </Button>
-          }
-          isEmpty={!list?.achievements.length}
-          emptyState={
-            !game ? (
-              <EmptyState icon={<Star />} title="Game not found" />
-            ) : !list ? (
-              <EmptyState
-                icon={<Star />}
-                title="No trophy lists yet"
-                action={<Button href={`/admin/trophy-lists?game=${game.id}`}>Add a list</Button>}
-              />
-            ) : (
-              <EmptyState icon={<Star />} title="No trophies in this list yet" />
-            )
-          }
-        >
-          <ul className="divide-y divide-line border-y border-line">
-            {list?.achievements.map((achievement) => {
-              const tier = TIER_STYLES[achievement.tier] ?? TIER_STYLES.BRONZE;
-              return (
-                <li key={achievement.id} className="flex items-center gap-3 py-3">
-                  <div className={cn("size-10 shrink-0 rounded-sm p-0.5 ring-1 ring-inset", tier.ring)}>
-                    {achievement.iconUrl && (
-                      <AppImage src={achievement.iconUrl} alt="" className="size-full rounded-[2px] object-cover" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-fg">{achievement.title}</p>
-                    <p className={cn("text-[11px] font-semibold uppercase tracking-[0.1em]", tier.text)}>{tier.label}</p>
-                    {achievement.description && (
-                      <p className="line-clamp-2 text-[13px] text-fg-3">{achievement.description}</p>
-                    )}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Edit ${achievement.title}`}
-                    onClick={() => setEditing(achievement)}
-                  >
-                    <Pencil size={16} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Delete ${achievement.title}`}
-                    onClick={() => setDeleting(achievement)}
-                  >
-                    <Trash2 size={16} />
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </QueryState>
+        <div ref={focus.target} tabIndex={-1} className="outline-none">
+          <QueryState
+            isLoading={loading && !data}
+            skeleton={<PageSkeleton variant="rows" label="Loading trophies" header={false} />}
+            error={error}
+            errorTitle="Couldn’t load this game’s trophies"
+            errorAction={
+              <Button variant="secondary" onClick={() => refetch()}>
+                Try again
+              </Button>
+            }
+            isEmpty={!list?.achievements.length}
+            emptyState={
+              !game ? (
+                <EmptyState icon={<Star />} title="Game not found" />
+              ) : !list ? (
+                <EmptyState
+                  icon={<Star />}
+                  title="No trophy lists yet"
+                  action={<Button href={`/admin/trophy-lists?game=${game.id}`}>Add a list</Button>}
+                />
+              ) : (
+                <EmptyState icon={<Star />} title="No trophies in this list yet" />
+              )
+            }
+          >
+            <ul className="divide-y divide-line border-y border-line">
+              {list?.achievements.map((achievement) => {
+                const tier = TIER_STYLES[achievement.tier] ?? TIER_STYLES.BRONZE;
+                return (
+                  <li key={achievement.id} className="flex items-center gap-3 py-3">
+                    <div className={cn("size-10 shrink-0 rounded-sm p-0.5 ring-1 ring-inset", tier.ring)}>
+                      {achievement.iconUrl && (
+                        <AppImage src={achievement.iconUrl} alt="" className="size-full rounded-[2px] object-cover" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-fg">{achievement.title}</p>
+                      <p className={cn("text-[11px] font-semibold uppercase tracking-[0.1em]", tier.text)}>{tier.label}</p>
+                      {achievement.description && (
+                        <p className="line-clamp-2 text-[13px] text-fg-3">{achievement.description}</p>
+                      )}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Edit ${achievement.title}`}
+                      onClick={() => setEditing(achievement)}
+                    >
+                      <Pencil size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${achievement.title}`}
+                      onClick={() => setDeleting(achievement)}
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </QueryState>
+        </div>
       )}
 
       {editing && list && (
@@ -170,6 +174,7 @@ export default function AdminTrophiesPage() {
           confirmLabel="Delete trophy"
           loading={removing}
           onConfirm={() => remove(deleting)}
+          finalFocus={focus.finalFocus}
         />
       )}
     </div>

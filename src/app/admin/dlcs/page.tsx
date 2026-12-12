@@ -8,7 +8,7 @@ import { GET_ADMIN_GAME } from "@/graphql/admin_queries";
 import { CREATE_DLC, DELETE_DLC, UPDATE_DLC } from "@/graphql/admin_mutations";
 import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog, CoverPreview } from "@/components/admin";
-import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { AdminGamePicker, useAdminParams } from "@/components/admin/game-picker";
 import { DLC_TYPES } from "@/components/admin/labels";
 import { ReleaseChecklist } from "@/components/admin/release-checklist";
@@ -46,6 +46,7 @@ export default function AdminDlcsPage() {
   const [editing, setEditing] = useState<Dlc | "new">();
   const [deleting, setDeleting] = useState<Dlc>();
   const [deleteDlc, { loading: removing }] = useMutation(DELETE_DLC);
+  const focus = useFocusAfterRemove();
   const platformsOf = (dlc: Dlc) =>
     game!.editions
       .flatMap((edition) => edition.releases)
@@ -54,6 +55,7 @@ export default function AdminDlcsPage() {
 
   const remove = async (dlc: Dlc) => {
     if (await catalogWrite(deleteDlc({ variables: { id: dlc.id } }), `Deleted ${dlc.name}.`)) {
+      focus.removed();
       setDeleting(undefined);
       refetch();
     }
@@ -80,43 +82,45 @@ export default function AdminDlcsPage() {
       {!gameId ? (
         <EmptyState icon={<Puzzle />} title="Pick a game" description="DLC belongs to a game. Pick one to see its DLC." />
       ) : (
-        <QueryState
-          isLoading={loading && !data}
-          skeleton={<PageSkeleton variant="rows" label="Loading DLC" header={false} />}
-          error={error}
-          errorTitle="Couldn’t load this game’s DLC"
-          errorAction={
-            <Button variant="secondary" onClick={() => refetch()}>
-              Try again
-            </Button>
-          }
-          isEmpty={!game?.dlcs.length}
-          emptyState={<EmptyState icon={<Puzzle />} title={game ? "No DLC yet" : "Game not found"} />}
-        >
-          <ul className="divide-y divide-line border-y border-line">
-            {game?.dlcs.map((dlc) => (
-              <li key={dlc.id} className="flex items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    href={dlcHref(dlc.id)}
-                    className="rounded-sm text-sm font-medium text-fg underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                  >
-                    {dlc.name}
-                  </Link>
-                  <p className="text-[13px] text-fg-3">
-                    {[DLC_TYPES[dlc.type], [...new Set(platformsOf(dlc))].join(", ")].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${dlc.name}`} onClick={() => setEditing(dlc)}>
-                  <Pencil size={16} />
-                </Button>
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${dlc.name}`} onClick={() => setDeleting(dlc)}>
-                  <Trash2 size={16} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </QueryState>
+        <div ref={focus.target} tabIndex={-1} className="outline-none">
+          <QueryState
+            isLoading={loading && !data}
+            skeleton={<PageSkeleton variant="rows" label="Loading DLC" header={false} />}
+            error={error}
+            errorTitle="Couldn’t load this game’s DLC"
+            errorAction={
+              <Button variant="secondary" onClick={() => refetch()}>
+                Try again
+              </Button>
+            }
+            isEmpty={!game?.dlcs.length}
+            emptyState={<EmptyState icon={<Puzzle />} title={game ? "No DLC yet" : "Game not found"} />}
+          >
+            <ul className="divide-y divide-line border-y border-line">
+              {game?.dlcs.map((dlc) => (
+                <li key={dlc.id} className="flex items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={dlcHref(dlc.id)}
+                      className="rounded-sm text-sm font-medium text-fg underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                    >
+                      {dlc.name}
+                    </Link>
+                    <p className="text-[13px] text-fg-3">
+                      {[DLC_TYPES[dlc.type], [...new Set(platformsOf(dlc))].join(", ")].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Edit ${dlc.name}`} onClick={() => setEditing(dlc)}>
+                    <Pencil size={16} />
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${dlc.name}`} onClick={() => setDeleting(dlc)}>
+                    <Trash2 size={16} />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </QueryState>
+        </div>
       )}
 
       {editing && game && (
@@ -131,6 +135,7 @@ export default function AdminDlcsPage() {
           confirmLabel="Delete DLC"
           loading={removing}
           onConfirm={() => remove(deleting)}
+          finalFocus={focus.finalFocus}
         />
       )}
     </div>
