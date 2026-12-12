@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
+import { toast } from "sonner";
 import { Package } from "lucide-react";
 import { GET_CATALOG_PLATFORMS, GET_PRODUCTS } from "@/graphql/queries";
 import {
@@ -63,8 +64,12 @@ export default function ProductsPage() {
       setPlatformSlug("");
     });
   const loadMore = async () => {
-    const { data: page } = await fetchMore({ variables: { after: products!.at(-1)!.id } });
-    setLastPage(page.products.length);
+    try {
+      const { data: page } = await fetchMore({ variables: { after: products!.at(-1)!.id } });
+      setLastPage(page.products.length);
+    } catch {
+      toast.error("Couldn’t load more products. Try again in a moment.");
+    }
   };
 
   return (
@@ -100,7 +105,14 @@ export default function ProductsPage() {
         error={error}
         errorTitle="Couldn’t load the products"
         errorAction={
-          <Button onClick={() => refetch()} variant="secondary">
+          // The retry starts the list over, so the last page's size no longer applies
+          <Button
+            onClick={() => {
+              setLastPage(undefined);
+              refetch();
+            }}
+            variant="secondary"
+          >
             Try again
           </Button>
         }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@apollo/client";
+import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { GET_CATALOG_PLATFORMS, GET_GAMES, GET_ME } from "@/graphql/queries";
 import {
@@ -171,7 +172,11 @@ export default function GamesPage() {
         {hasMore && (
           <div className="mt-10 flex justify-center">
             <Button
-              onClick={() => fetchMore({ variables: { after: endCursor } })}
+              onClick={() =>
+                fetchMore({ variables: { after: endCursor } }).catch(() =>
+                  toast.error("Couldn’t load more games. Try again in a moment.")
+                )
+              }
               variant="secondary"
               loading={loading}
             >
