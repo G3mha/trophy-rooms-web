@@ -1,21 +1,6 @@
 import { gql } from "@apollo/client";
 import { COPY_FIELDS, PROFILE_FRAGMENT, RUN_FIELDS } from "./queries";
 
-// Game mutations
-export const CREATE_GAME_FAMILY = gql`
-  mutation CreateGameFamily($input: CreateGameFamilyInput!) {
-    createGameFamily(input: $input) {
-      success
-      gameFamilyId
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
 // A tick on a run. The answer carries the run as it now is and the user's
 // trophy for its release, which the tick can place, move or take.
 export const SET_RUN_ACHIEVEMENT = gql`
