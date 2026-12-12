@@ -61,9 +61,3 @@ Exception: third-party brand assets with mandated branding (e.g., the Google sig
 Web visual work follows `.claude/skills/trophy-rooms-design/SKILL.md` (tokens,
 type, layout, shared components, states, copy and accessibility rules). So do
 the auth emails, whose source is `trophy-rooms-backend/scripts/email-templates.ts`.
-
-The "trophy cabinet" design system still applies to the iOS app and the App
-Store cards until their redesign: see
-`.claude/skills/trophy-cabinet-design/SKILL.md` (palette, fonts, motifs, rules)
-and `docs/branding/generate_cards.py` (App Store card generator + silhouette
-SVG library).
