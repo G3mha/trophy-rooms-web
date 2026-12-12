@@ -253,7 +253,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
                   {sets.length === 0 ? (
                     <p className="pt-4 text-sm text-fg-3">No trophies yet.</p>
                   ) : trophyError ? (
-                    <p className="py-6 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>
+                    <p className="pt-4 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>
                   ) : !gatingIds ? (
                     <div className="pt-6">
                       <PageSkeleton variant="rows" header={false} count={6} label="Loading trophies" />
