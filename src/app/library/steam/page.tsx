@@ -163,7 +163,7 @@ export default function SteamSyncPage() {
           <li className="py-3 text-sm tabular-nums text-fg">{plural(trophies, "trophy", "trophies")} earned</li>
         </ul>
         {failed.length > 0 && (
-          <div className="mt-8">
+          <div className="mt-10">
             <SectionHeading title={`Couldn’t sync ${plural(failed.length, "game")}`} />
             <ul className="mt-1 divide-y divide-line">
               {failed.map((result) => (
