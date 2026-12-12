@@ -4,7 +4,7 @@ import { PageShell } from "./PageShell";
 const links = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
-  { href: "/age-rating", label: "Age Suitability" },
+  { href: "/age-rating", label: "Age suitability" },
   { href: "/accessibility", label: "Accessibility" },
 ];
 
