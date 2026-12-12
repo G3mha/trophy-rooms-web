@@ -48,7 +48,7 @@ interface FastestCompletionData {
 const TABS: { value: LeaderboardTab; label: string; icon: LucideIcon }[] = [
   { value: "platinums", label: "Platinums", icon: Trophy },
   { value: "trophies", label: "Trophies", icon: Medal },
-  { value: "games", label: "Games", icon: Gamepad2 },
+  { value: "games", label: "Games played", icon: Gamepad2 },
   { value: "fastest", label: "Fastest Platinum", icon: Zap },
 ];
 
@@ -63,7 +63,7 @@ const TROPHIES_LABEL = (
 const VALUE_LABELS: Record<LeaderboardTab, ReactNode> = {
   platinums: "Platinums",
   trophies: TROPHIES_LABEL,
-  games: "Games",
+  games: "Games played",
   fastest: "",
 };
 
@@ -82,9 +82,9 @@ const FIELDS: Record<LeaderboardTab, string> = {
   fastest: "fastestCompletions",
 };
 
-// "1 Platinum", not "1 Platinums". Icon labels pass through unchanged
+// "1 Platinum" and "1 Game played", not "1 Platinums". Icon labels pass through unchanged
 function labelFor(label: ReactNode, count?: number): ReactNode {
-  return count === 1 && typeof label === "string" ? label.replace(/s$/, "") : label;
+  return count === 1 && typeof label === "string" ? label.replace(/s\b/, "") : label;
 }
 
 export default function LeaderboardsPage() {
