@@ -149,7 +149,7 @@ export function GameEditor({ id }: { id: string }) {
               aria-labelledby="editions-heading"
               className="mb-10 outline-none"
             >
-              <div className="mb-3 flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
                 <h2 id="editions-heading" className="heading-display text-[24px] text-fg">
                   Editions
                 </h2>
@@ -158,7 +158,7 @@ export function GameEditor({ id }: { id: string }) {
                   Add edition
                 </Button>
               </div>
-              <ul className="divide-y divide-line border-y border-line">
+              <ul className="divide-y divide-line">
                 {game.editions.map((edition) => (
                   <li key={edition.id} className="py-4">
                     <div className="flex items-center gap-2">
@@ -452,11 +452,11 @@ function Relations({ game, onChanged }: { game: AdminGame; onChanged: () => void
 
   return (
     <section aria-labelledby="relations-heading">
-      <h2 id="relations-heading" className="heading-display mb-3 text-[24px] text-fg">
+      <h2 id="relations-heading" className="heading-display border-b border-line pb-4 text-[24px] text-fg">
         Related games
       </h2>
       {game.relations.length > 0 && (
-        <ul className="mb-4 divide-y divide-line border-y border-line text-sm">
+        <ul className="mb-4 mt-1 divide-y divide-line text-sm">
           {game.relations.map((relation) => (
             <li key={relation.id} className="py-3 text-fg-2">
               <span className="text-fg">{relation.fromGame.title}</span> is {RELATION_KINDS[relation.kind]}{" "}
@@ -465,7 +465,7 @@ function Relations({ game, onChanged }: { game: AdminGame; onChanged: () => void
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[200px_minmax(0,1fr)_auto]">
+      <div className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-[200px_minmax(0,1fr)_auto]">
         <FormField label="This game is" htmlFor="relation-kind">
           <CatalogSelectField id="relation-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
             {Object.entries(RELATION_KINDS).map(([value, label]) => (
