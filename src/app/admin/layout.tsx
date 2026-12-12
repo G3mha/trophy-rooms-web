@@ -32,7 +32,7 @@ const adminLinks = [
       { href: "/admin/trophy-lists", label: "Trophy lists", icon: Trophy },
       { href: "/admin/trophies", label: "Trophies", icon: Star },
       { href: "/admin/dlcs", label: "DLCs and expansions", icon: Puzzle },
-      { href: "/admin/bundles", label: "Bundles", icon: Package },
+      { href: "/admin/products", label: "Products", icon: Package },
     ],
   },
   {

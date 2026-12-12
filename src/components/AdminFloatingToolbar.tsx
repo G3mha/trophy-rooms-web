@@ -78,7 +78,7 @@ export function AdminFloatingToolbar() {
         router.push(`/admin/games?game=${encodeURIComponent(currentEntity.id)}`);
         break;
       case "bundle":
-        router.push(`/admin/bundles?search=${encodeURIComponent(currentEntity.title)}`);
+        router.push("/admin/products");
         break;
       case "achievementSet":
         router.push(`/admin/trophy-lists?search=${encodeURIComponent(currentEntity.title)}`);

@@ -1,5 +1,4 @@
 import { gql } from "@apollo/client";
-import { BUNDLE_FRAGMENT } from "./admin_queries";
 import { USER_FRAGMENT } from "./queries";
 
 // What every catalog write answers: the row's id, or why it was refused
@@ -273,66 +272,22 @@ export const SET_USER_ROLE = gql`
   ${USER_FRAGMENT}
 `;
 
-// Bundle mutations
-export const CREATE_BUNDLE = gql`
-  mutation CreateBundle($input: CreateBundleInput!) {
-    createBundle(input: $input) {
-      success
-      bundle {
-        ...BundleFields
-      }
-      error {
-        code
-        message
-        field
-      }
+// Admins only. A product with copies or buylist items is refused: merge it instead.
+export const DELETE_PRODUCT = gql`
+  mutation DeleteProduct($id: ID!) {
+    deleteProduct(id: $id) {
+      ...CatalogResult
     }
   }
-  ${BUNDLE_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
-export const UPDATE_BUNDLE = gql`
-  mutation UpdateBundle($id: ID!, $input: UpdateBundleInput!) {
-    updateBundle(id: $id, input: $input) {
-      success
-      bundle {
-        ...BundleFields
-      }
-      error {
-        code
-        message
-        field
-      }
+// Admins only. mergeId's copies, buylist items, releases and DLC move to keepId, then mergeId goes.
+export const MERGE_PRODUCTS = gql`
+  mutation MergeProducts($keepId: ID!, $mergeId: ID!) {
+    mergeProducts(keepId: $keepId, mergeId: $mergeId) {
+      ...CatalogResult
     }
   }
-  ${BUNDLE_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
-
-export const DELETE_BUNDLE = gql`
-  mutation DeleteBundle($id: ID!) {
-    deleteBundle(id: $id) {
-      success
-      deletedId
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const BULK_DELETE_BUNDLES = gql`
-  mutation BulkDeleteBundles($ids: [ID!]!) {
-    bulkDeleteBundles(ids: $ids) {
-      success
-      deletedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-

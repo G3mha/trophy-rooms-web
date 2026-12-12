@@ -1,45 +1,6 @@
 import { gql } from "@apollo/client";
 import { USER_FRAGMENT } from "./queries";
 
-// Bundle fragments
-export const BUNDLE_FRAGMENT = gql`
-  fragment BundleFields on Bundle {
-    id
-    name
-    slug
-    type
-    description
-    coverUrl
-    releaseDate
-    price
-    platforms {
-      id
-      name
-    }
-    gameCount: gameFamilyCount
-    dlcCount
-    games: gameFamilies {
-      id
-      title
-      gameFamilyId: id
-      coverUrl
-      type
-    }
-    dlcs {
-      id
-      name
-      game: gameFamily {
-        id
-        title
-        slug
-      }
-    }
-    createdAt
-    updatedAt
-  }
-`;
-
-// Queries
 // The platforms page: every platform, with its launch dates and what it plays
 export const GET_PLATFORMS = gql`
   query AdminPlatforms {
@@ -247,15 +208,5 @@ export const GET_USERS_ADMIN = gql`
     }
   }
   ${USER_FRAGMENT}
-`;
-
-// Bundle queries
-export const GET_BUNDLES = gql`
-  query GetBundles($type: BundleType) {
-    bundles(type: $type) {
-      ...BundleFields
-    }
-  }
-  ${BUNDLE_FRAGMENT}
 `;
 

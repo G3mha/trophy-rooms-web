@@ -23,7 +23,7 @@ export default function AdminDashboardPage() {
     { label: "Trophy lists", href: "/admin/trophy-lists", icon: Trophy },
     { label: "Trophies", href: "/admin/trophies", icon: Star },
     { label: "DLCs and expansions", href: "/admin/dlcs", icon: Puzzle },
-    { label: "Bundles", href: "/admin/bundles", icon: Package },
+    { label: "Products", href: "/admin/products", icon: Package },
     { label: "Users and roles", href: "/admin/users", icon: Users, count: usersData?.users?.totalCount, loading: usersLoading },
   ];
 

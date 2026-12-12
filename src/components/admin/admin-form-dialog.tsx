@@ -14,6 +14,7 @@ export function AdminFormDialog({
   title,
   submitLabel = "Save",
   submitDisabled = false,
+  destructive = false,
   onClose,
   onSubmit,
   children,
@@ -21,6 +22,8 @@ export function AdminFormDialog({
   title: string;
   submitLabel?: string;
   submitDisabled?: boolean;
+  // For a submit that removes something, like a merge
+  destructive?: boolean;
   onClose: () => void;
   onSubmit: () => Promise<boolean>;
   children: React.ReactNode;
@@ -46,7 +49,7 @@ export function AdminFormDialog({
             <Button type="button" variant="secondary" disabled={busy} onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" loading={busy} disabled={submitDisabled}>
+            <Button type="submit" variant={destructive ? "destructive" : "primary"} loading={busy} disabled={submitDisabled}>
               {submitLabel}
             </Button>
           </DialogFooter>
