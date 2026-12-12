@@ -185,7 +185,7 @@ export default function EditProfilePage() {
         .upload(path, blob, { contentType: "image/webp" });
       if (uploadError) throw new Error(uploadError.message);
       await saveAvatar(path);
-      toast.success("Profile picture updated");
+      toast.success("Profile picture updated.");
     } catch (err) {
       setAvatarError(err instanceof Error ? err.message : "Couldn't upload that picture");
     } finally {
@@ -199,7 +199,7 @@ export default function EditProfilePage() {
     setAvatarBusy(true);
     try {
       await saveAvatar(null);
-      toast.success("Profile picture removed");
+      toast.success("Profile picture removed.");
     } catch (err) {
       setAvatarError(err instanceof Error ? err.message : "Couldn't remove your picture");
     } finally {
@@ -238,7 +238,7 @@ export default function EditProfilePage() {
         })
       );
       setSavedSnapshot(snapshot);
-      toast.success("Profile saved");
+      toast.success("Profile saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save your profile");
     } finally {

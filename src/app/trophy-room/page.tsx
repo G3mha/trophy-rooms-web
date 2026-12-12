@@ -61,7 +61,7 @@ export default function TrophyRoom() {
 
   const handleShare = () => {
     navigator.clipboard.writeText(`${window.location.origin}${userHref(user.id)}`);
-    toast.success("Profile link copied");
+    toast.success("Profile link copied.");
   };
 
   return (

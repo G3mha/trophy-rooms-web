@@ -61,7 +61,7 @@ export function ReportDialog({ target, targetId, open, onOpenChange }: ReportDia
       setError(err instanceof Error ? err.message : "Couldn't send your report");
       return;
     }
-    toast.success("Thanks. We'll take a look.");
+    toast.success("Thanks. We’ll take a look.");
     close(false);
   };
 

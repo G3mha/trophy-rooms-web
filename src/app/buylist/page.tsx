@@ -156,7 +156,7 @@ export default function BuylistPage() {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
-      toast.success("Buylist link copied");
+      toast.success("Buylist link copied.");
     } catch {
       toast.error("Failed to copy link.");
     }

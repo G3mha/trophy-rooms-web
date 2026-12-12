@@ -117,7 +117,7 @@ export default function AccountPage() {
       return;
     }
     closeEditor();
-    toast.success("Check both inboxes to confirm the change");
+    toast.success("Check both inboxes to confirm the change.");
     loadUser();
   };
 
@@ -143,7 +143,7 @@ export default function AccountPage() {
       return;
     }
     closeEditor();
-    toast.success("Password saved");
+    toast.success("Password saved.");
   };
 
   const handlePasswordChange = (e: React.FormEvent) => {
@@ -157,7 +157,7 @@ export default function AccountPage() {
 
   const handleResendCode = async () => {
     setPasswordError(undefined);
-    if (await sendPasswordCode()) toast.success("New code sent");
+    if (await sendPasswordCode()) toast.success("New code sent.");
   };
 
   const handleConnect = async (provider: (typeof PROVIDERS)[number]["id"]) => {
@@ -186,7 +186,7 @@ export default function AccountPage() {
       setProviderError(error.message);
       return;
     }
-    toast.success("Disconnected");
+    toast.success("Disconnected.");
     loadUser();
   };
 

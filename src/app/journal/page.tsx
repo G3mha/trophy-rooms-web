@@ -173,7 +173,7 @@ export default function JournalPage() {
 
   const handleLog = async () => {
     if (!editing && !selectedRunId) {
-      toast.error("Pick a run first");
+      toast.error("Pick a run first.");
       return;
     }
     const fields = { playedOn: `${playedOn()}T00:00:00.000Z`, minutes, notes: notes.trim() || null };
@@ -182,7 +182,7 @@ export default function JournalPage() {
         ? (await updatePlaySession({ variables: { id: editing.id, input: fields } })).data?.updatePlaySession
         : (await logPlaySession({ variables: { input: { runId: selectedRunId, ...fields } } })).data?.logPlaySession;
       if (result?.success) {
-        toast.success(editing ? "Session saved" : `Logged ${formatMinutes(minutes)}`);
+        toast.success(editing ? "Session saved." : `Logged ${formatMinutes(minutes)}.`);
         setNotes("");
         setEditing(undefined);
         refetch();
