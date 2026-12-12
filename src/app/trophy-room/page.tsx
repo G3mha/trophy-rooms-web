@@ -21,6 +21,7 @@ export default function TrophyRoom() {
   const options = { skip: !isSignedIn, notifyOnNetworkStatusChange: true };
 
   const me = useQuery(GET_ME, options);
+  // shortcut: the newest 100 Platinums; page with `after` once someone holds more
   const trophies = useQuery(GET_MY_TROPHIES, { ...options, variables: { first: 100 } });
   // The library's list, so the two share one cache entry
   const runs = useQuery<{ myRuns: ProfileRun[] }>(GET_MY_RUNS, options);

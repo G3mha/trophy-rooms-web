@@ -86,6 +86,7 @@ export default function EditProfilePage() {
   const { data, loading } = useQuery(GET_MY_PROFILE, { skip: !isSignedIn });
   // What the server lets each list hold: games with a Platinum, games with a copy.
   // The trophy room asks for the same 100 trophies, so the two share them.
+  // shortcut: only the newest 100 Platinums can be pinned; page with `after` once someone holds more
   const { data: platinumData } = useQuery<{ myTrophies: { edges: { node: { release: PlayedRelease } }[] } }>(
     GET_MY_TROPHIES,
     { variables: { first: 100 }, skip: !isSignedIn }

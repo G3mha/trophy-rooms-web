@@ -25,6 +25,7 @@ export default function PublicProfilePage({
   const options = { notifyOnNetworkStatusChange: true };
 
   const user = useQuery(GET_USER, { ...options, variables: { id } });
+  // shortcut: the newest 100 Platinums; page with `after` once someone holds more
   const trophies = useQuery(GET_USER_TROPHIES, { ...options, variables: { userId: id, first: 100 } });
   // shortcut: the first 100 playing runs; page with `after` if anyone plays more at once
   const runs = useQuery<{ userRuns: ProfileRun[] }>(GET_USER_RUNS, {
