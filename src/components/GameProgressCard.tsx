@@ -16,7 +16,6 @@ interface GameProgressCardProps {
   percentComplete: number;
   hasTrophy: boolean;
   trophyEarnedAt?: string | null;
-  compact?: boolean;
 }
 
 export function GameProgressCard({

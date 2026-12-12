@@ -110,7 +110,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - Never pass `onToggle` for the Platinum.
   - Pass `disabled` while its tick saves: `disabled={pending.has(id)}` with `useRunTick`.
 - **`TrophySet`**: `title`, `note?`, `achievements`, `filter`, `isSignedIn`, `defaultOpen?`, `sort?`, `renderAchievement`. One list, folded behind its name and count. `note` is a faint line under the title, like why the list doesn't count.
-- **`GameProgressCard`**: `href`, `gameTitle`, `lines?`, `gameCoverUrl?`, `earnedCount`, `totalCount`, `percentComplete`, `hasTrophy`, `trophyEarnedAt?`. `href` is usually `gameHref(slug, releaseId)`. `lines` are faint lines under the title, like the platform. `compact` is accepted but ignored.
+- **`GameProgressCard`**: `href`, `gameTitle`, `lines?`, `gameCoverUrl?`, `earnedCount`, `totalCount`, `percentComplete`, `hasTrophy`, `trophyEarnedAt?`. `href` is usually `gameHref(slug, releaseId)`. `lines` are faint lines under the title, like the platform.
 - **`RunStatusControl`**: `run?: { id, status }`, `onStart?`, `onDeleted?`. It replaced `GameStatusSelector` and has no `size`.
   - It changes one run's status in place, and deletes the run.
   - With no run it offers "Add to library", and picking a status calls `onStart(status)`, usually `useStartRun`'s start.
