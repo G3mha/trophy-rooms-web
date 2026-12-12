@@ -17,7 +17,7 @@ import {
   Skeleton,
 } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { AdminGamePicker, useAdminParams, type PickedGame } from "@/components/admin/game-picker";
 import { LIST_TYPES } from "@/components/admin/labels";
 import { ReleaseChecklist } from "@/components/admin/release-checklist";
@@ -83,6 +83,7 @@ export default function AdminTrophyListsPage() {
   const [editing, setEditing] = useState<List | "new">();
   const [deleting, setDeleting] = useState<List>();
   const [deleteList, { loading: removing }] = useMutation(DELETE_ACHIEVEMENT_SET);
+  const focus = useFocusAfterRemove();
 
   const loadMore = async () => {
     const { data: page } = await fetchMore({ variables: { after: lists.at(-1)!.id } });
@@ -90,6 +91,7 @@ export default function AdminTrophyListsPage() {
   };
   const remove = async (list: List) => {
     if (await catalogWrite(deleteList({ variables: { id: list.id } }), `Deleted ${list.title}.`)) {
+      focus.removed();
       setDeleting(undefined);
       refresh();
     }
@@ -121,79 +123,81 @@ export default function AdminTrophyListsPage() {
         <AdminGamePicker value={game} onChange={(picked) => go({ game: picked?.id })} />
       </div>
 
-      <QueryState
-        isLoading={loading && !data}
-        skeleton={<PageSkeleton variant="rows" label="Loading trophy lists" header={false} />}
-        error={error}
-        errorTitle="Couldn’t load the trophy lists"
-        errorAction={
-          <Button variant="secondary" onClick={refresh}>
-            Try again
-          </Button>
-        }
-        isEmpty={lists.length === 0}
-        emptyState={
-          <EmptyState
-            icon={<Trophy />}
-            title={term || gameId ? "No lists match" : "No trophy lists yet"}
-            action={
-              term || gameId ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setSearch("");
-                    go({ game: null, search: null });
-                  }}
-                >
-                  Clear filters
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      >
-        <ul className="divide-y divide-line border-y border-line">
-          {lists.map((list) => (
-            <li key={list.id} className="flex items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-fg">{list.title}</p>
-                <p className="text-[13px] text-fg-3">
-                  {[
-                    list.game.title,
-                    list.dlc?.name,
-                    LIST_TYPES[list.type],
-                    list.visibility === "PRIVATE" && "Private",
-                    `${list.achievementCount} ${list.achievementCount === 1 ? "trophy" : "trophies"}`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
-              <Button
-                href={`/admin/trophies?game=${list.game.id}&list=${list.id}`}
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Trophies in ${list.title}`}
-              >
-                <ListChecks size={16} />
-              </Button>
-              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${list.title}`} onClick={() => setEditing(list)}>
-                <Pencil size={16} />
-              </Button>
-              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${list.title}`} onClick={() => setDeleting(list)}>
-                <Trash2 size={16} />
-              </Button>
-            </li>
-          ))}
-        </ul>
-        {hasMore && (
-          <div className="mt-8 flex justify-center">
-            <Button variant="secondary" loading={loading} onClick={loadMore}>
-              Load more
+      <div ref={focus.target} tabIndex={-1} className="outline-none">
+        <QueryState
+          isLoading={loading && !data}
+          skeleton={<PageSkeleton variant="rows" label="Loading trophy lists" header={false} />}
+          error={error}
+          errorTitle="Couldn’t load the trophy lists"
+          errorAction={
+            <Button variant="secondary" onClick={refresh}>
+              Try again
             </Button>
-          </div>
-        )}
-      </QueryState>
+          }
+          isEmpty={lists.length === 0}
+          emptyState={
+            <EmptyState
+              icon={<Trophy />}
+              title={term || gameId ? "No lists match" : "No trophy lists yet"}
+              action={
+                term || gameId ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSearch("");
+                      go({ game: null, search: null });
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          <ul className="divide-y divide-line border-y border-line">
+            {lists.map((list) => (
+              <li key={list.id} className="flex items-center gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-fg">{list.title}</p>
+                  <p className="text-[13px] text-fg-3">
+                    {[
+                      list.game.title,
+                      list.dlc?.name,
+                      LIST_TYPES[list.type],
+                      list.visibility === "PRIVATE" && "Private",
+                      `${list.achievementCount} ${list.achievementCount === 1 ? "trophy" : "trophies"}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <Button
+                  href={`/admin/trophies?game=${list.game.id}&list=${list.id}`}
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Trophies in ${list.title}`}
+                >
+                  <ListChecks size={16} />
+                </Button>
+                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${list.title}`} onClick={() => setEditing(list)}>
+                  <Pencil size={16} />
+                </Button>
+                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${list.title}`} onClick={() => setDeleting(list)}>
+                  <Trash2 size={16} />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {hasMore && (
+            <div className="mt-8 flex justify-center">
+              <Button variant="secondary" loading={loading} onClick={loadMore}>
+                Load more
+              </Button>
+            </div>
+          )}
+        </QueryState>
+      </div>
 
       {editing && (
         <ListDialog
@@ -213,6 +217,7 @@ export default function AdminTrophyListsPage() {
           confirmLabel="Delete list"
           loading={removing}
           onConfirm={() => remove(deleting)}
+          finalFocus={focus.finalFocus}
         />
       )}
     </div>
@@ -241,6 +246,8 @@ function ListDialog({
   const saved = list?.releases.map((release) => release.id) ?? [];
   const [releaseIds, setReleaseIds] = useState(saved);
   const [dlcId, setDlcId] = useState("");
+  // The API refuses a new type for a private list
+  const privateList = list?.visibility === "PRIVATE";
   const [createList] = useMutation(CREATE_ACHIEVEMENT_SET);
   const [updateList] = useMutation(UPDATE_ACHIEVEMENT_SET);
 
@@ -293,8 +300,17 @@ function ListDialog({
       </FormField>
       {/* Only admins can change a list's type once it's made */}
       {(!list || isAdmin) && (
-        <FormField label="Type" htmlFor="list-type">
-          <CatalogSelectField id="list-type" value={type} onChange={(event) => setType(event.target.value)}>
+        <FormField
+          label="Type"
+          htmlFor="list-type"
+          hint={privateList ? "A private list’s type can’t change until its owner publishes it." : undefined}
+        >
+          <CatalogSelectField
+            id="list-type"
+            value={type}
+            disabled={privateList}
+            onChange={(event) => setType(event.target.value)}
+          >
             {Object.entries(LIST_TYPES).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
