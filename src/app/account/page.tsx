@@ -354,7 +354,10 @@ export default function AccountPage() {
         <ul className="divide-y divide-line">
           {PROVIDERS.map(({ id, label, Logo }) => {
             const identity = identities.find((i) => i.provider === id);
-            const identityEmail = identity?.identity_data?.email as string | undefined;
+            // Steam shares no email, so its row shows the Steam name instead
+            const identityLabel = (identity?.identity_data?.email ??
+              identity?.identity_data?.preferred_username ??
+              identity?.identity_data?.name) as string | undefined;
             // Supabase refuses to remove the last way to sign in
             const onlySignIn = identities.length < 2;
             return (
@@ -364,8 +367,8 @@ export default function AccountPage() {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-sm font-medium">{label}</span>
-                  {identity && identityEmail && (
-                    <span className="text-sm text-fg-2 break-all">{identityEmail}</span>
+                  {identity && identityLabel && (
+                    <span className="text-sm text-fg-2 break-all">{identityLabel}</span>
                   )}
                 </div>
                 {identity ? (
