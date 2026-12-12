@@ -30,7 +30,7 @@ export function RecentPlatinums({ items }: { items: RecentPlatinum[] }) {
               <Link href={userHref(item.userId)} className={linkClass}>
                 {getDisplayName(item.userName, item.userId)}
               </Link>{" "}
-              <span className="text-fg-2">earned the platinum in</span>{" "}
+              <span className="text-fg-2">earned the Platinum for</span>{" "}
               <Link href={gameHref(item.gameSlug, item.releaseId)} className={linkClass}>
                 {item.gameTitle}
               </Link>

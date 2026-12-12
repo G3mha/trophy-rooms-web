@@ -188,10 +188,10 @@ export default function JournalPage() {
         setEditing(undefined);
         refetch();
       } else {
-        toast.error(result?.error?.message ?? "Failed to save session");
+        toast.error(result?.error?.message ?? "Couldn’t save the session.");
       }
     } catch {
-      toast.error("Failed to save session");
+      toast.error("Couldn’t save the session.");
     }
   };
 
@@ -225,10 +225,10 @@ export default function JournalPage() {
         historyRef.current?.focus();
         refetch();
       } else {
-        toast.error("Failed to delete session");
+        toast.error("Couldn’t delete the session.");
       }
     } catch {
-      toast.error("Failed to delete session");
+      toast.error("Couldn’t delete the session.");
     }
   };
 
@@ -238,7 +238,7 @@ export default function JournalPage() {
 
   return (
     <PageShell className="py-10">
-      <CatalogHero title="Play Journal" />
+      <CatalogHero title="Play journal" />
 
       {stats && (
         <SummaryStats

@@ -73,7 +73,7 @@ export default function LibraryPage() {
   return (
     <PageShell className="py-10">
       <CatalogHero
-        title="My Library"
+        title="My library"
         titleMeta={error ? undefined : runs.length === 1 ? "1 run" : `${runs.length} runs`}
       />
 
