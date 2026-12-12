@@ -54,7 +54,8 @@ export default function PrivacyPolicy() {
               Custom trophy lists you create, with their achievements and your progress on them
             </li>
             <li>
-              Products you add to the catalog, which show your name as the person who added them
+              Products you add to the catalog, which are linked to your account as the person who
+              added them
             </li>
             <li>Box photos you upload for products (anyone can see them on the product page)</li>
             <li>Communications with us (support requests, feedback)</li>
@@ -69,7 +70,7 @@ export default function PrivacyPolicy() {
           <p>
             Your sell list is private to you. A custom trophy list you publish is public. One
             you keep private is visible only to you and to the site&apos;s trusted moderators and
-            admins. Your name appears next to every product you add, for anyone viewing it.
+            admins. Who added a product is public: anyone using the app or its API can see it.
           </p>
           <p>
             Your name and your counts of Platinums, achievements and games played can appear on
