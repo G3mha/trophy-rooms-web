@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
-import { Puzzle, Star } from "lucide-react";
+import { Puzzle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import { GET_DLC_PAGE, GET_DLC_RELEASE, GET_GAME_RUNS } from "@/graphql/queries";
@@ -251,7 +251,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
                   )}
                   {runHoldsTrophy && <p className="pt-4 text-sm text-fg-2">Trophy earned {shortDate(myTrophy!.earnedAt)}</p>}
                   {sets.length === 0 ? (
-                    <EmptyState icon={<Star size={48} />} title="No trophies yet" className="py-16" />
+                    <p className="pt-4 text-sm text-fg-3">No trophies yet.</p>
                   ) : trophyError ? (
                     <p className="py-6 text-sm text-fg-3">Couldn’t load the trophies. Try again in a moment.</p>
                   ) : !gatingIds ? (
