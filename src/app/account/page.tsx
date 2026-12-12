@@ -9,7 +9,7 @@ import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import { GoogleLogo, AppleLogo, VerificationCodeInput } from "@/components/auth";
+import { GoogleLogo, AppleLogo, SteamLogo, VerificationCodeInput } from "@/components/auth";
 import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, UNBLOCK_USER } from "@/graphql";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { userHref } from "@/lib/links";
@@ -20,6 +20,7 @@ import { FormField } from "@/components/ui/form-field";
 const PROVIDERS = [
   { id: "google", label: "Google", Logo: GoogleLogo },
   { id: "apple", label: "Apple", Logo: AppleLogo },
+  { id: "custom:steam", label: "Steam", Logo: SteamLogo },
 ] as const;
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -163,7 +164,8 @@ export default function AccountPage() {
     setBusyProvider(provider);
     setProviderError(undefined);
     const { error } = await getSupabaseBrowserClient().auth.linkIdentity({
-      provider,
+      // supabase-js types don't list custom providers
+      provider: provider as "google",
       options: { redirectTo },
     });
     // On success the browser is already leaving for the provider
@@ -217,24 +219,30 @@ export default function AccountPage() {
         <li className={rowClass}>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-sm font-medium">Email</span>
-            <span className="text-sm text-fg-2 break-all">{user.email}</span>
+            <span className="text-sm text-fg-2 break-all">{user.email || "None"}</span>
             {user.new_email && (
               <span className="text-[13px] text-fg-3 wrap-anywhere">
-                Switching to {user.new_email} once you open the links sent to both addresses
+                {user.email
+                  ? `Switching to ${user.new_email} once you open the links sent to both addresses`
+                  : `Adding ${user.new_email} once you open the link we sent there`}
               </span>
             )}
           </div>
           {editing !== "email" && (
             <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("email"); }}>
-              Change
+              {user.email ? "Change" : "Add email"}
             </Button>
           )}
           {editing === "email" && (
             <form className="flex basis-full flex-col gap-4" onSubmit={handleEmailChange}>
               <FormField
                 htmlFor="account-new-email"
-                label="New email"
-                hint="Nothing changes until you open the links we send to both addresses"
+                label={user.email ? "New email" : "Email"}
+                hint={
+                  user.email
+                    ? "Nothing changes until you open the links we send to both addresses"
+                    : "Nothing changes until you open the link we send to this address"
+                }
               >
                 <Input
                   id="account-new-email"
@@ -260,83 +268,85 @@ export default function AccountPage() {
           )}
         </li>
 
-        <li className={rowClass}>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-sm font-medium">Password</span>
-          </div>
-          {editing !== "password" && (
-            <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("password"); }}>
-              Change
-            </Button>
-          )}
-          {editing === "password" && needsCode && (
-            <div className="flex basis-full flex-col gap-4">
-              <p className="text-sm text-fg-2 wrap-anywhere">
-                Enter the code we emailed to {user.email} to confirm it&apos;s you.
-              </p>
-              <VerificationCodeInput
-                onComplete={(code) => savePassword(code)}
-                loading={savingPassword}
-                error={passwordError}
-              />
-              <div className="flex gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={handleResendCode}>
-                  Resend code
-                </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
-                  Cancel
-                </Button>
-              </div>
+        {user.email && (
+          <li className={rowClass}>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-sm font-medium">Password</span>
             </div>
-          )}
-          {editing === "password" && !needsCode && (
-            <form className="flex basis-full flex-col gap-4" onSubmit={handlePasswordChange}>
-              <FormField
-                htmlFor="account-new-password"
-                label="New password"
-                hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
-              >
-                <Input
-                  id="account-new-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                  autoFocus
-                  minLength={MIN_PASSWORD_LENGTH}
-                  required
-                  disabled={savingPassword}
-                />
-              </FormField>
-              <FormField htmlFor="account-confirm-password" label="Confirm new password">
-                <Input
-                  id="account-confirm-password"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  autoComplete="new-password"
-                  minLength={MIN_PASSWORD_LENGTH}
-                  required
-                  disabled={savingPassword}
-                />
-              </FormField>
-              {passwordError && <FormAlert message={passwordError} />}
-              <div className="flex gap-2">
-                <Button
-                  type="submit"
-                  size="sm"
+            {editing !== "password" && (
+              <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("password"); }}>
+                Change
+              </Button>
+            )}
+            {editing === "password" && needsCode && (
+              <div className="flex basis-full flex-col gap-4">
+                <p className="text-sm text-fg-2 wrap-anywhere">
+                  Enter the code we emailed to {user.email} to confirm it&apos;s you.
+                </p>
+                <VerificationCodeInput
+                  onComplete={(code) => savePassword(code)}
                   loading={savingPassword}
-                  disabled={!password || !confirmPassword}
-                >
-                  Save password
-                </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
-                  Cancel
-                </Button>
+                  error={passwordError}
+                />
+                <div className="flex gap-2">
+                  <Button type="button" variant="ghost" size="sm" onClick={handleResendCode}>
+                    Resend code
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
+                    Cancel
+                  </Button>
+                </div>
               </div>
-            </form>
-          )}
-        </li>
+            )}
+            {editing === "password" && !needsCode && (
+              <form className="flex basis-full flex-col gap-4" onSubmit={handlePasswordChange}>
+                <FormField
+                  htmlFor="account-new-password"
+                  label="New password"
+                  hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                >
+                  <Input
+                    id="account-new-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    autoFocus
+                    minLength={MIN_PASSWORD_LENGTH}
+                    required
+                    disabled={savingPassword}
+                  />
+                </FormField>
+                <FormField htmlFor="account-confirm-password" label="Confirm new password">
+                  <Input
+                    id="account-confirm-password"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    minLength={MIN_PASSWORD_LENGTH}
+                    required
+                    disabled={savingPassword}
+                  />
+                </FormField>
+                {passwordError && <FormAlert message={passwordError} />}
+                <div className="flex gap-2">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    loading={savingPassword}
+                    disabled={!password || !confirmPassword}
+                  >
+                    Save password
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            )}
+          </li>
+        )}
       </ul>
 
       <div className="mt-10">
