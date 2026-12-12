@@ -20,7 +20,12 @@ export function RotatingWord() {
   return (
     <span className="inline-grid">
       {WORDS.map((word, wordIndex) => (
-        <span key={word} className={`[grid-area:1/1] ${wordIndex === index ? "" : "invisible"}`}>
+        // The design guide says nothing animates in; this fade is a deliberate exception for the hero.
+        // visibility flips at the end of the fade-out, so the two words cross-fade.
+        <span
+          key={word}
+          className={`[grid-area:1/1] transition-[opacity,filter,visibility] duration-700 ease-out ${wordIndex === index ? "" : "invisible opacity-0 blur-sm"}`}
+        >
           {word}
         </span>
       ))}
