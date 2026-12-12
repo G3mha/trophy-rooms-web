@@ -91,7 +91,7 @@ export default function PublicBuylistPage({
         title={`${getDisplayName(user.name, id)}’s buylist`}
         titleMeta={buylistError ? undefined : totalItems === 1 ? "1 item" : `${totalItems} items`}
         action={
-          <Button variant="ghost" size="sm" href={userHref(id)}>
+          <Button variant="secondary" size="sm" href={userHref(id)}>
             View profile
           </Button>
         }
