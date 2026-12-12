@@ -3,13 +3,13 @@ import { LegalPage } from "@/components/LegalPage";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Service - Trophy Rooms",
+  title: "Terms of service - Trophy Rooms",
   description: "Read the Terms of Service for using Trophy Rooms.",
 };
 
 export default function TermsOfService() {
   return (
-    <LegalPage title="Terms of Service" updated="March 15, 2026">
+    <LegalPage title="Terms of service" updated="March 15, 2026">
         <section>
           <h2>1. Acceptance of Terms</h2>
           <p>

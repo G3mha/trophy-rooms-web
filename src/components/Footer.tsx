@@ -2,8 +2,8 @@ import Link from "next/link";
 import { PageShell } from "./PageShell";
 
 const links = [
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Service" },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms of service" },
   { href: "/age-rating", label: "Age suitability" },
   { href: "/accessibility", label: "Accessibility" },
 ];

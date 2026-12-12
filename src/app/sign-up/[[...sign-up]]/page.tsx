@@ -158,8 +158,8 @@ export default function SignUpPage() {
           </p>
           <p className="text-[13px] text-fg-3">
             By creating an account you agree to the{" "}
-            <Link href="/terms">Terms of Service</Link> and{" "}
-            <Link href="/privacy">Privacy Policy</Link>.
+            <Link href="/terms">terms of service</Link> and{" "}
+            <Link href="/privacy">privacy policy</Link>.
           </p>
         </>
       }
