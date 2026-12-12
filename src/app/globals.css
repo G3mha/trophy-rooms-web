@@ -50,9 +50,10 @@ body {
   height: 100%;
 }
 
-/* Only pages tall enough to scroll got a scrollbar, which shifted the centered layout between pages */
+/* Only pages tall enough to scroll got a scrollbar, which shifted the centered layout between pages.
+   scrollbar-gutter: stable didn't reserve the space on the root in Chrome, so always show the track. */
 html {
-  scrollbar-gutter: stable;
+  overflow-y: scroll;
 }
 
 body {
