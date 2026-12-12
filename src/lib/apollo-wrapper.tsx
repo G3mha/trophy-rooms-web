@@ -19,7 +19,8 @@ export const typePolicies: TypePolicies = {
   Run: { fields: { achievements: { merge: false } } },
   Query: {
     fields: {
-      games: { keyArgs: ["search", "platformSlug", "orderBy", "hasAchievements"], merge: appendEdges },
+      // first too, so the catalog's 24, the search pickers' 8 and admin's 30 don't share one list
+      games: { keyArgs: ["search", "platformSlug", "orderBy", "hasAchievements", "first"], merge: appendEdges },
       // first too, so the dashboard's one-user count doesn't share /admin/users' list
       users: { keyArgs: ["search", "first"], merge: appendEdges },
       products: { keyArgs: ["releaseId", "search", "platformSlug"], merge: appendItems },
