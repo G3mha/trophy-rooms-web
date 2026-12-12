@@ -192,7 +192,15 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 )}
               </div>
 
-              <aside ref={asideRef} tabIndex={-1} className="min-w-0 outline-none">
+              <aside
+                ref={asideRef}
+                tabIndex={-1}
+                // On phones a line parts it from the games; the last section needs no line of its own
+                className={cn(
+                  "min-w-0 outline-none [&>section:last-child]:border-b-0",
+                  (copies.length > 0 || details.length > 0) && "max-lg:border-t max-lg:border-line",
+                )}
+              >
                 {copies.length > 0 && (
                   <section className="border-b border-line pb-6">
                     <h2 className={blockLabel}>Your copies</h2>
