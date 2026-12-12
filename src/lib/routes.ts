@@ -1,4 +1,4 @@
-// Every page must match exactly one list.
+// Every page must match exactly one list (scripts/check-routes.mjs checks this).
 // Paths in neither list don't exist, so signed-out visitors get the 404 page.
 
 export const PUBLIC_ROUTES: RegExp[] = [
