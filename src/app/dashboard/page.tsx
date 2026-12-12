@@ -11,7 +11,6 @@ import {
   SectionHeading,
   SummaryStats,
   AchievementCard,
-  PageSkeleton,
   Skeleton,
   EmptyState,
   ErrorState,
@@ -76,26 +75,23 @@ function DashboardSkeleton() {
           ))}
         </div>
         <div className="mt-10 grid gap-12 lg:grid-cols-2">
-          <div>
-            <div className="border-b border-line pb-4">
-              <Skeleton className="h-[29px] w-40" />
+          {/* Trophy icons are 52px squares, Platinum covers 40px wide */}
+          {["size-[52px]", "aspect-[3/4] w-10"].map((art) => (
+            <div key={art}>
+              <div className="border-b border-line pb-4">
+                <Skeleton className="h-[29px] w-40" />
+              </div>
+              <div className="mt-1 divide-y divide-line">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex items-center gap-4 py-3">
+                    <Skeleton className={`${art} shrink-0`} />
+                    <Skeleton className="h-4 flex-1 max-w-[260px]" />
+                    <Skeleton className="ml-auto h-3.5 w-20" />
+                  </div>
+                ))}
+              </div>
             </div>
-            <PageSkeleton variant="rows" header={false} count={5} />
-          </div>
-          <div>
-            <div className="border-b border-line pb-4">
-              <Skeleton className="h-[29px] w-40" />
-            </div>
-            <div className="divide-y divide-line">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex items-center gap-4 py-3">
-                  <Skeleton className="aspect-[3/4] w-10 shrink-0" />
-                  <Skeleton className="h-4 flex-1 max-w-[260px]" />
-                  <Skeleton className="ml-auto h-3.5 w-20" />
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </PageShell>
@@ -188,7 +184,7 @@ export default function Dashboard() {
           <SectionHeading title="Trophies" />
 
           {recentTicks.length > 0 ? (
-            <div className="divide-y divide-line">
+            <div className="mt-1 divide-y divide-line">
               {recentTicks.map((tick) => (
                 <AchievementCard
                   key={tick.id}
@@ -217,7 +213,7 @@ export default function Dashboard() {
           <SectionHeading title="Your Platinums" link={{ href: "/trophy-room", label: "Open room" }} />
 
           {platinums.length > 0 ? (
-            <ul className="divide-y divide-line">
+            <ul className="mt-1 divide-y divide-line">
               {platinums.map((node) => (
                 <li key={node.id}>
                   <Link
