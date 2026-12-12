@@ -28,7 +28,7 @@ export const PRIVATE_ROUTES: RegExp[] = [
   /^\/collection$/,
   /^\/dashboard$/,
   /^\/journal$/,
-  /^\/library$/,
+  /^\/library(\/steam)?$/,
   /^\/profile$/,
   /^\/trophy-room$/,
 ];
