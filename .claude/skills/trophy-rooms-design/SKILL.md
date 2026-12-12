@@ -171,6 +171,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 
 - Use sentence case for labels, buttons, nav and titles: "Open trophy room", "Game versions".
 - No em dashes in UI copy.
+- Apostrophes in copy are curly (’), in JSX text and strings alike. Never `&apos;` or a straight `'`.
 - No filler: no tags, no subtitle under a heading, no small label above a heading.
 - Show each number once per page and keep the fullest version.
 - Get singular and plural right: "1 item", "1 trophy", "1 day".
