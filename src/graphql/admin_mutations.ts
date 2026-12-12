@@ -1,5 +1,4 @@
 import { gql } from "@apollo/client";
-import { USER_FRAGMENT } from "./queries";
 
 // What every catalog write answers: the row's id, or why it was refused
 const CATALOG_RESULT = gql`
@@ -255,21 +254,20 @@ export const DELETE_ACHIEVEMENT = gql`
   ${CATALOG_RESULT}
 `;
 
+// The answer's role updates the cached user, so the list needs no refetch
 export const SET_USER_ROLE = gql`
   mutation SetUserRole($userId: ID!, $role: UserRole!) {
     setUserRole(userId: $userId, role: $role) {
       success
       user {
-        ...UserFields
+        id
+        role
       }
       error {
-        code
         message
-        field
       }
     }
   }
-  ${USER_FRAGMENT}
 `;
 
 // Admins only. A product with copies or buylist items is refused: merge it instead.

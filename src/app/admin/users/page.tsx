@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import { GET_USERS_ADMIN } from "@/graphql/admin_queries";
 import { SET_USER_ROLE } from "@/graphql/admin_mutations";
-import { PageSkeleton, Pagination, CatalogHero, CatalogSearchField, EmptyState } from "@/components";
+import { Button, PageSkeleton, CatalogHero, CatalogSearchField, EmptyState } from "@/components";
 import { Users } from "lucide-react";
 import {
   Select,
@@ -24,9 +24,8 @@ interface User {
   createdAt: string;
 }
 
-interface PageInfo {
-  hasNextPage: boolean;
-  endCursor: string | null;
+interface UsersData {
+  users: { edges: { node: User }[]; pageInfo: { hasNextPage: boolean; endCursor: string | null }; totalCount: number };
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -35,43 +34,30 @@ const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Admin",
 };
 
-const DEFAULT_PAGE_SIZE = 20;
-
 export default function AdminUsersPage() {
   const [userSearch, setUserSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  // Pagination state
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [cursors, setCursors] = useState<Map<number, string | null>>(
-    new Map([[1, null]])
-  );
-
   // Debounce search
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(userSearch);
-      // Reset pagination when search changes
-      setCurrentPage(1);
-      setCursors(new Map([[1, null]]));
-    }, 300);
+    const timer = setTimeout(() => setDebouncedSearch(userSearch), 300);
     return () => clearTimeout(timer);
   }, [userSearch]);
 
+  // "Load more" appends the next page after the last cursor, so no page is
+  // skipped or shown twice however fast it's pressed
   const {
     data: usersData,
     previousData: previousUsersData,
     loading: usersLoading,
-    refetch: refetchUsers,
-  } = useQuery(GET_USERS_ADMIN, {
-    variables: {
-      first: pageSize,
-      after: cursors.get(currentPage) || null,
-      search: debouncedSearch || undefined,
-    },
+    fetchMore,
+  } = useQuery<UsersData>(GET_USERS_ADMIN, {
+    variables: { search: debouncedSearch || undefined },
+    // Keeps "Load more" busy while a page loads, so a double click can't fetch it twice
+    notifyOnNetworkStatusChange: true,
   });
 
+  // The answer carries the user's new role, which updates the cached row
   const [setUserRole, { loading: updatingRole }] = useMutation(SET_USER_ROLE, {
     onCompleted: (data) => {
       const payload = data?.setUserRole;
@@ -79,46 +65,15 @@ export default function AdminUsersPage() {
         toast.error(getMutationMessage(payload?.error));
         return;
       }
-      refetchUsers();
       toast.success("User role updated.");
     },
     onError: (error) => toast.error(error.message || "Failed to update user role."),
   });
 
   const shown = usersData ?? previousUsersData;
-  const users =
-    shown?.users?.edges?.map((e: { node: User }) => e.node) || [];
-  const pageInfo: PageInfo = shown?.users?.pageInfo || {
-    hasNextPage: false,
-    endCursor: null,
-  };
+  const users = shown?.users?.edges?.map((e) => e.node) || [];
   const totalCount = shown?.users?.totalCount || 0;
-  const totalPages = Math.ceil(totalCount / pageSize);
-
-  const handlePageChange = useCallback(
-    (page: number) => {
-      // pageInfo still holds the previous page until the refetch lands, so a
-      // second press now would store a stale cursor
-      if (usersLoading || page < 1 || page > totalPages) return;
-
-      if (page === currentPage + 1 && pageInfo.endCursor) {
-        setCursors((prev) => new Map(prev).set(page, pageInfo.endCursor));
-      }
-
-      if (page === 1) {
-        setCursors(new Map([[1, null]]));
-      }
-
-      setCurrentPage(page);
-    },
-    [currentPage, pageInfo.endCursor, totalPages, usersLoading]
-  );
-
-  const handlePageSizeChange = useCallback((size: number) => {
-    setPageSize(size);
-    setCurrentPage(1);
-    setCursors(new Map([[1, null]]));
-  }, []);
+  const pageInfo = shown?.users?.pageInfo;
 
   const handleRoleChange = (userId: string, role: string | null) => {
     if (role) {
@@ -193,15 +148,16 @@ export default function AdminUsersPage() {
         </ul>
       )}
 
-      {totalCount > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalCount={totalCount}
-          pageSize={pageSize}
-          onPageChange={handlePageChange}
-          onPageSizeChange={handlePageSizeChange}
-        />
+      {usersData && pageInfo?.hasNextPage && (
+        <div className="mt-8 flex justify-center">
+          <Button
+            variant="secondary"
+            loading={usersLoading}
+            onClick={() => fetchMore({ variables: { after: pageInfo.endCursor } })}
+          >
+            Load more
+          </Button>
+        </div>
       )}
     </div>
   );

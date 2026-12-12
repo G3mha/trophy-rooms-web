@@ -1,5 +1,4 @@
 import { gql } from "@apollo/client";
-import { USER_FRAGMENT } from "./queries";
 
 // The platforms page: every platform, with its launch dates and what it plays
 export const GET_PLATFORMS = gql`
@@ -190,13 +189,16 @@ export const GET_ADMIN_GAME_TROPHIES = gql`
   }
 `;
 
+// Users, newest first, a page at a time; admins only
 export const GET_USERS_ADMIN = gql`
-  query GetUsersAdmin($first: Int, $after: String, $search: String) {
-    users(first: $first, after: $after, search: $search) {
+  query AdminUsers($search: String, $first: Int = 30, $after: String) {
+    users(search: $search, first: $first, after: $after) {
       edges {
-        cursor
         node {
-          ...UserFields
+          id
+          name
+          email
+          role
           createdAt
         }
       }
@@ -207,6 +209,5 @@ export const GET_USERS_ADMIN = gql`
       totalCount
     }
   }
-  ${USER_FRAGMENT}
 `;
 
