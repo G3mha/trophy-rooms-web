@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useMutation } from "@apollo/client";
+import Link from "next/link";
+import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
@@ -9,7 +10,10 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
 import { GoogleLogo, AppleLogo, VerificationCodeInput } from "@/components/auth";
-import { DELETE_MY_ACCOUNT } from "@/graphql";
+import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, UNBLOCK_USER } from "@/graphql";
+import { getDisplayName } from "@/lib/avatar-utils";
+import { userHref } from "@/lib/links";
+import { UserAvatar } from "@/components";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 
@@ -44,6 +48,23 @@ export default function AccountPage() {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
   const [deleteMyAccount, { loading: deleting }] = useMutation(DELETE_MY_ACCOUNT);
+
+  const { data: blockedData } = useQuery<{
+    myBlockedUsers: { id: string; name?: string | null; avatarUrl?: string | null }[];
+  }>(GET_MY_BLOCKED_USERS, { skip: !isSignedIn });
+  const [unblockUser] = useMutation(UNBLOCK_USER, { refetchQueries: [{ query: GET_MY_BLOCKED_USERS }] });
+  const [unblockingId, setUnblockingId] = useState<string | null>(null);
+
+  const handleUnblock = async (userId: string) => {
+    setUnblockingId(userId);
+    try {
+      const { data } = await unblockUser({ variables: { userId } });
+      if (!data?.unblockUser?.success) throw new Error(data?.unblockUser?.error?.message ?? "Couldn't unblock");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't unblock");
+    }
+    setUnblockingId(null);
+  };
 
   const loadUser = useCallback(async () => {
     const { data } = await getSupabaseBrowserClient().auth.getUser();
@@ -368,15 +389,41 @@ export default function AccountPage() {
         {providerError && <FormAlert message={providerError} className="mt-3" />}
       </div>
 
+      <div className="mt-10">
+        <SectionHeading title="Blocked people" />
+        {blockedData?.myBlockedUsers.length === 0 && (
+          <p className="text-sm text-fg-3">You haven&apos;t blocked anyone.</p>
+        )}
+        <ul className="divide-y divide-line">
+          {blockedData?.myBlockedUsers.map((person) => (
+            <li key={person.id} className={rowClass}>
+              <UserAvatar userId={person.id} name={person.name} avatarUrl={person.avatarUrl} className="size-8" />
+              <Link href={userHref(person.id)} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
+                {getDisplayName(person.name, person.id)}
+              </Link>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={unblockingId === person.id}
+                onClick={() => handleUnblock(person.id)}
+              >
+                Unblock
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div className="mt-10 border-y border-line">
         <div className={rowClass}>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-sm font-medium">Delete account</span>
             <span className="text-[13px] text-fg-3">
               Deletes your sign-in and everything you&apos;ve tracked: library, collection,
-              trophies, play journal, buylist, sell list, profile and picture, and any achievement
-              sets you made. Products you added stay in the catalog without your name, and their
-              box photos are deleted.
+              trophies, play journal, buylist, sell list, profile and picture, the people you blocked,
+              and any achievement sets you made. Products you added stay in the catalog without
+              your name, and their box photos are deleted. Reports you&apos;ve filed stay, without
+              your name.
             </span>
           </div>
           <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
