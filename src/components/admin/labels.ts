@@ -19,13 +19,6 @@ export const LIST_TYPES: Record<string, string> = {
   CUSTOM: "Custom",
 };
 
-export const TIERS: Record<string, string> = {
-  BRONZE: "Bronze",
-  SILVER: "Silver",
-  GOLD: "Gold",
-  PLATINUM: "Platinum",
-};
-
 export const PLATFORM_KINDS: Record<string, string> = {
   CONSOLE: "Console",
   HANDHELD: "Handheld",

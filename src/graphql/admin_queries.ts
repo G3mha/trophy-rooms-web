@@ -1,8 +1,5 @@
 import { gql } from "@apollo/client";
-import {
-  ACHIEVEMENT_FRAGMENT,
-  USER_FRAGMENT,
-} from "./queries";
+import { USER_FRAGMENT } from "./queries";
 
 // Bundle fragments
 export const BUNDLE_FRAGMENT = gql`
@@ -211,23 +208,25 @@ export const GET_ACHIEVEMENT_SETS_ADMIN = gql`
   }
 `;
 
-export const GET_ACHIEVEMENTS_ADMIN = gql`
-  query GetAchievementsAdmin($first: Int, $after: String, $filter: AchievementsFilterInput, $orderBy: AchievementOrderBy) {
-    achievements(first: $first, after: $after, filter: $filter, orderBy: $orderBy) {
-      edges {
-        cursor
-        node {
-          ...AchievementFields
+// One game's trophy lists with every trophy in them
+export const GET_ADMIN_GAME_TROPHIES = gql`
+  query AdminGameTrophies($id: ID!) {
+    game(id: $id) {
+      id
+      title
+      achievementSets {
+        id
+        title
+        achievements {
+          id
+          title
+          description
+          iconUrl
+          tier
         }
       }
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-      totalCount
     }
   }
-  ${ACHIEVEMENT_FRAGMENT}
 `;
 
 export const GET_USERS_ADMIN = gql`

@@ -1,9 +1,6 @@
 import { gql } from "@apollo/client";
 import { BUNDLE_FRAGMENT } from "./admin_queries";
-import {
-  ACHIEVEMENT_FRAGMENT,
-  USER_FRAGMENT,
-} from "./queries";
+import { USER_FRAGMENT } from "./queries";
 
 // What every catalog write answers: the row's id, or why it was refused
 const CATALOG_RESULT = gql`
@@ -235,51 +232,28 @@ export const DELETE_ACHIEVEMENT_SET = gql`
 export const CREATE_ACHIEVEMENT = gql`
   mutation CreateAchievement($input: CreateAchievementInput!) {
     createAchievement(input: $input) {
-      success
-      achievement {
-        ...AchievementFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${ACHIEVEMENT_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const UPDATE_ACHIEVEMENT = gql`
   mutation UpdateAchievement($id: ID!, $input: UpdateAchievementInput!) {
     updateAchievement(id: $id, input: $input) {
-      success
-      achievement {
-        ...AchievementFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${ACHIEVEMENT_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const DELETE_ACHIEVEMENT = gql`
   mutation DeleteAchievement($id: ID!) {
     deleteAchievement(id: $id) {
-      success
-      achievement {
-        id
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
+  ${CATALOG_RESULT}
 `;
 
 export const SET_USER_ROLE = gql`
@@ -297,35 +271,6 @@ export const SET_USER_ROLE = gql`
     }
   }
   ${USER_FRAGMENT}
-`;
-
-export const BULK_CREATE_ACHIEVEMENTS = gql`
-  mutation BulkCreateAchievements($achievementSetId: ID!, $achievements: [BulkAchievementInput!]!) {
-    bulkCreateAchievements(achievementSetId: $achievementSetId, achievements: $achievements) {
-      success
-      createdCount
-      skippedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const BULK_DELETE_ACHIEVEMENTS = gql`
-  mutation BulkDeleteAchievements($ids: [ID!]!) {
-    bulkDeleteAchievements(ids: $ids) {
-      success
-      deletedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
 `;
 
 // Bundle mutations
