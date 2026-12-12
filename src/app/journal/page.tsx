@@ -238,10 +238,11 @@ export default function JournalPage() {
 
   return (
     <PageShell className="py-10">
-      <CatalogHero title="Play journal" />
+      <CatalogHero title="Play journal" divider={!stats} />
 
       {stats && (
         <SummaryStats
+          className="mb-10 mt-8 border-b border-line pb-8"
           items={[
             {
               label: "Streak",
