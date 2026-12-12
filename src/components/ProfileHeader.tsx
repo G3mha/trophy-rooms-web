@@ -106,7 +106,8 @@ export function ProfileHeader({
                 <Pencil size={15} aria-hidden /> Edit profile
               </Button>
               {onShare && (
-                <Button variant="secondary" size="icon" aria-label="Share profile" onClick={onShare}>
+                // Edit profile's height, so the two sit level
+                <Button variant="secondary" size="icon" className="h-9 w-9" aria-label="Share profile" onClick={onShare}>
                   <Share2 size={16} aria-hidden />
                 </Button>
               )}
