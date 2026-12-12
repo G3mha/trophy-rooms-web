@@ -56,9 +56,9 @@ export default function AdminTrophyListsPage() {
     const timer = window.setTimeout(() => setTerm(search.trim()), 250);
     return () => window.clearTimeout(timer);
   }, [search]);
-  // How many the last "Load more" brought; a short page means there's no more
-  const [lastPage, setLastPage] = useState<number>();
-  useEffect(() => setLastPage(undefined), [gameId, term]);
+  // The last "Load more": how long the list was after it, and how many it brought.
+  // A short page means there's no more; a list that changed length since was refetched.
+  const [lastPage, setLastPage] = useState<{ total: number; size: number }>();
 
   const { data: gameData } = useQuery<{ game: GameParts | null }>(GET_ADMIN_GAME, {
     variables: { id: gameId },
@@ -71,7 +71,8 @@ export default function AdminTrophyListsPage() {
     notifyOnNetworkStatusChange: true,
   });
   const lists = data?.achievementSets ?? [];
-  const hasMore = lists.length > 0 && (lastPage === undefined ? lists.length % PAGE === 0 : lastPage === PAGE);
+  const hasMore =
+    lists.length > 0 && (lastPage?.total === lists.length ? lastPage.size === PAGE : lists.length % PAGE === 0);
   const { data: meData } = useQuery<{ me: { role: string } | null }>(GET_ME);
   const isAdmin = meData?.me?.role === "ADMIN";
 
@@ -81,7 +82,7 @@ export default function AdminTrophyListsPage() {
 
   const loadMore = async () => {
     const { data: page } = await fetchMore({ variables: { after: lists.at(-1)!.id } });
-    setLastPage(page.achievementSets.length);
+    setLastPage({ total: lists.length + page.achievementSets.length, size: page.achievementSets.length });
   };
   const remove = async (list: List) => {
     if (await catalogWrite(deleteList({ variables: { id: list.id } }), `Deleted ${list.title}.`)) {
