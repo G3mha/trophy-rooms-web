@@ -726,18 +726,13 @@ export const GET_MY_TROPHY_GAMES = gql`
         node {
           id
           release {
-            id
-            edition {
-              id
-              game {
-                id
-              }
-            }
+            ...PlayedReleaseFields
           }
         }
       }
     }
   }
+  ${PLAYED_RELEASE_FIELDS}
 `;
 
 // Public profile queries
@@ -1062,19 +1057,7 @@ export const GET_MY_PLAY_JOURNAL = gql`
       run {
         id
         release {
-          id
-          coverUrl
-          platform {
-            id
-            name
-          }
-          edition {
-            game {
-              id
-              title
-              coverUrl
-            }
-          }
+          ...PlayedReleaseFields
         }
       }
     }
@@ -1084,5 +1067,6 @@ export const GET_MY_PLAY_JOURNAL = gql`
       thisWeekMinutes
     }
   }
+  ${PLAYED_RELEASE_FIELDS}
 `;
 
