@@ -209,135 +209,58 @@ export default function AccountPage() {
   };
 
   const rowClass = "flex flex-wrap items-center gap-x-4 gap-y-3 py-4";
-  const listClass = "divide-y divide-line border-y border-line";
+  const listClass = "divide-y divide-line";
 
   return (
     <PageShell width="reading" className="py-10">
       <CatalogHero title="Account" />
 
-      <ul className={listClass}>
-        <li className={rowClass}>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-sm font-medium">Email</span>
-            <span className="text-sm text-fg-2 break-all">{user.email || "None"}</span>
-            {user.new_email && (
-              <span className="text-[13px] text-fg-3 wrap-anywhere">
-                {user.email
-                  ? `Switching to ${user.new_email} once you open the links sent to both addresses`
-                  : `Adding ${user.new_email} once you open the link we sent there`}
-              </span>
-            )}
-          </div>
-          {editing !== "email" && (
-            <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("email"); }}>
-              {user.email ? "Change" : "Add email"}
-            </Button>
-          )}
-          {editing === "email" && (
-            <form className="flex basis-full flex-col gap-4" onSubmit={handleEmailChange}>
-              <FormField
-                htmlFor="account-new-email"
-                label={user.email ? "New email" : "Email"}
-                hint={
-                  user.email
-                    ? "Nothing changes until you open the links we send to both addresses"
-                    : "Nothing changes until you open the link we send to this address"
-                }
-              >
-                <Input
-                  id="account-new-email"
-                  type="email"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  autoComplete="email"
-                  autoFocus
-                  required
-                  disabled={savingEmail}
-                />
-              </FormField>
-              {emailError && <FormAlert message={emailError} />}
-              <div className="flex gap-2">
-                <Button type="submit" size="sm" loading={savingEmail} disabled={!newEmail.trim()}>
-                  Save email
-                </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          )}
-        </li>
-
-        {user.email && (
+      <section aria-labelledby="sign-in-heading" className="pt-4">
+        <SectionHeading id="sign-in-heading" title="Sign-in" />
+        <ul className={listClass}>
           <li className={rowClass}>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-sm font-medium">Password</span>
+              <span className="text-sm font-medium">Email</span>
+              <span className="text-sm text-fg-2 break-all">{user.email || "None"}</span>
+              {user.new_email && (
+                <span className="text-[13px] text-fg-3 wrap-anywhere">
+                  {user.email
+                    ? `Switching to ${user.new_email} once you open the links sent to both addresses`
+                    : `Adding ${user.new_email} once you open the link we sent there`}
+                </span>
+              )}
             </div>
-            {editing !== "password" && (
-              <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("password"); }}>
-                Change
+            {editing !== "email" && (
+              <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("email"); }}>
+                {user.email ? "Change" : "Add email"}
               </Button>
             )}
-            {editing === "password" && needsCode && (
-              <div className="flex basis-full flex-col gap-4">
-                <p className="text-sm text-fg-2 wrap-anywhere">
-                  Enter the code we emailed to {user.email} to confirm it&apos;s you.
-                </p>
-                <VerificationCodeInput
-                  onComplete={(code) => savePassword(code)}
-                  loading={savingPassword}
-                  error={passwordError}
-                />
-                <div className="flex gap-2">
-                  <Button type="button" variant="ghost" size="sm" onClick={handleResendCode}>
-                    Resend code
-                  </Button>
-                  <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            )}
-            {editing === "password" && !needsCode && (
-              <form className="flex basis-full flex-col gap-4" onSubmit={handlePasswordChange}>
+            {editing === "email" && (
+              <form className="flex basis-full flex-col gap-4" onSubmit={handleEmailChange}>
                 <FormField
-                  htmlFor="account-new-password"
-                  label="New password"
-                  hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                  htmlFor="account-new-email"
+                  label={user.email ? "New email" : "Email"}
+                  hint={
+                    user.email
+                      ? "Nothing changes until you open the links we send to both addresses"
+                      : "Nothing changes until you open the link we send to this address"
+                  }
                 >
                   <Input
-                    id="account-new-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="new-password"
+                    id="account-new-email"
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    autoComplete="email"
                     autoFocus
-                    minLength={MIN_PASSWORD_LENGTH}
                     required
-                    disabled={savingPassword}
+                    disabled={savingEmail}
                   />
                 </FormField>
-                <FormField htmlFor="account-confirm-password" label="Confirm new password">
-                  <Input
-                    id="account-confirm-password"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    autoComplete="new-password"
-                    minLength={MIN_PASSWORD_LENGTH}
-                    required
-                    disabled={savingPassword}
-                  />
-                </FormField>
-                {passwordError && <FormAlert message={passwordError} />}
+                {emailError && <FormAlert message={emailError} />}
                 <div className="flex gap-2">
-                  <Button
-                    type="submit"
-                    size="sm"
-                    loading={savingPassword}
-                    disabled={!password || !confirmPassword}
-                  >
-                    Save password
+                  <Button type="submit" size="sm" loading={savingEmail} disabled={!newEmail.trim()}>
+                    Save email
                   </Button>
                   <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
                     Cancel
@@ -346,12 +269,92 @@ export default function AccountPage() {
               </form>
             )}
           </li>
-        )}
-      </ul>
 
-      <div className="mt-10">
-        <SectionHeading title="Connected accounts" />
-        <ul className="divide-y divide-line">
+          {user.email && (
+            <li className={rowClass}>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="text-sm font-medium">Password</span>
+              </div>
+              {editing !== "password" && (
+                <Button variant="secondary" size="sm" onClick={() => { closeEditor(); setEditing("password"); }}>
+                  Change
+                </Button>
+              )}
+              {editing === "password" && needsCode && (
+                <div className="flex basis-full flex-col gap-4">
+                  <p className="text-sm text-fg-2 wrap-anywhere">
+                    Enter the code we emailed to {user.email} to confirm it&apos;s you.
+                  </p>
+                  <VerificationCodeInput
+                    onComplete={(code) => savePassword(code)}
+                    loading={savingPassword}
+                    error={passwordError}
+                  />
+                  <div className="flex gap-2">
+                    <Button type="button" variant="ghost" size="sm" onClick={handleResendCode}>
+                      Resend code
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {editing === "password" && !needsCode && (
+                <form className="flex basis-full flex-col gap-4" onSubmit={handlePasswordChange}>
+                  <FormField
+                    htmlFor="account-new-password"
+                    label="New password"
+                    hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                  >
+                    <Input
+                      id="account-new-password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      autoComplete="new-password"
+                      autoFocus
+                      minLength={MIN_PASSWORD_LENGTH}
+                      required
+                      disabled={savingPassword}
+                    />
+                  </FormField>
+                  <FormField htmlFor="account-confirm-password" label="Confirm new password">
+                    <Input
+                      id="account-confirm-password"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
+                      minLength={MIN_PASSWORD_LENGTH}
+                      required
+                      disabled={savingPassword}
+                    />
+                  </FormField>
+                  {passwordError && <FormAlert message={passwordError} />}
+                  <div className="flex gap-2">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      loading={savingPassword}
+                      disabled={!password || !confirmPassword}
+                    >
+                      Save password
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={closeEditor}>
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <section aria-labelledby="connected-heading" className="mt-10">
+        <SectionHeading id="connected-heading" title="Connected accounts" />
+        <ul className={listClass}>
           {PROVIDERS.map(({ id, label, Logo }) => {
             const identity = identities.find((i) => i.provider === id);
             // Steam shares no email, so its row shows the Steam name instead
@@ -400,14 +403,14 @@ export default function AccountPage() {
           })}
         </ul>
         {providerError && <FormAlert message={providerError} className="mt-3" />}
-      </div>
+      </section>
 
-      <div className="mt-10">
-        <SectionHeading title="Blocked people" />
+      <section aria-labelledby="blocked-heading" className="mt-10">
+        <SectionHeading id="blocked-heading" title="Blocked people" />
         {blockedData?.myBlockedUsers.length === 0 && (
-          <p className="text-sm text-fg-3">You haven&apos;t blocked anyone.</p>
+          <p className="py-4 text-sm text-fg-3">You haven&apos;t blocked anyone.</p>
         )}
-        <ul className="divide-y divide-line">
+        <ul className={listClass}>
           {blockedData?.myBlockedUsers.map((person) => (
             <li key={person.id} className={rowClass}>
               <UserAvatar userId={person.id} name={person.name} avatarUrl={person.avatarUrl} className="size-8" />
@@ -425,26 +428,24 @@ export default function AccountPage() {
             </li>
           ))}
         </ul>
-      </div>
+      </section>
 
-      <div className="mt-10 border-y border-line">
+      <section aria-labelledby="delete-heading" className="mt-10">
+        <SectionHeading id="delete-heading" title="Delete account" />
         <div className={rowClass}>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-sm font-medium">Delete account</span>
-            <span className="text-[13px] text-fg-3">
-              Deletes your sign-in and everything you&apos;ve tracked: library, collection,
-              trophies, play journal, buylist, sell list, profile and picture, the people you blocked,
-              and any achievement sets you made. Products you added stay in the catalog without
-              your name, and their box photos are deleted. Reports you&apos;ve filed stay, without
-              your name.
-            </span>
-          </div>
+          <p className="min-w-0 flex-1 text-sm text-fg-2">
+            Deletes your sign-in and everything you&apos;ve tracked: library, collection,
+            trophies, play journal, buylist, sell list, profile and picture, the people you blocked,
+            and any achievement sets you made. Products you added stay in the catalog without
+            your name, and their box photos are deleted. Reports you&apos;ve filed stay, without
+            your name.
+          </p>
           <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
             Delete
           </Button>
         </div>
-      </div>
-      {deleteError && <FormAlert message={deleteError} className="mt-3" />}
+        {deleteError && <FormAlert message={deleteError} />}
+      </section>
 
       <AdminConfirmDialog
         open={confirmingDelete}
