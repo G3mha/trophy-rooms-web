@@ -139,10 +139,10 @@ export function Header() {
           {isLoaded && !isSignedIn && (
             <div className="flex items-center gap-2">
               <Button href="/sign-in" variant="ghost" size="sm" className="whitespace-nowrap">
-                Sign In
+                Sign in
               </Button>
               <Button href="/sign-up" variant="primary" size="sm" className="whitespace-nowrap">
-                Sign Up
+                Sign up
               </Button>
             </div>
           )}
