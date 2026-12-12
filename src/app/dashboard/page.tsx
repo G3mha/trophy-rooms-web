@@ -184,7 +184,7 @@ export default function Dashboard() {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <section>
-          <SectionHeading title="Trophies" link={{ href: "/activity", label: "View feed" }} />
+          <SectionHeading title="Trophies" />
 
           {recentTicks.length > 0 ? (
             <div className="divide-y divide-line">
