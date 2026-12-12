@@ -44,11 +44,48 @@ function groupGamesByTitle(games: GameNode[]): GameGroup[] {
 
 const WALL_SIZE = 8;
 
+// Every catalog platform that has an icon in public/platforms, plus Steam, grouped by maker and in release order.
+// Analogue Pocket, MiSTer and Steam Deck have no icon yet.
 const HERO_PLATFORMS = [
-  { slug: "ps5", name: "PlayStation" },
+  { slug: "ps1", name: "PlayStation" },
+  { slug: "ps2", name: "PlayStation 2" },
+  { slug: "ps3", name: "PlayStation 3" },
+  { slug: "ps4", name: "PlayStation 4" },
+  { slug: "ps5", name: "PlayStation 5" },
+  { slug: "psp", name: "PlayStation Portable" },
+  { slug: "vita", name: "PlayStation Vita" },
   { slug: "xbox", name: "Xbox" },
+  { slug: "xbox-360", name: "Xbox 360" },
+  { slug: "xbox-one", name: "Xbox One" },
+  { slug: "xbox-series", name: "Xbox Series X|S" },
+  { slug: "nes", name: "Nintendo Entertainment System" },
+  { slug: "snes", name: "Super Nintendo Entertainment System" },
+  { slug: "n64", name: "Nintendo 64" },
+  { slug: "gamecube", name: "Nintendo GameCube" },
+  { slug: "wii", name: "Wii" },
+  { slug: "wii-u", name: "Wii U" },
+  { slug: "switch", name: "Nintendo Switch" },
+  { slug: "switch-2", name: "Nintendo Switch 2" },
+  { slug: "game-boy", name: "Game Boy" },
+  { slug: "game-boy-color", name: "Game Boy Color" },
+  { slug: "gba", name: "Game Boy Advance" },
+  { slug: "nds", name: "Nintendo DS" },
+  { slug: "3ds", name: "Nintendo 3DS" },
+  { slug: "master-system", name: "Sega Master System" },
+  { slug: "genesis", name: "Sega Genesis" },
+  { slug: "game-gear", name: "Sega Game Gear" },
+  { slug: "saturn", name: "Sega Saturn" },
+  { slug: "dreamcast", name: "Sega Dreamcast" },
+  { slug: "atari-2600", name: "Atari 2600" },
+  { slug: "atari-7800", name: "Atari 7800" },
+  { slug: "turbografx-16", name: "TurboGrafx-16" },
+  { slug: "neo-geo", name: "Neo Geo" },
+  { slug: "pc", name: "PC (Windows)" },
   { slug: "steam", name: "Steam" },
-  { slug: "switch", name: "Nintendo" },
+  { slug: "macos", name: "macOS" },
+  { slug: "linux", name: "Linux" },
+  { slug: "ios", name: "iOS" },
+  { slug: "android", name: "Android" },
 ];
 
 export default function HomePage() {
@@ -92,7 +129,8 @@ export default function HomePage() {
             <br />
             you own, in one place.
           </h1>
-          <div className="mt-5 flex items-center gap-2.5">
+          {/* gap-1 fits 20 icons per row in the 576px desktop column: two even rows of 20 */}
+          <div className="mt-5 flex flex-wrap items-center gap-1">
             {HERO_PLATFORMS.map(({ slug, name }) => (
               <PlatformIcon key={slug} slug={slug} name={name} className="size-6" />
             ))}
