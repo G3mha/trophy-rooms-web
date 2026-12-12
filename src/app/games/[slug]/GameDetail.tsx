@@ -472,7 +472,7 @@ export function GameDetail({
           )}
 
           {tab === "editions" && (
-            <div className="flex flex-col divide-y divide-line">
+            <div className="mt-1 flex flex-col divide-y divide-line">
               {game.editions.map((edition) => {
                 const first = firstReleased(edition.releases);
                 const date = first && releasedOn(first);
@@ -506,7 +506,7 @@ export function GameDetail({
           )}
 
           {tab === "dlc" && (
-            <div className="flex flex-col divide-y divide-line">
+            <div className="mt-1 flex flex-col divide-y divide-line">
               {game.dlcs.map((dlc) => (
                 <Link
                   key={dlc.id}
