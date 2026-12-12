@@ -88,7 +88,9 @@ function ProductList({ products, onPick }: { products: CopyProduct[]; onPick: (p
  * search (a release's own products first), add the product when it's
  * missing, then the copy's details. With product it starts at the details;
  * with copy it edits or removes that copy. Every write updates MyCopies.
- * onAdded runs after a new copy is added, before onDone.
+ * onAdded runs after a new copy is added, before onDone. After a removal,
+ * focus goes to focusAfterRemove, since the button that opened the dialog
+ * went with the copy; it's tabIndex -1 or holds a tabbable element.
  */
 export function AddCopyFlow({
   releaseId,
@@ -96,6 +98,7 @@ export function AddCopyFlow({
   copy,
   onAdded,
   onDone,
+  focusAfterRemove,
 }: {
   // Lists this release's products first; a new product holds it
   releaseId?: string;
@@ -103,6 +106,7 @@ export function AddCopyFlow({
   copy?: Copy;
   onAdded?: () => void;
   onDone: () => void;
+  focusAfterRemove?: React.RefObject<HTMLElement | null>;
 }) {
   const id = useId();
   const [step, setStep] = useState<Step>(copy || givenProduct ? "details" : "find");
@@ -169,6 +173,7 @@ export function AddCopyFlow({
   const [notes, setNotes] = useState(copy?.notes ?? "");
   const [busy, setBusy] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const removedRef = useRef(false);
   // The button that opened the confirm is gone, so focus moves to its Cancel
   const keepRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -251,6 +256,7 @@ export function AddCopyFlow({
       "Couldn’t remove the copy.",
     );
     if (removed) {
+      removedRef.current = true;
       toast.success("Removed from your collection.");
       onDone();
     }
@@ -267,7 +273,10 @@ export function AddCopyFlow({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && !productSaving && onDone()}>
-      <DialogContent className="sm:max-w-[560px]">
+      <DialogContent
+        className="sm:max-w-[560px]"
+        finalFocus={() => (removedRef.current && focusAfterRemove?.current) || true}
+      >
         <DialogHeader>
           <DialogTitle ref={titleRef} tabIndex={-1} className="outline-none">
             {step === "create" ? "Add a product" : copy ? "Edit copy" : "Add to collection"}

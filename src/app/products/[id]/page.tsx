@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
 import { Package, Pencil } from "lucide-react";
@@ -61,6 +61,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   const [editingProduct, setEditingProduct] = useState(false);
   const [productSaving, setProductSaving] = useState(false);
   const [editingCopy, setEditingCopy] = useState<Copy>();
+  // Where focus goes after a removal takes the copy it came from: the next copy's edit button, else this column
+  const asideRef = useRef<HTMLElement>(null);
 
   const { data, loading, error, refetch } = useQuery<{ product: ProductData | null }>(GET_PRODUCT, {
     variables: { id },
@@ -182,7 +184,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 )}
               </div>
 
-              <aside className="min-w-0">
+              <aside ref={asideRef} tabIndex={-1} className="min-w-0 outline-none">
                 {copies.length > 0 && (
                   <section className="border-b border-line pb-6">
                     <h2 className={blockLabel}>Your copies</h2>
@@ -242,7 +244,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 </DialogContent>
               </Dialog>
             )}
-            {editingCopy && <AddCopyFlow copy={editingCopy} onDone={() => setEditingCopy(undefined)} />}
+            {editingCopy && (
+              <AddCopyFlow copy={editingCopy} onDone={() => setEditingCopy(undefined)} focusAfterRemove={asideRef} />
+            )}
           </>
         )}
       </QueryState>

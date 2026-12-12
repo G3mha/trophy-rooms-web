@@ -127,10 +127,11 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 - **`BuylistSelector`**: `releaseId?` or `productId?`, `variant?: "default" | "compact"`, `className?`.
 - **`BuylistItemCard`**: `item`, `onPurchased?`, `onRemove?`, `removing?`. `item` holds exactly one of `release` and `product`, and links to the Game page at that release or to the product.
 - **`CollectionSelector`**: `releaseId?`, `product?`, `compact?`. "Add to collection" for a signed-in viewer. It opens `AddCopyFlow` from a release, a product or a blank search. With `compact`, only the icon shows on phones, for a heading row.
-- **`AddCopyFlow`** (`@/components/AddCopyFlow`): `releaseId?`, `product?`, `copy?`, `onAdded?`, `onDone`. It renders its own dialog.
+- **`AddCopyFlow`** (`@/components/AddCopyFlow`): `releaseId?`, `product?`, `copy?`, `onAdded?`, `onDone`, `focusAfterRemove?`. It renders its own dialog.
   - It finds the product by barcode or search, adds the product when it's missing, then takes the copy's details.
   - With `product` it starts at the details. With `copy` it edits or removes that copy.
   - `onAdded` runs after a new copy is added, before `onDone`.
+  - After a removal, focus goes to `focusAfterRemove`, since the button that opened the dialog went with the copy. That element is `tabIndex={-1}` or holds something tabbable.
 - **`ProductForm`** (`@/components/ProductForm`): `product?`, `release?`, `barcode?`, `onSaved`, `onCancel`, `onSavingChange?`. It adds or edits a product with its front and back photos. It renders a dialog's body and footer, so put it inside a `DialogContent`. Editing, give `product` its `frontImageUrl` and `backImageUrl`: each saved photo shows with "Remove photo", which deletes the file after a confirm.
 - **`CollectionItemCard`**: `copy`, `onEdit?`. One copy in the collection grid, linking to its product.
 - **`ActivityFeedEntry`**: `entry`, `highlight?`. `entry` is a run or trophy row with `gameSlug` and `releaseId`. `highlight` marks the viewer's own.

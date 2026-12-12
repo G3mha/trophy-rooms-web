@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { Package } from "lucide-react";
@@ -32,6 +32,8 @@ export default function CollectionPage() {
   const [region, setRegion] = useState("ALL");
   const [kind, setKind] = useState<Kind>("ALL");
   const [editing, setEditing] = useState<Copy>();
+  // Where focus goes after a removal takes the card it came from: the first card, else this region
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const { data, loading, error, refetch } = useQuery<{ myCollection: Copy[] | null }>(GET_MY_COPIES, {
     skip: !isSignedIn,
@@ -92,42 +94,44 @@ export default function CollectionPage() {
         </div>
       )}
 
-      {error ? (
-        <ErrorState
-          title="Couldn’t load your collection"
-          description={error.message}
-          action={
-            <Button onClick={() => refetch()} variant="secondary">
-              Try again
-            </Button>
-          }
-        />
-      ) : shown.length > 0 ? (
-        <div className={coverGridClass}>
-          {shown.map((copy) => (
-            <CollectionItemCard key={copy.id} copy={copy} onEdit={() => setEditing(copy)} />
-          ))}
-        </div>
-      ) : copies.length > 0 ? (
-        <EmptyState
-          icon={<Package size={48} />}
-          title="No copies match your filters"
-          action={
-            <Button onClick={clearFilters} variant="secondary">
-              Clear filters
-            </Button>
-          }
-        />
-      ) : (
-        <EmptyState
-          icon={<Package size={48} />}
-          title="Your collection is empty"
-          description="Add the games you own, down to the box and manual."
-          action={<CollectionSelector />}
-        />
-      )}
+      <div ref={resultsRef} tabIndex={-1} className="outline-none">
+        {error ? (
+          <ErrorState
+            title="Couldn’t load your collection"
+            description={error.message}
+            action={
+              <Button onClick={() => refetch()} variant="secondary">
+                Try again
+              </Button>
+            }
+          />
+        ) : shown.length > 0 ? (
+          <div className={coverGridClass}>
+            {shown.map((copy) => (
+              <CollectionItemCard key={copy.id} copy={copy} onEdit={() => setEditing(copy)} />
+            ))}
+          </div>
+        ) : copies.length > 0 ? (
+          <EmptyState
+            icon={<Package size={48} />}
+            title="No copies match your filters"
+            action={
+              <Button onClick={clearFilters} variant="secondary">
+                Clear filters
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={<Package size={48} />}
+            title="Your collection is empty"
+            description="Add the games you own, down to the box and manual."
+            action={<CollectionSelector />}
+          />
+        )}
+      </div>
 
-      {editing && <AddCopyFlow copy={editing} onDone={() => setEditing(undefined)} />}
+      {editing && <AddCopyFlow copy={editing} onDone={() => setEditing(undefined)} focusAfterRemove={resultsRef} />}
     </PageShell>
   );
 }
