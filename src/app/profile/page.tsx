@@ -291,7 +291,7 @@ export default function EditProfilePage() {
                   {profile.avatarUrl ? "Change" : "Upload picture"}
                 </Button>
                 {profile.avatarUrl && (
-                  <Button type="button" variant="ghost" size="sm" disabled={avatarBusy} onClick={handleRemoveAvatar}>
+                  <Button type="button" variant="secondary" size="sm" disabled={avatarBusy} onClick={handleRemoveAvatar}>
                     Remove
                   </Button>
                 )}
