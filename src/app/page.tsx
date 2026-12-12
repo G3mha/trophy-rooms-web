@@ -125,8 +125,9 @@ export default function HomePage() {
   return (
     <>
       <PageShell className="grid items-center gap-16 pb-16 pt-[72px] lg:grid-cols-[1fr_520px]">
-        <div>
-          <h1 className="heading-display text-[36px] sm:text-[60px]">
+        <div className="@container">
+          {/* "Every achievement" is 10.95em wide, so 9cqi keeps it on one line: three lines at any width */}
+          <h1 className="heading-display text-[min(60px,9cqi)]">
             Every <RotatingWord />
             <br />
             you own, in one place.
