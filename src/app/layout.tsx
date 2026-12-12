@@ -4,6 +4,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ApolloWrapper } from "@/lib/apollo-wrapper";
 import { AdminModeProvider } from "@/contexts/AdminModeContext";
 import { Header } from "@/components/Header";
+import { SuspensionBanner } from "@/components/SuspensionBanner";
 import { Footer } from "@/components/Footer";
 import { AdminFloatingToolbar } from "@/components/AdminFloatingToolbar";
 import { Toaster } from "@/components/ui/sonner";
@@ -32,6 +33,7 @@ export default function RootLayout({
           <ApolloWrapper>
             <AdminModeProvider>
               <Header />
+              <SuspensionBanner />
               <main style={{ flex: 1 }}>{children}</main>
               <AdminFloatingToolbar />
               <Footer />
