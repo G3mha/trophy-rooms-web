@@ -21,7 +21,7 @@ function CatalogFilterPanel({
   children,
   className,
   bodyClassName,
-  clearLabel = "Clear Filters",
+  clearLabel = "Clear filters",
   onClear,
   showClear = false,
 }: CatalogFilterPanelProps) {
