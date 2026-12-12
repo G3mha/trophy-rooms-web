@@ -117,7 +117,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
       errorTitle="Couldn’t load this game"
       errorAction={
         <Button href="/games" variant="secondary">
-          Back to Games
+          Back to games
         </Button>
       }
       isEmpty={!game}
@@ -126,7 +126,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
           icon={<Gamepad2 size={48} />}
           title="Game not found"
           description="This game doesn't exist or has been removed."
-          action={<Button href="/games">Back to Games</Button>}
+          action={<Button href="/games">Back to games</Button>}
         />
       }
     >
