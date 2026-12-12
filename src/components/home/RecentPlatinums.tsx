@@ -22,7 +22,7 @@ export function RecentPlatinums({ items }: { items: RecentPlatinum[] }) {
   return (
     <section>
       <SectionHeading title="Recent platinums" link={{ href: "/activity", label: "Activity" }} />
-      <ul className="divide-y divide-line">
+      <ul className="mt-1 divide-y divide-line">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-3 text-sm">
             <i aria-hidden className="size-2 shrink-0 rounded-full bg-platinum" />
