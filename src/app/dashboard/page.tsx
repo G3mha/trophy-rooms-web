@@ -180,7 +180,7 @@ export default function Dashboard() {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <section>
-          <SectionHeading title="Trophies" />
+          <SectionHeading title="Recent trophies" />
 
           {recentTicks.length > 0 ? (
             <div className="mt-1 divide-y divide-line">
@@ -209,7 +209,7 @@ export default function Dashboard() {
         </section>
 
         <section>
-          <SectionHeading title="Your Platinums" link={{ href: "/trophy-room", label: "Open room" }} />
+          <SectionHeading title="Recent Platinums" link={{ href: "/trophy-room", label: "Open room" }} />
 
           {platinums.length > 0 ? (
             <ul className="mt-1 divide-y divide-line">
