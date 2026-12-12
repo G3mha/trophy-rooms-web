@@ -78,17 +78,21 @@ function DashboardSkeleton() {
     <PageShell className="py-10">
       <div role="status" aria-label="Loading your dashboard">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Skeleton className="h-[38px] w-[min(420px,100%)] sm:h-12" />
+          {/* The heading wraps to two lines on phones */}
+          <div className="flex w-[min(420px,100%)] flex-col gap-[3px] sm:block">
+            <Skeleton className="h-8 w-full sm:h-[42px]" />
+            <Skeleton className="h-8 w-1/2 sm:hidden" />
+          </div>
           <div className="flex gap-3">
-            <Skeleton className="h-8 w-36" />
-            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-9 w-36" />
+            <Skeleton className="h-9 w-40" />
           </div>
         </div>
         <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-b border-line pb-8">
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex flex-col gap-1">
-              <Skeleton className="h-[34px] w-16" />
-              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-[29px] w-16" />
+              <Skeleton className="h-5 w-20" />
             </div>
           ))}
         </div>
