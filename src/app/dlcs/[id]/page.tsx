@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { Puzzle, Star } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -25,8 +26,8 @@ import type { AchievementTier } from "@/components/AchievementCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RunPicker } from "@/components/RunPicker";
 import type { Release, Run } from "@/app/games/[slug]/GameDetail";
-import { firstReleased, runsOf } from "@/lib/runs";
-import { gameHref } from "@/lib/links";
+import { runsOf, selectedRelease } from "@/lib/runs";
+import { dlcHref, gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
 import { useStartRun } from "@/lib/use-start-run";
 
@@ -74,10 +75,11 @@ const shortDate = (iso: string) =>
 
 export default function DlcPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const router = useRouter();
+  const releaseParam = useSearchParams().get("release");
   const { isLoaded, isSignedIn } = useAuth();
   const signedIn = Boolean(isSignedIn);
   const { setCurrentEntity, clearEntity } = useAdminMode();
-  const [pickedReleaseId, setPickedReleaseId] = useState<string>();
   const [pickedRunId, setPickedRunId] = useState<string>();
   const [filter, setFilter] = useState<TrophyFilter>("all");
   const [revealAll, setRevealAll] = useState(false);
@@ -95,9 +97,8 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
   const viewerPending = !isLoaded || (signedIn && runsLoading && !runsData);
 
   const releases = dlc?.releases ?? [];
-  // The release picked, else the one of the run updated last, else the first one out
-  const lastPlayed = runs.find((r) => releases.some((x) => x.id === r.release.id))?.release.id;
-  const release = releases.find((r) => r.id === (pickedReleaseId ?? lastPlayed)) ?? firstReleased(releases, game?.editions);
+  // ?release= (the Game page passes its own), else the one of the run updated last, else the first one out
+  const release = selectedRelease(releases, [releaseParam], runs, game?.editions);
   // The run picked, else the release's run updated last that isn't dropped
   const run =
     runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??
@@ -205,7 +206,10 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
               </div>
               {releases.length > 1 && release && (
                 <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
-                  <Select value={release.id} onValueChange={(picked) => picked && setPickedReleaseId(picked as string)}>
+                  <Select
+                    value={release.id}
+                    onValueChange={(picked) => picked && router.replace(dlcHref(id, picked as string), { scroll: false })}
+                  >
                     <SelectTrigger aria-label="Release" className="w-auto max-w-full">
                       <SelectValue>{(picked: string) => releaseLabel(releases.find((r) => r.id === picked))}</SelectValue>
                     </SelectTrigger>

@@ -481,7 +481,7 @@ export function GameDetail({
               {game.dlcs.map((dlc) => (
                 <Link
                   key={dlc.id}
-                  href={dlcHref(dlc.id)}
+                  href={dlcHref(dlc.id, release?.id)}
                   className={cn("group flex items-center gap-4 rounded-sm py-3", focusRing)}
                 >
                   <Thumb src={dlc.coverUrl} title={dlc.name} />

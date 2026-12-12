@@ -27,6 +27,25 @@ export const firstReleased = <R extends Dated>(
 };
 
 /**
+ * The release a Game or DLC page shows: the first of picked (?release=, say)
+ * that's one of releases, else the release of the viewer's run updated last,
+ * else the first one out. runs are most recently updated first, as myRuns gives them.
+ */
+export const selectedRelease = <R extends Dated>(
+  releases: R[],
+  picked: (string | null | undefined)[],
+  runs: { release: { id: string } }[],
+  editions?: { isDefault?: boolean | null; releases: { id: string }[] }[]
+): R | undefined => {
+  const lastPlayed = runs.find((run) => releases.some((r) => r.id === run.release.id))?.release.id;
+  for (const id of [...picked, lastPlayed]) {
+    const release = id ? releases.find((r) => r.id === id) : undefined;
+    if (release) return release;
+  }
+  return firstReleased(releases, editions);
+};
+
+/**
  * One release's runs, oldest first, so a run keeps its "Run N": by start date,
  * then by id, which cuid() orders by creation. Most runs have no start date.
  */

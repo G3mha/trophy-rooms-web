@@ -99,7 +99,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - `cardTitleClass` clamps to two lines and underlines on hover and focus.
   - `cardSubClass` is one faint truncated line.
   - `cardActionClass` is for a small icon button on a card.
-- **Links** come from `@/lib/links`: `gameHref(slug, releaseId?, runId?)`, `productHref(id)`, `dlcHref(id)` and `userHref(id)`. A game links by slug, never by id or title.
+- **Links** come from `@/lib/links`: `gameHref(slug, releaseId?, runId?)`, `productHref(id)`, `dlcHref(id, releaseId?)` and `userHref(id)`. A game links by slug, never by id or title.
 - **`GameCard`**: `slug`, `title`, `coverUrl?`, `achievementCount`, `releases?: { platform? }[]`. It links to the Game page and shows the releases' platforms, or the trophy count when there are none.
 - **`FilterTabs`**: `tabs: { label, value, icon?, count? }[]`, `value`, `onChange`, `iconSize?` (16), `className?`, `label?`. These are text tabs with a 1px underline on the active one. `label` names the row for screen readers.
 - **`UserAvatar`**: `userId`, `name?`, `avatarUrl?`, `className?` (default `size-8`). It shows initials without a picture. Its image has `alt=""`, so name the person in the text or link around it.

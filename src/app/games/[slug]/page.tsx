@@ -11,7 +11,7 @@ import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/compo
 import { gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
 import { useStartRun } from "@/lib/use-start-run";
-import { firstReleased } from "@/lib/runs";
+import { selectedRelease } from "@/lib/runs";
 import {
   GameDetail,
   type Copy,
@@ -49,11 +49,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   const releases = game?.editions.flatMap((edition) => edition.releases) ?? [];
   const pinnedId = pinned?.gameId === gameId ? pinned?.releaseId : undefined;
   // ?release=, else the one shown first this visit, else the release of the run updated last, else the first one out
-  const release =
-    releases.find((r) => r.id === releaseParam) ??
-    releases.find((r) => r.id === pinnedId) ??
-    releases.find((r) => r.id === runs[0]?.release.id) ??
-    firstReleased(releases, game?.editions);
+  const release = selectedRelease(releases, [releaseParam, pinnedId], runs, game?.editions);
   const releaseId = release?.id;
   useEffect(() => {
     if (gameId && releaseId && !viewerPending) {
