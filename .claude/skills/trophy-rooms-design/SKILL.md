@@ -35,8 +35,8 @@ They're defined in `:root` in `src/app/globals.css` and mapped to Tailwind in `@
 - Every text color passes 4.5:1 on `bg`. The lowest is `text-3`.
 - The tier colors are the only accents. They show on trophies and on the top three leaderboard medals, nowhere else.
 - White at low alpha is fine for hovers and rings: `hover:bg-white/5`, `ring-white/[0.06]`.
-- In new code, hex values live only in `globals.css`, plus the Google and Apple sign-in buttons and their logos, which follow their brand rules. The legacy `src/app/admin/page.module.css` still has hex fallbacks until the catalog session rebuilds it.
-- The old names still in `:root` (`--text-primary`, `--bg-secondary`, `--nintendo-red` and so on) are there for pages the catalog session hasn't rebuilt. Don't use them in new code. Delete one only when a whole-token search of `src` finds no use.
+- Hex values live only in `globals.css`, plus the Google and Apple sign-in buttons and their logos, which follow their brand rules.
+- The old names (`--text-primary`, `--bg-secondary`, `--nintendo-red`, the `--page-shell-*` spacing and so on) are gone. `--radius` stays on purpose: nothing reads it, but it's shadcn's base variable.
 
 ## Type
 
@@ -77,6 +77,8 @@ Uppercase appears in two places only:
 
 Import from `@/components` unless a path is given. Check the file before adding a prop. The catalog session builds on these, so existing props don't change.
 
+The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivity`, `BundleCard`, `AddToCollectionModal`, `MarkAsPurchasedModal`, `PlatformIcon`, `Pagination` and `AdminFeedback`.
+
 - **`PageShell`**: `width?: "standard" | "reading"`, `className?`, `children`. Standard is `max-w-[1240px]`, reading is `max-w-[720px]`. The gutter is `px-[clamp(16px,3vw,40px)]`.
 - **`CatalogHero`**: `title`, `titleMeta?`, `action?`, `stats?: { icon, label }[]`.
   - It renders the page's h1 and the hairline under it.
@@ -87,7 +89,7 @@ Import from `@/components` unless a path is given. Check the file before adding 
 - **`CardCover`** (`@/components/CardCover`): `src?`, `title`. It draws a 3:4 cover, or the title's first letter when there's no art. Build a card from it and the class strings in the same file:
 
   ```tsx
-  <Link href={`/games/${id}`} className={cardLinkClass}>
+  <Link href={gameHref(slug)} className={cardLinkClass}>
     <CardCover src={coverUrl} title={title} />
     <h3 className={cardTitleClass}>{title}</h3>
     <p className={cardSubClass}>{platform}</p>
@@ -97,13 +99,44 @@ Import from `@/components` unless a path is given. Check the file before adding 
   - `cardTitleClass` clamps to two lines and underlines on hover and focus.
   - `cardSubClass` is one faint truncated line.
   - `cardActionClass` is for a small icon button on a card.
+- **Links** come from `@/lib/links`: `gameHref(slug, releaseId?, runId?)`, `productHref(id)`, `dlcHref(id)` and `userHref(id)`. A game links by slug, never by id or title.
+- **`GameCard`**: `slug`, `title`, `coverUrl?`, `achievementCount`, `releases?: { platform? }[]`. It links to the Game page and shows the releases' platforms, or the trophy count when there are none.
 - **`FilterTabs`**: `tabs: { label, value, icon?, count? }[]`, `value`, `onChange`, `iconSize?` (16), `className?`, `label?`. These are text tabs with a 1px underline on the active one. `label` names the row for screen readers.
 - **`UserAvatar`**: `userId`, `name?`, `avatarUrl?`, `className?` (default `size-8`). It shows initials without a picture. Its image has `alt=""`, so name the person in the text or link around it.
 - **`TierProgress`**: `tiers: { tier: "GOLD" | "SILVER" | "BRONZE", earned, total }[]`, `showEarned`. It draws one bar segment per tier, sized by the tier's share, with per-tier counts under it.
-- **`AchievementCard`**: `id`, `title`, `description?`, `iconUrl?`, `tier?`, `isCompleted?`, `earnedAt?`, `earnedPercent?`, `gameName?`, `revealDescription?`, `onToggle?`.
+- **`AchievementCard`**: `id`, `title`, `description?`, `iconUrl?`, `tier?`, `isCompleted?`, `earnedAt?`, `earnedPercent?`, `gameName?`, `revealDescription?`, `onToggle?`, `disabled?`.
   - Leave `isCompleted` undefined when nobody's signed in.
   - A null `earnedAt` shows "Earned" with no date.
   - Never pass `onToggle` for the Platinum.
+  - Pass `disabled` while its tick saves: `disabled={pending.has(id)}` with `useRunTick`.
+- **`TrophySet`**: `title`, `note?`, `achievements`, `filter`, `isSignedIn`, `defaultOpen?`, `sort?`, `renderAchievement`. One list, folded behind its name and count. `note` is a faint line under the title, like why the list doesn't count.
+- **`GameProgressCard`**: `href`, `gameTitle`, `lines?`, `gameCoverUrl?`, `earnedCount`, `totalCount`, `percentComplete`, `hasTrophy`, `trophyEarnedAt?`. `href` is usually `gameHref(slug, releaseId)`. `lines` are faint lines under the title, like the platform. `compact` is accepted but ignored.
+- **`RunStatusControl`**: `run?: { id, status }`, `onStart?`, `onDeleted?`. It replaced `GameStatusSelector` and has no `size`.
+  - It changes one run's status in place, and deletes the run.
+  - With no run it offers "Add to library", and picking a status calls `onStart(status)`, usually `useStartRun`'s start.
+- **`RunPicker`** (`@/components/RunPicker`): `runs`, `run?`, `onSelect`, `className?`. It picks which of a release's runs the ticks go to. Pass `runsOf(runs, releaseId)` from `@/lib/runs`, so each run keeps its "Run N".
+- **`RunDialog`** (`@/components/RunDialog`): `run?`, `releaseId?`, `start?`, `onDone`, `onDeleted?`, `focusAfterDelete?`. It renders its own dialog.
+  - With `run` it edits that run. With `releaseId` it starts one. With neither, the player picks a game and release first.
+  - `onDone` gets the saved run's id, or nothing on cancel or delete.
+  - After a delete, focus goes to `focusAfterDelete`, since the button that opened the dialog went with the run. That element is `tabIndex={-1}` or holds something tabbable.
+- **`useStartRun(gameId, release, onStarted)`** (`@/lib/use-start-run`) returns `start(fields)`. It starts a run on the release's own platform, played natively. Only one start runs at a time, so a tick, "Add to library" and the run dialog meanwhile all get the same run. It resolves with the run's id, or undefined after a toast.
+- **`useRunTick(runId?)`** (`@/lib/use-run-tick`) returns `{ tick, pending }`.
+  - `tick(achievementId, earned, runId?)` waits for the server and stores its answer, so dates and progress are the server's.
+  - A failed tick shows a toast and leaves the cache as it was.
+  - `pending` is the set of achievement ids being saved.
+- **`BuylistSelector`**: `releaseId?` or `productId?`, `variant?: "default" | "compact"`, `className?`.
+- **`BuylistItemCard`**: `item`, `onPurchased?`, `onRemove?`, `removing?`. `item` holds exactly one of `release` and `product`, and links to the Game page at that release or to the product.
+- **`CollectionSelector`**: `releaseId?`, `product?`, `compact?`. "Add to collection" for a signed-in viewer. It opens `AddCopyFlow` from a release, a product or a blank search. With `compact`, only the icon shows on phones, for a heading row.
+- **`AddCopyFlow`** (`@/components/AddCopyFlow`): `releaseId?`, `product?`, `copy?`, `onAdded?`, `onDone`. It renders its own dialog.
+  - It finds the product by barcode or search, adds the product when it's missing, then takes the copy's details.
+  - With `product` it starts at the details. With `copy` it edits or removes that copy.
+  - `onAdded` runs after a new copy is added, before `onDone`.
+- **`ProductForm`** (`@/components/ProductForm`): `product?`, `release?`, `barcode?`, `onSaved`, `onCancel`, `onSavingChange?`. It adds or edits a product with its front and back photos. It renders a dialog's body and footer, so put it inside a `DialogContent`.
+- **`CollectionItemCard`**: `copy`, `onEdit?`. One copy in the collection grid, linking to its product.
+- **`ActivityFeedEntry`**: `entry`, `highlight?`. `entry` is a run or trophy row with `gameSlug` and `releaseId`. `highlight` marks the viewer's own.
+- **`FastestCompletionEntry`**: `rank`, `userId`, `userName`, `gameSlug`, `gameTitle`, `releaseId`, `completionTimeHours`, `completedAt`, `highlight?`.
+- **`ProfileGames`**: `trophies`, `runs`, `isOwnProfile`. A player's Platinums, then the games they're playing, one card per game.
+- **`GlobalSearch`**: `placeholder?`, `className?`, `variant?: "hero" | "header"`, `shortcut?`. Results come grouped under Games, Products and DLC, and the arrow keys walk them in that order.
 - **`EmptyState`**: `title`, `icon?`, `description?`, `action?`, `className?`. The icon is a Lucide icon, drawn at 32px.
 - **`ErrorState`**: `title?`, `description?`, `action?`.
 - **`QueryState`**: `isLoading?`, `skeleton?`, `error?`, `errorTitle?`, `errorDescription?`, `errorAction?`, `isEmpty?`, `emptyState?`, `children`. It shows loading, then error, then empty, then the content.
@@ -113,6 +146,7 @@ Import from `@/components` unless a path is given. Check the file before adding 
 - **`GameCombobox`** (`@/components/ui/game-combobox`): `games`, `value`, `onChange`, `label?`, `placeholder?`, `disabled?`, `excludeIds?`, `onSearchChange?`, `loading?`.
   - Pass `label` unless a visible label already sits beside it.
   - With `onSearchChange`, `games` is the server's result list for the typed term.
+- **`AdminConfirmDialog`** (`@/components/admin`) and **`AdminFormDialog`** (`@/components/admin/admin-form-dialog`) take `finalFocus?`, where focus goes when they close. After a delete or merge removes the row whose button opened the dialog, use `useFocusAfterRemove()` from the form dialog's file: put `target` on the list, call `removed()` once the write went through, and pass its `finalFocus`.
 - **`Button`**: `variant` is `primary` (the default), `secondary`, `ghost`, `destructive` or `link`. `outline` looks the same as `secondary`. `size` is `sm`, `md`, `lg`, `icon`, `icon-sm` or `icon-xs`. `href` makes it a link, and `loading` adds a spinner. `destructive` belongs in confirm dialogs only.
 
 ## State patterns
