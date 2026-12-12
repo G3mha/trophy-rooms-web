@@ -528,7 +528,8 @@ export function GameDetail({
           )}
         </div>
 
-        <aside className="min-w-0">
+        {/* On phones a line parts it from the trophies; the last section needs no line of its own */}
+        <aside className="min-w-0 max-lg:mt-10 max-lg:border-t max-lg:border-line [&>section:last-child]:border-b-0">
           {showPlatinum && (
             <section className="border-b border-line pb-6">
               <h2 className={blockLabel}>Platinum</h2>
