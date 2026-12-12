@@ -73,7 +73,7 @@ export default function AgeSuitability() {
             The app is free. There are no in-app purchases, no subscriptions, no
             advertising, and no third-party advertising or analytics SDKs. The
             &ldquo;buylist&rdquo; and &ldquo;sell list&rdquo; features are personal planning
-            tools — they are lists a user keeps for themselves, and no transactions of any
+            tools. They are lists a user keeps for themselves, and no transactions of any
             kind take place in the app.
           </p>
         </section>

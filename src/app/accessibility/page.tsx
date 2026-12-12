@@ -66,7 +66,7 @@ export default function Accessibility() {
             <strong>Larger Text.</strong> Text scales with the Dynamic Type setting,
             including the small labels on game covers, and layouts are built to hold at
             the largest accessibility sizes. Rows of tags wrap onto another line rather
-            than running off the edge, and tags are never abbreviated part-way — a
+            than running off the edge, and tags are never abbreviated part-way, because a
             half-read label is worse than a wrapped one.
           </p>
         </section>
@@ -75,7 +75,7 @@ export default function Accessibility() {
           <h2>Known gaps</h2>
           <p>
             <strong>Labels on cover art.</strong> The small badges drawn over a game&apos;s
-            cover — status, region, condition — scale with your text size but stop at a
+            cover, such as status, region and condition, scale with your text size but stop at a
             ceiling, because the artwork underneath is a fixed size and they would
             otherwise cover it. Everything they show is also on the game&apos;s own screen
             at full size, and VoiceOver reads all of it aloud.
