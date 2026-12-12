@@ -174,6 +174,11 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 - No filler: no tags, no subtitle under a heading, no small label above a heading.
 - Show each number once per page and keep the fullest version.
 - Get singular and plural right: "1 item", "1 trophy", "1 day".
+- Toasts are one or two short sentences, each ending in a period.
+  - A success says what happened, like "Profile saved." or "Deleted Hades."
+  - An error starts with "Couldn’t", says what failed and adds a next step when there is one, like "Couldn’t load more games. Try again in a moment."
+  - Never "Failed to", "Unable to", "successfully" or an exclamation mark.
+  - Inline form errors follow the same rule.
 - Status, priority, type, region and condition are `text-fg-2` text with a Lucide icon where it helps. Never color them.
 - Use an icon instead of a text badge when the icon says the same thing.
 
