@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
-import { GET_PLATFORMS, GET_GAMES_ADMIN, GET_USERS_ADMIN } from "@/graphql/admin_queries";
-import { Gamepad, Layers, Trophy, Star, Users, Puzzle, Package } from "lucide-react";
+import { GET_PLATFORMS, GET_GAMES_ADMIN, GET_USERS_ADMIN, GET_OPEN_REPORT_COUNT } from "@/graphql/admin_queries";
+import { GET_ME } from "@/graphql/queries";
+import { Gamepad, Layers, Trophy, Star, Users, Puzzle, Package, Flag } from "lucide-react";
 import { Skeleton, CatalogHero } from "@/components";
 
 export default function AdminDashboardPage() {
@@ -15,6 +16,11 @@ export default function AdminDashboardPage() {
     variables: { first: 1 },
   });
 
+  // The queue is for admins only; trusted users reach this page too
+  const { data: meData } = useQuery(GET_ME);
+  const isAdmin = meData?.me?.role === "ADMIN";
+  const { data: reportsData, loading: reportsLoading } = useQuery(GET_OPEN_REPORT_COUNT, { skip: !isAdmin });
+
   // Only platforms, games and users have a count the API gives. A count that
   // failed to load shows nothing rather than 0.
   const areas = [
@@ -25,6 +31,9 @@ export default function AdminDashboardPage() {
     { label: "DLCs and expansions", href: "/admin/dlcs", icon: Puzzle },
     { label: "Products", href: "/admin/products", icon: Package },
     { label: "Users and roles", href: "/admin/users", icon: Users, count: usersData?.users?.totalCount, loading: usersLoading },
+    ...(isAdmin
+      ? [{ label: "Open reports", href: "/admin/reports", icon: Flag, count: reportsData?.openReportCount, loading: reportsLoading }]
+      : []),
   ];
 
   return (

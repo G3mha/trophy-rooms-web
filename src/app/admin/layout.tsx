@@ -16,12 +16,19 @@ import {
   Users,
   Puzzle,
   Package,
+  Flag,
   Lock,
   Menu,
   X,
 } from "lucide-react";
 
 const FOCUSABLE = "a[href], button:not([disabled])";
+
+// Only for admins: the queue's API refuses trusted users
+const moderationLinks = {
+  section: "Moderation",
+  links: [{ href: "/admin/reports", label: "Reports", icon: Flag }],
+};
 
 const adminLinks = [
   {
@@ -61,6 +68,8 @@ export default function AdminLayout({
 
   const isAdmin =
     meData?.me?.role === "ADMIN" || meData?.me?.role === "TRUSTED";
+
+  const groups = meData?.me?.role === "ADMIN" ? [...adminLinks, moderationLinks] : adminLinks;
 
   // Close sidebar when navigating on mobile
   useEffect(() => {
@@ -209,7 +218,7 @@ export default function AdminLayout({
           </div>
 
           <nav aria-label="Admin" className="mt-6 space-y-6">
-            {adminLinks.map((group) => (
+            {groups.map((group) => (
               <div key={group.section}>
                 <h3 className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3">
                   {group.section}
