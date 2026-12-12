@@ -21,15 +21,6 @@ export interface ActivityEntry {
   happenedAt: string;
 }
 
-// A run's entry is its latest status change. The feed leaves out the backlog.
-const RUN_VERB: Record<RunStatus, string> = {
-  BACKLOG: "planned",
-  PLAYING: "started playing",
-  PAUSED: "paused",
-  COMPLETED: "completed",
-  DROPPED: "dropped",
-};
-
 const linkClass =
   "rounded-sm decoration-line-strong underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
@@ -73,7 +64,8 @@ export function ActivityFeedEntry({
           </>
         ) : (
           <>
-            <span className="text-fg-2">{RUN_VERB[runStatus ?? "PLAYING"]}</span>
+            {/* A run's events are its start (PLAYING) and its completion (COMPLETED) */}
+            <span className="text-fg-2">{runStatus === "COMPLETED" ? "completed" : "started playing"}</span>
             {gameLink}
           </>
         )}
