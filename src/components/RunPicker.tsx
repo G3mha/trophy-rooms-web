@@ -1,0 +1,55 @@
+"use client";
+
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+
+interface PickerRun {
+  id: string;
+  startedAt?: string | null;
+  device?: { name: string } | null;
+}
+
+// A start date is a picked day, saved at 00:00 UTC like release dates, so read it in UTC
+const startDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const runLabel = (run: PickerRun, number: number) =>
+  [`Run ${number}`, run.startedAt && `started ${startDate(run.startedAt)}`, run.device?.name].filter(Boolean).join(" · ");
+
+/** Which of a release's runs, oldest first as runsOf gives them, the ticks go to */
+export function RunPicker({
+  runs,
+  run,
+  onSelect,
+  className,
+}: {
+  runs: PickerRun[];
+  run?: PickerRun;
+  onSelect: (runId: string) => void;
+  className?: string;
+}) {
+  return (
+    <Select value={run?.id ?? null} onValueChange={(id) => id && onSelect(id as string)}>
+      <SelectTrigger aria-label="Run" className={cn("w-auto max-w-full", className)}>
+        <SelectValue placeholder="Pick a run">
+          {(id: string) => {
+            const index = runs.findIndex((r) => r.id === id);
+            return index < 0 ? "Pick a run" : runLabel(runs[index], index + 1);
+          }}
+        </SelectValue>
+      </SelectTrigger>
+      {/* As wide as its longest label, within the screen */}
+      <SelectContent
+        alignItemWithTrigger={false}
+        align="start"
+        className="w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]"
+      >
+        {runs.map((r, index) => (
+          <SelectItem key={r.id} value={r.id}>
+            {runLabel(r, index + 1)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}

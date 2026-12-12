@@ -11,9 +11,9 @@ import { Button, EmptyState, PageShell, PageSkeleton, QueryState } from "@/compo
 import { gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
 import { useStartRun } from "@/lib/use-start-run";
+import { firstReleased } from "@/lib/runs";
 import {
   GameDetail,
-  firstReleased,
   type Copy,
   type GameDetailData,
   type Holder,

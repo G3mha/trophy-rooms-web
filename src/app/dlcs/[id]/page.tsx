@@ -23,7 +23,9 @@ import {
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { RunPicker, firstReleased, runsOf, type Release, type Run } from "@/app/games/[slug]/GameDetail";
+import { RunPicker } from "@/components/RunPicker";
+import type { Release, Run } from "@/app/games/[slug]/GameDetail";
+import { firstReleased, runsOf } from "@/lib/runs";
 import { gameHref } from "@/lib/links";
 import { useRunTick } from "@/lib/use-run-tick";
 import { useStartRun } from "@/lib/use-start-run";

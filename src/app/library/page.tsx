@@ -20,7 +20,7 @@ import {
 import { cardActionClass, coverGridClass } from "@/components/CardCover";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
 import { RunDialog, playedOn, type DialogRun } from "@/components/RunDialog";
-import { runsOf } from "@/app/games/[slug]/GameDetail";
+import { runsOf } from "@/lib/runs";
 import { gameHref } from "@/lib/links";
 
 interface LibraryRun extends DialogRun {

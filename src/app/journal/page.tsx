@@ -22,7 +22,7 @@ import { CatalogSelectField } from "@/components/CatalogFilterPanel";
 import { cardActionClass } from "@/components/CardCover";
 import { Input } from "@/components/ui/input";
 import { RunDialog } from "@/components/RunDialog";
-import { runsOf } from "@/app/games/[slug]/GameDetail";
+import { runsOf } from "@/lib/runs";
 
 interface PlaySessionData {
   id: string;

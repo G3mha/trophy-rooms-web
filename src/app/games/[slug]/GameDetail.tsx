@@ -34,10 +34,12 @@ import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
 import { RunDialog, playedOn, type RunFields } from "@/components/RunDialog";
+import { RunPicker } from "@/components/RunPicker";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { dlcHref, gameHref, productHref, userHref } from "@/lib/links";
 import { productLine } from "@/lib/product-labels";
+import { firstReleased, releasedOn, runsOf } from "@/lib/runs";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
 interface Platform {
@@ -132,49 +134,8 @@ export interface Copy {
   };
 }
 
-const releasedOn = (release: Release) => release.releaseDates[0]?.date;
-
-// Ascending by code unit, missing values last. Not localeCompare: it sorts "~" before digits.
-const ascending = (a?: string | null, b?: string | null) => {
-  const [x, y] = [a ?? "~", b ?? "~"];
-  return x < y ? -1 : x > y ? 1 : 0;
-};
-
-/**
- * The release that came out first; undated ones go last. Among releases out
- * the same day, one of the game's default Edition, when editions are given.
- */
-export const firstReleased = <R extends Release>(
-  releases: R[],
-  editions: { isDefault?: boolean | null; releases: { id: string }[] }[] = []
-): R | undefined => {
-  const preferred = new Set(editions.filter((e) => e.isDefault).flatMap((e) => e.releases.map((r) => r.id)));
-  return [...releases].sort(
-    (a, b) => ascending(releasedOn(a), releasedOn(b)) || Number(preferred.has(b.id)) - Number(preferred.has(a.id))
-  )[0];
-};
-
-/**
- * One release's runs, oldest first, so a run keeps its "Run N": by start date,
- * then by id, which cuid() orders by creation. Most runs have no start date.
- */
-export const runsOf = <R extends { id: string; startedAt?: string | null; release: { id: string } }>(
-  runs: R[],
-  releaseId?: string
-) =>
-  runs
-    .filter((run) => run.release.id === releaseId)
-    .sort((a, b) => ascending(a.startedAt, b.startedAt) || ascending(a.id, b.id));
-
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-
-// A start date is a picked day, saved at 00:00 UTC like release dates, so read it in UTC
-const startDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-const runLabel = (run: Run, number: number) =>
-  [`Run ${number}`, run.startedAt && `started ${startDate(run.startedAt)}`, run.device?.name].filter(Boolean).join(" · ");
 
 // trophyHolders stops at the API's page cap
 const HOLDERS_CAP = 50;
@@ -184,39 +145,6 @@ const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring
 // As wide as its longest label, within the screen
 const pickerPopup = "w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]";
 const rowLink = cn("rounded-sm decoration-line-strong underline-offset-4 hover:underline", focusRing);
-
-/** Which of a release's runs, oldest first as runsOf gives them, the ticks go to */
-export function RunPicker({
-  runs,
-  run,
-  onSelect,
-  className,
-}: {
-  runs: Run[];
-  run?: Run;
-  onSelect: (runId: string) => void;
-  className?: string;
-}) {
-  return (
-    <Select value={run?.id ?? null} onValueChange={(id) => id && onSelect(id as string)}>
-      <SelectTrigger aria-label="Run" className={cn("w-auto max-w-full", className)}>
-        <SelectValue placeholder="Pick a run">
-          {(id: string) => {
-            const index = runs.findIndex((r) => r.id === id);
-            return index < 0 ? "Pick a run" : runLabel(runs[index], index + 1);
-          }}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
-        {runs.map((r, index) => (
-          <SelectItem key={r.id} value={r.id}>
-            {runLabel(r, index + 1)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 function Thumb({ src, title }: { src?: string | null; title: string }) {
   return (
