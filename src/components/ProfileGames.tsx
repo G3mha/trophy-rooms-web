@@ -92,7 +92,7 @@ export function ProfileGames({
         <section aria-labelledby="profile-platinums">
           {/* No count: the header's Platinums stat already shows it */}
           <SectionHeading id="profile-platinums" title="Platinums" />
-          <div className={`${coverGridClass} mt-6`}>
+          <div className={`${coverGridClass} mt-4`}>
             {platinums.map((group) => {
               const [trophy] = group;
               return (
@@ -115,7 +115,7 @@ export function ProfileGames({
         <SectionHeading id="profile-in-progress" title="In progress" />
 
         {playing.length > 0 ? (
-          <div className={`${coverGridClass} mt-6`}>
+          <div className={`${coverGridClass} mt-4`}>
             {playing.map((group) => {
               const [run] = group;
               return (
@@ -141,7 +141,7 @@ export function ProfileGames({
             action={isOwnProfile ? <Button href="/games">Browse games</Button> : undefined}
           />
         ) : (
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
             <p className="text-fg-2">Nothing in progress right now.</p>
             {isOwnProfile && (
               <Button href="/games" variant="secondary" size="sm">
