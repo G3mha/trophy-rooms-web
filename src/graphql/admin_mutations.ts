@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { PLATFORM_FRAGMENT, PLATFORM_RELEASE_FRAGMENT, GAME_VERSION_FRAGMENT, DLC_FRAGMENT, BUNDLE_FRAGMENT } from "./admin_queries";
+import { GAME_VERSION_FRAGMENT, DLC_FRAGMENT, BUNDLE_FRAGMENT } from "./admin_queries";
 import {
   GAME_FRAGMENT,
   ACHIEVEMENT_SET_FRAGMENT,
@@ -7,54 +7,78 @@ import {
   USER_FRAGMENT,
 } from "./queries";
 
+// What every catalog write answers: the row's id, or why it was refused
+const CATALOG_RESULT = gql`
+  fragment CatalogResult on CatalogMutationResult {
+    success
+    id
+    error {
+      message
+    }
+  }
+`;
+
 export const CREATE_PLATFORM = gql`
   mutation CreatePlatform($input: CreatePlatformInput!) {
     createPlatform(input: $input) {
-      success
-      platform {
-        ...PlatformFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${PLATFORM_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const UPDATE_PLATFORM = gql`
   mutation UpdatePlatform($id: ID!, $input: UpdatePlatformInput!) {
     updatePlatform(id: $id, input: $input) {
-      success
-      platform {
-        ...PlatformFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${PLATFORM_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const DELETE_PLATFORM = gql`
   mutation DeletePlatform($id: ID!) {
     deletePlatform(id: $id) {
-      success
-      platform {
-        id
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
+  ${CATALOG_RESULT}
+`;
+
+export const CREATE_PLATFORM_RELEASE = gql`
+  mutation CreatePlatformRelease($input: CreatePlatformReleaseInput!) {
+    createPlatformRelease(input: $input) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const UPDATE_PLATFORM_RELEASE = gql`
+  mutation UpdatePlatformRelease($id: ID!, $input: UpdatePlatformReleaseInput!) {
+    updatePlatformRelease(id: $id, input: $input) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const DELETE_PLATFORM_RELEASE = gql`
+  mutation DeletePlatformRelease($id: ID!) {
+    deletePlatformRelease(id: $id) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const SET_COMPATIBILITY = gql`
+  mutation SetCompatibility($deviceId: ID!, $playsId: ID!, $method: PlayMethod!, $note: String) {
+    setCompatibility(deviceId: $deviceId, playsId: $playsId, method: $method, note: $note) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
 `;
 
 export const CREATE_GAME = gql`
@@ -245,20 +269,6 @@ export const BULK_CREATE_ACHIEVEMENTS = gql`
       success
       createdCount
       skippedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const BULK_DELETE_PLATFORMS = gql`
-  mutation BulkDeletePlatforms($ids: [ID!]!) {
-    bulkDeletePlatforms(ids: $ids) {
-      success
-      deletedCount
       error {
         code
         message
@@ -555,53 +565,3 @@ export const BULK_DELETE_BUNDLES = gql`
   }
 `;
 
-// Platform Release mutations
-export const CREATE_PLATFORM_RELEASE = gql`
-  mutation CreatePlatformRelease($input: CreatePlatformReleaseInput!) {
-    createPlatformRelease(input: $input) {
-      success
-      release {
-        ...PlatformReleaseFields
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-  ${PLATFORM_RELEASE_FRAGMENT}
-`;
-
-export const UPDATE_PLATFORM_RELEASE = gql`
-  mutation UpdatePlatformRelease($id: ID!, $input: UpdatePlatformReleaseInput!) {
-    updatePlatformRelease(id: $id, input: $input) {
-      success
-      release {
-        ...PlatformReleaseFields
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-  ${PLATFORM_RELEASE_FRAGMENT}
-`;
-
-export const DELETE_PLATFORM_RELEASE = gql`
-  mutation DeletePlatformRelease($id: ID!) {
-    deletePlatformRelease(id: $id) {
-      success
-      release {
-        id
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;

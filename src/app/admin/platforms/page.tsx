@@ -1,879 +1,397 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useQuery, useMutation } from "@apollo/client";
-import { toast } from "sonner";
+import { useState } from "react";
+import { useMutation, useQuery } from "@apollo/client";
+import { ChevronDown, ChevronRight, Gamepad, Pencil, Plus, Trash2 } from "lucide-react";
 import { GET_PLATFORMS } from "@/graphql/admin_queries";
 import {
   CREATE_PLATFORM,
-  UPDATE_PLATFORM,
-  DELETE_PLATFORM,
-  BULK_DELETE_PLATFORMS,
   CREATE_PLATFORM_RELEASE,
-  UPDATE_PLATFORM_RELEASE,
+  DELETE_PLATFORM,
   DELETE_PLATFORM_RELEASE,
+  SET_COMPATIBILITY,
+  UPDATE_PLATFORM,
+  UPDATE_PLATFORM_RELEASE,
 } from "@/graphql/admin_mutations";
-import { Trash2, Pencil, Plus, Search, Gamepad2 } from "lucide-react";
-import { generateSlug } from "@/lib/slug-utils";
-import { formatReleaseDate } from "@/lib/utils";
-import { getMutationMessage } from "@/lib/mutation-utils";
-import { AppImage, Button, PageSkeleton } from "@/components";
-import { AdminConfirmDialog, CoverPreview } from "@/components/admin";
+import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
+import { AdminConfirmDialog } from "@/components/admin";
+import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { LAUNCH_REGIONS, PLATFORM_KINDS, fromDateInput, toDateInput } from "@/components/admin/labels";
+import { PLAY_METHODS } from "@/components/RunDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { X, Image as ImageIcon, Calendar } from "lucide-react";
-import styles from "../page.module.css";
+import { catalogWrite } from "@/lib/mutation-utils";
+import { formatReleaseDate } from "@/lib/utils";
 
-interface PlatformRelease {
+interface LaunchDate {
   id: string;
   region: string;
-  releaseDate: string;
+  date: string;
 }
 
 interface Platform {
   id: string;
   name: string;
   slug: string;
-  description?: string;
-  consolePictureUrl?: string;
-  promotionalPictures?: string[];
-  releases?: PlatformRelease[];
-  gameCount: number;
+  kind: string;
+  hasReleases: boolean;
+  description: string | null;
+  consolePictureUrl: string | null;
+  launchDates: LaunchDate[];
+  compatibleWith: { method: keyof typeof PLAY_METHODS; note: string | null; platform: { id: string; name: string } }[];
 }
 
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export default function AdminPlatformsPage() {
-  // Search state
-  const [searchQuery, setSearchQuery] = useState("");
-  // Add modal state
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [newSlug, setNewSlug] = useState("");
-  const [newDescription, setNewDescription] = useState("");
-  const [newConsolePictureUrl, setNewConsolePictureUrl] = useState("");
-  const [newPromotionalPictures, setNewPromotionalPictures] = useState<string[]>([]);
+  const { data, loading, error, refetch } = useQuery<{ platforms: Platform[] }>(GET_PLATFORMS);
+  const platforms = data?.platforms ?? [];
+  const [editing, setEditing] = useState<Platform | "new">();
+  const [deleting, setDeleting] = useState<Platform>();
+  const [expanded, setExpanded] = useState<string>();
+  const [deletePlatform, { loading: removing }] = useMutation(DELETE_PLATFORM);
 
-  // Edit modal state
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editingPlatform, setEditingPlatform] = useState<Platform | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editSlug, setEditSlug] = useState("");
-  const [editDescription, setEditDescription] = useState("");
-  const [editConsolePictureUrl, setEditConsolePictureUrl] = useState("");
-  const [editPromotionalPictures, setEditPromotionalPictures] = useState<string[]>([]);
-
-  // New release state (for adding releases in edit modal)
-  const [newReleaseRegion, setNewReleaseRegion] = useState("");
-  const [newReleaseDate, setNewReleaseDate] = useState("");
-  const [editingReleaseId, setEditingReleaseId] = useState<string | null>(null);
-  const [editReleaseRegion, setEditReleaseRegion] = useState("");
-  const [editReleaseDate, setEditReleaseDate] = useState("");
-
-  // Selection state
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
-  // Confirm dialog state
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<"single" | "bulk">("single");
-  const [platformToDelete, setPlatformToDelete] = useState<Platform | null>(null);
-
-  const {
-    data: platformsData,
-    loading,
-    refetch,
-  } = useQuery(GET_PLATFORMS);
-
-  const [createPlatform, { loading: creating }] = useMutation(CREATE_PLATFORM, {
-    onCompleted: (data) => {
-      const payload = data?.createPlatform;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
+  const remove = async (platform: Platform) => {
+    if (await catalogWrite(deletePlatform({ variables: { id: platform.id } }), `Deleted ${platform.name}.`)) {
+      setDeleting(undefined);
       refetch();
-      setIsAddModalOpen(false);
-      resetAddForm();
-      toast.success("Platform created.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to create platform."),
-  });
-
-  const [updatePlatform, { loading: updating }] = useMutation(UPDATE_PLATFORM, {
-    onCompleted: (data) => {
-      const payload = data?.updatePlatform;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      setIsEditModalOpen(false);
-      resetEditForm();
-      toast.success("Platform updated.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to update platform."),
-  });
-
-  const [deletePlatform] = useMutation(DELETE_PLATFORM, {
-    onCompleted: (data) => {
-      const payload = data?.deletePlatform;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      toast.success("Platform deleted.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to delete platform."),
-  });
-
-  const [bulkDelete, { loading: bulkDeleting }] = useMutation(BULK_DELETE_PLATFORMS, {
-    onCompleted: (data) => {
-      const payload = data?.bulkDeletePlatforms;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      setSelectedIds(new Set());
-      const count = data?.bulkDeletePlatforms?.deletedCount || 0;
-      toast.success(`Deleted ${count} ${count === 1 ? "platform" : "platforms"}.`);
-    },
-    onError: (error) => toast.error(error.message || "Failed to delete platforms."),
-  });
-
-  const [createRelease, { loading: creatingRelease }] = useMutation(CREATE_PLATFORM_RELEASE, {
-    onCompleted: (data) => {
-      const payload = data?.createPlatformRelease;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      setNewReleaseRegion("");
-      setNewReleaseDate("");
-      toast.success("Release date added.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to add release date."),
-  });
-
-  const [updateRelease, { loading: updatingRelease }] = useMutation(UPDATE_PLATFORM_RELEASE, {
-    onCompleted: (data) => {
-      const payload = data?.updatePlatformRelease;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      setEditingReleaseId(null);
-      setEditReleaseRegion("");
-      setEditReleaseDate("");
-      toast.success("Release date updated.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to update release date."),
-  });
-
-  const [deleteRelease] = useMutation(DELETE_PLATFORM_RELEASE, {
-    onCompleted: (data) => {
-      const payload = data?.deletePlatformRelease;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      toast.success("Release date deleted.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to delete release date."),
-  });
-
-  const platforms: Platform[] = useMemo(
-    () => platformsData?.platforms || [],
-    [platformsData]
-  );
-  const filteredPlatforms = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return platforms;
     }
-
-    const query = searchQuery.toLowerCase();
-    return platforms.filter(
-      (p) =>
-        p.name.toLowerCase().includes(query) ||
-        p.slug.toLowerCase().includes(query)
-    );
-  }, [searchQuery, platforms]);
-
-  const resetAddForm = () => {
-    setNewName("");
-    setNewSlug("");
-    setNewDescription("");
-    setNewConsolePictureUrl("");
-    setNewPromotionalPictures([]);
   };
-
-  const resetEditForm = () => {
-    setEditingPlatform(null);
-    setEditName("");
-    setEditSlug("");
-    setEditDescription("");
-    setEditConsolePictureUrl("");
-    setEditPromotionalPictures([]);
-    setNewReleaseRegion("");
-    setNewReleaseDate("");
-    setEditingReleaseId(null);
-    setEditReleaseRegion("");
-    setEditReleaseDate("");
-  };
-
-  const openEditModal = (platform: Platform) => {
-    setEditingPlatform(platform);
-    setEditName(platform.name);
-    setEditSlug(platform.slug);
-    setEditDescription(platform.description || "");
-    setEditConsolePictureUrl(platform.consolePictureUrl || "");
-    setEditPromotionalPictures(platform.promotionalPictures || []);
-    setIsEditModalOpen(true);
-  };
-
-  const handleCreatePlatform = async () => {
-    if (!newName || !newSlug) return;
-    const filteredPromoPics = newPromotionalPictures.filter(url => url.trim() !== "");
-    await createPlatform({
-      variables: {
-        input: {
-          name: newName,
-          slug: newSlug,
-          description: newDescription || null,
-          consolePictureUrl: newConsolePictureUrl || null,
-          promotionalPictures: filteredPromoPics.length > 0 ? filteredPromoPics : null,
-        },
-      },
-    });
-  };
-
-  const handleUpdatePlatform = async () => {
-    if (!editingPlatform || !editName || !editSlug) return;
-    const filteredPromoPics = editPromotionalPictures.filter(url => url.trim() !== "");
-    await updatePlatform({
-      variables: {
-        id: editingPlatform.id,
-        input: {
-          name: editName,
-          slug: editSlug,
-          description: editDescription || null,
-          consolePictureUrl: editConsolePictureUrl || null,
-          promotionalPictures: filteredPromoPics,
-        },
-      },
-    });
-  };
-
-  const handleAddRelease = async () => {
-    if (!editingPlatform || !newReleaseRegion || !newReleaseDate) return;
-    await createRelease({
-      variables: {
-        input: {
-          platformId: editingPlatform.id,
-          region: newReleaseRegion,
-          releaseDate: newReleaseDate,
-        },
-      },
-    });
-  };
-
-  const handleUpdateRelease = async () => {
-    if (!editingReleaseId || !editReleaseRegion || !editReleaseDate) return;
-    await updateRelease({
-      variables: {
-        id: editingReleaseId,
-        input: {
-          region: editReleaseRegion,
-          releaseDate: editReleaseDate,
-        },
-      },
-    });
-  };
-
-  const handleDeleteRelease = async (releaseId: string) => {
-    await deleteRelease({ variables: { id: releaseId } });
-  };
-
-  const startEditRelease = (release: PlatformRelease) => {
-    setEditingReleaseId(release.id);
-    setEditReleaseRegion(release.region);
-    // Convert date to YYYY-MM-DD format for input
-    setEditReleaseDate(release.releaseDate.split("T")[0]);
-  };
-
-  const cancelEditRelease = () => {
-    setEditingReleaseId(null);
-    setEditReleaseRegion("");
-    setEditReleaseDate("");
-  };
-
-  const openDeleteConfirm = (platform: Platform) => {
-    setPlatformToDelete(platform);
-    setConfirmAction("single");
-    setConfirmOpen(true);
-  };
-
-  const openBulkDeleteConfirm = () => {
-    setConfirmAction("bulk");
-    setConfirmOpen(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (confirmAction === "bulk") {
-      await bulkDelete({ variables: { ids: Array.from(selectedIds) } });
-    } else if (platformToDelete) {
-      await deletePlatform({ variables: { id: platformToDelete.id } });
-    }
-    setConfirmOpen(false);
-    setPlatformToDelete(null);
-  };
-
-  if (loading) {
-    return <PageSkeleton variant="rows" label="Loading platforms" />;
-  }
 
   return (
     <div>
-      <div className={styles.sectionHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>Platforms</h1>
-          <p className={styles.sectionSubtitle}>Create and manage gaming platforms.</p>
-        </div>
-        <div className={styles.headerActions}>
-          {selectedIds.size > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={openBulkDeleteConfirm}
-            >
-              <Trash2 size={14} />
-              Delete {selectedIds.size}
-            </Button>
-          )}
-        </div>
-      </div>
+      <CatalogHero
+        title="Platforms"
+        titleMeta={data && `${platforms.length} ${platforms.length === 1 ? "platform" : "platforms"}`}
+        action={
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus size={16} />
+            Add platform
+          </Button>
+        }
+      />
 
-      <div className={`${styles.contextPanel} ${styles.contextPanelCompact}`}>
-        <div className={styles.contextPanelHeader}>
-          <h2 className={styles.contextPanelTitle}>Library Assets</h2>
-          <p className={styles.contextPanelDescription}>
-            Platforms drive console branding, promo art, and regional launch metadata across the admin tools.
-          </p>
-        </div>
-      </div>
-
-      {/* Search and Add Bar */}
-      <div className={styles.searchBar}>
-        <div className={styles.searchInputWrapper}>
-          <Search size={18} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Search platforms..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-        <Button onClick={() => setIsAddModalOpen(true)}>
-          <Plus size={18} />
-          Add Platform
-        </Button>
-      </div>
-
-      {/* Add Platform Modal */}
-      <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="sm:max-w-[620px]" onEnterKeySubmit={handleCreatePlatform}>
-          <DialogHeader>
-            <DialogTitle>Add New Platform</DialogTitle>
-            <DialogDescription>
-              Create a new gaming platform.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogBody className="flex flex-col gap-6 py-2 max-h-[65vh] overflow-y-auto">
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Identity
-                </h3>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  The core fields used for platform naming and URLs.
-                </p>
-              </div>
-
-              <FormField label="Platform Name" required>
-                <Input
-                  placeholder="e.g. PlayStation 5"
-                  value={newName}
-                  onChange={(e) => {
-                    setNewName(e.target.value);
-                    if (!newSlug || newSlug === generateSlug(newName)) {
-                      setNewSlug(generateSlug(e.target.value));
-                    }
-                  }}
-                />
-              </FormField>
-
-              <FormField label="Slug" required hint="URL-friendly identifier (lowercase, no spaces)">
-                <Input
-                  placeholder="e.g. ps5"
-                  value={newSlug}
-                  onChange={(e) => setNewSlug(e.target.value)}
-                />
-              </FormField>
-
-              <FormField label="Description">
-                <Textarea
-                  placeholder="A brief description of the platform..."
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
-                  rows={3}
-                />
-              </FormField>
-            </div>
-
-            <div className="space-y-4 border-t border-[var(--border-color)] pt-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Visual Assets
-                </h3>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  Optional imagery used in cards, banners, and platform pages.
-                </p>
-              </div>
-
-              <FormField label="Console Picture URL" hint="Transparent PNG of the console">
-                <Input
-                  placeholder="https://example.com/console.png"
-                  value={newConsolePictureUrl}
-                  onChange={(e) => setNewConsolePictureUrl(e.target.value)}
-                />
-                {newConsolePictureUrl.trim() && (
-                  <CoverPreview
-                    url={newConsolePictureUrl.trim()}
-                    alt="Console picture preview"
-                  />
-                )}
-              </FormField>
-
-              <FormField label="Promotional Pictures" hint="Add URLs for promotional images">
-                <div className={styles.mediaList}>
-                  {newPromotionalPictures.map((url, index) => (
-                    <div key={index} className={styles.mediaRow}>
-                      <div className={styles.mediaThumb}>
-                        <AppImage
-                          src={url}
-                          alt={`Promo ${index + 1}`}
-                          fallback={
-                            <ImageIcon size={18} className="text-[var(--text-muted)]" />
-                          }
-                        />
-                      </div>
-                      <Input
-                        placeholder="https://example.com/promo.png"
-                        value={url}
-                        onChange={(e) => {
-                          const updated = [...newPromotionalPictures];
-                          updated[index] = e.target.value;
-                          setNewPromotionalPictures(updated);
-                        }}
-                      />
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => {
-                          setNewPromotionalPictures(newPromotionalPictures.filter((_, i) => i !== index));
-                        }}
-                      >
-                        <X size={14} />
-                      </Button>
-                    </div>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setNewPromotionalPictures([...newPromotionalPictures, ""])}
+      <QueryState
+        isLoading={loading && !data}
+        skeleton={<PageSkeleton variant="rows" label="Loading platforms" header={false} />}
+        error={error}
+        errorTitle="Couldn’t load the platforms"
+        errorAction={
+          <Button variant="secondary" onClick={() => refetch()}>
+            Try again
+          </Button>
+        }
+        isEmpty={platforms.length === 0}
+        emptyState={<EmptyState icon={<Gamepad />} title="No platforms yet" />}
+      >
+        <ul className="divide-y divide-line border-y border-line">
+          {platforms.map((platform) => {
+            const open = expanded === platform.id;
+            return (
+              <li key={platform.id} className="py-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`platform-${platform.id}`}
+                    onClick={() => setExpanded(open ? undefined : platform.id)}
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                   >
-                    <ImageIcon size={14} />
-                    Add Picture URL
+                    {open ? (
+                      <ChevronDown size={16} className="shrink-0 text-fg-3" />
+                    ) : (
+                      <ChevronRight size={16} className="shrink-0 text-fg-3" />
+                    )}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-fg">{platform.name}</span>
+                      <span className="block text-[13px] text-fg-3">
+                        {[PLATFORM_KINDS[platform.kind], !platform.hasReleases && "Plays other platforms’ releases"]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                  </button>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Edit ${platform.name}`} onClick={() => setEditing(platform)}>
+                    <Pencil size={16} />
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${platform.name}`} onClick={() => setDeleting(platform)}>
+                    <Trash2 size={16} />
                   </Button>
                 </div>
-              </FormField>
-            </div>
-          </DialogBody>
-
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsAddModalOpen(false);
-                resetAddForm();
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleCreatePlatform}
-              loading={creating}
-              disabled={!newName || !newSlug}
-            >
-              Create Platform
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Platform Modal */}
-      <Dialog open={isEditModalOpen} onOpenChange={(open) => {
-        setIsEditModalOpen(open);
-        if (!open) resetEditForm();
-      }}>
-        <DialogContent className="sm:max-w-[680px]" onEnterKeySubmit={handleUpdatePlatform}>
-          <DialogHeader>
-            <DialogTitle>Edit Platform</DialogTitle>
-            <DialogDescription>
-              Update platform details.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogBody className="flex flex-col gap-6 py-2 max-h-[70vh] overflow-y-auto">
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Identity
-                </h3>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  Core metadata for the platform record.
-                </p>
-              </div>
-
-              <FormField label="Platform Name" required>
-                <Input
-                  placeholder="e.g. PlayStation 5"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                />
-              </FormField>
-
-              <FormField label="Slug" required hint="URL-friendly identifier (lowercase, no spaces)">
-                <Input
-                  placeholder="e.g. ps5"
-                  value={editSlug}
-                  onChange={(e) => setEditSlug(e.target.value)}
-                />
-              </FormField>
-
-              <FormField label="Description">
-                <Textarea
-                  placeholder="A brief description of the platform..."
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  rows={3}
-                />
-              </FormField>
-            </div>
-
-            <div className="space-y-4 border-t border-[var(--border-color)] pt-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Visual Assets
-                </h3>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  Maintain the console hero art and supporting promotional images.
-                </p>
-              </div>
-
-              <FormField label="Console Picture URL" hint="Transparent PNG of the console">
-                <Input
-                  placeholder="https://example.com/console.png"
-                  value={editConsolePictureUrl}
-                  onChange={(e) => setEditConsolePictureUrl(e.target.value)}
-                />
-                {editConsolePictureUrl.trim() && (
-                  <CoverPreview
-                    url={editConsolePictureUrl.trim()}
-                    alt="Console preview"
-                  />
-                )}
-              </FormField>
-
-              <FormField label="Promotional Pictures" hint="Add URLs for promotional images">
-                <div className={styles.mediaList}>
-                  {editPromotionalPictures.map((url, index) => (
-                    <div key={index} className={styles.mediaRow}>
-                      <div className={styles.mediaThumb}>
-                        <AppImage
-                          src={url}
-                          alt={`Promo ${index + 1}`}
-                          fallback={
-                            <ImageIcon size={18} className="text-[var(--text-muted)]" />
-                          }
-                        />
-                      </div>
-                      <Input
-                        placeholder="https://example.com/promo.png"
-                        value={url}
-                        onChange={(e) => {
-                          const updated = [...editPromotionalPictures];
-                          updated[index] = e.target.value;
-                          setEditPromotionalPictures(updated);
-                        }}
-                      />
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => {
-                          setEditPromotionalPictures(editPromotionalPictures.filter((_, i) => i !== index));
-                        }}
-                      >
-                        <X size={14} />
-                      </Button>
-                    </div>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setEditPromotionalPictures([...editPromotionalPictures, ""])}
-                  >
-                    <ImageIcon size={14} />
-                    Add Picture URL
-                  </Button>
-                </div>
-              </FormField>
-            </div>
-
-            <div className="space-y-4 border-t border-[var(--border-color)] pt-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Release Dates
-                </h3>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  Track launch dates by region without leaving the modal.
-                </p>
-              </div>
-
-              <FormField label="Regional Launches" hint="Manage regional release dates">
-                <div className={styles.releaseList}>
-                  {editingPlatform?.releases?.map((release) => (
-                    <div key={release.id}>
-                      {editingReleaseId === release.id ? (
-                        <div className={styles.releaseEditRow}>
-                          <Input
-                            placeholder="Region (e.g. NA, EU, JP)"
-                            value={editReleaseRegion}
-                            onChange={(e) => setEditReleaseRegion(e.target.value)}
-                          />
-                          <Input
-                            type="date"
-                            value={editReleaseDate}
-                            onChange={(e) => setEditReleaseDate(e.target.value)}
-                          />
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleUpdateRelease}
-                            disabled={updatingRelease || !editReleaseRegion || !editReleaseDate}
-                          >
-                            {updatingRelease ? "Saving..." : "Save"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={cancelEditRelease}
-                          >
-                            <X size={14} />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className={styles.releaseRow}>
-                          <div className={styles.releaseReadOnly}>
-                            <span className={styles.releaseRegion}>{release.region}</span>
-                            <span className={styles.releaseDate}>
-                              {formatReleaseDate(release.releaseDate)}
-                            </span>
-                          </div>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={() => startEditRelease(release)}
-                          >
-                            <Pencil size={14} />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={() => handleDeleteRelease(release.id)}
-                            className="text-[var(--switch-neon-red)] hover:text-[var(--switch-neon-red)]"
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-
-                  <div className={styles.releaseAddRow}>
-                    <Input
-                      placeholder="Region (e.g. NA, EU, JP)"
-                      value={newReleaseRegion}
-                      onChange={(e) => setNewReleaseRegion(e.target.value)}
-                    />
-                    <Input
-                      type="date"
-                      value={newReleaseDate}
-                      onChange={(e) => setNewReleaseDate(e.target.value)}
-                    />
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleAddRelease}
-                      disabled={creatingRelease || !newReleaseRegion || !newReleaseDate}
-                    >
-                      <Calendar size={14} />
-                      {creatingRelease ? "Adding..." : "Add"}
-                    </Button>
+                {open && (
+                  <div id={`platform-${platform.id}`} className="mt-4 grid gap-8 pb-2 pl-6 md:grid-cols-2">
+                    <LaunchDates platform={platform} onChanged={refetch} />
+                    <Compatibility platform={platform} platforms={platforms} onChanged={refetch} />
                   </div>
-                </div>
-              </FormField>
-            </div>
-          </DialogBody>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </QueryState>
 
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsEditModalOpen(false);
-                resetEditForm();
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleUpdatePlatform}
-              loading={updating}
-              disabled={!editName || !editSlug}
-            >
-              Save Changes
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {editing && (
+        <PlatformDialog
+          platform={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(undefined)}
+          onSaved={refetch}
+        />
+      )}
+      {deleting && (
+        <AdminConfirmDialog
+          open
+          onOpenChange={(open) => !open && setDeleting(undefined)}
+          title={`Delete ${deleting.name}?`}
+          description="Its launch dates and compatibility go with it. A platform that still has releases, products or runs can’t be deleted."
+          confirmLabel="Delete platform"
+          loading={removing}
+          onConfirm={() => remove(deleting)}
+        />
+      )}
+    </div>
+  );
+}
 
-      {/* Select All Bar */}
-      {filteredPlatforms.length > 0 && (
-        <div className={styles.selectAllBar}>
-          <input
-            type="checkbox"
-            checked={selectedIds.size === filteredPlatforms.length && filteredPlatforms.length > 0}
-            onChange={(e) => {
-              if (e.target.checked) {
-                setSelectedIds(new Set(filteredPlatforms.map((p) => p.id)));
-              } else {
-                setSelectedIds(new Set());
-              }
-            }}
-          />
-          <span className={styles.selectAllLabel}>
-            Select all ({filteredPlatforms.length})
-          </span>
+function PlatformDialog({ platform, onClose, onSaved }: { platform?: Platform; onClose: () => void; onSaved: () => void }) {
+  const [name, setName] = useState(platform?.name ?? "");
+  const [slug, setSlug] = useState("");
+  const [kind, setKind] = useState(platform?.kind ?? "CONSOLE");
+  const [hasReleases, setHasReleases] = useState(platform?.hasReleases ?? true);
+  const [description, setDescription] = useState(platform?.description ?? "");
+  const [pictureUrl, setPictureUrl] = useState(platform?.consolePictureUrl ?? "");
+  const [createPlatform] = useMutation(CREATE_PLATFORM);
+  const [updatePlatform] = useMutation(UPDATE_PLATFORM);
+
+  const save = async () => {
+    const input = {
+      name: name.trim(),
+      kind,
+      hasReleases,
+      description: description.trim() || null,
+      consolePictureUrl: pictureUrl.trim() || null,
+    };
+    const id = platform
+      ? await catalogWrite(updatePlatform({ variables: { id: platform.id, input } }), "Platform saved.")
+      : await catalogWrite(
+          createPlatform({ variables: { input: { ...input, slug: slug.trim() || null } } }),
+          `Added ${input.name}.`,
+        );
+    if (id) onSaved();
+    return Boolean(id);
+  };
+
+  return (
+    <AdminFormDialog
+      title={platform ? `Edit ${platform.name}` : "Add platform"}
+      submitLabel={platform ? "Save" : "Add platform"}
+      onClose={onClose}
+      onSubmit={save}
+    >
+      <FormField label="Name" htmlFor="platform-name" required>
+        <Input id="platform-name" value={name} required onChange={(event) => setName(event.target.value)} />
+      </FormField>
+      {!platform && (
+        <FormField label="Slug" htmlFor="platform-slug" hint="Made from the name when left empty. It can’t change later.">
+          <Input id="platform-slug" value={slug} onChange={(event) => setSlug(event.target.value)} />
+        </FormField>
+      )}
+      <FormField label="Kind" htmlFor="platform-kind">
+        <CatalogSelectField id="platform-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
+          {Object.entries(PLATFORM_KINDS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </CatalogSelectField>
+      </FormField>
+      <label className="flex items-center gap-3 text-sm text-fg">
+        <Checkbox checked={hasReleases} onCheckedChange={(checked) => setHasReleases(checked)} />
+        Games are released for it
+      </label>
+      <FormField label="Description" htmlFor="platform-description">
+        <Textarea id="platform-description" value={description} onChange={(event) => setDescription(event.target.value)} />
+      </FormField>
+      <FormField label="Picture URL" htmlFor="platform-picture">
+        <Input id="platform-picture" type="url" value={pictureUrl} onChange={(event) => setPictureUrl(event.target.value)} />
+      </FormField>
+    </AdminFormDialog>
+  );
+}
+
+const blockLabel = "mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
+
+function LaunchDates({ platform, onChanged }: { platform: Platform; onChanged: () => void }) {
+  const free = Object.keys(LAUNCH_REGIONS).filter((region) => !platform.launchDates.some((d) => d.region === region));
+  const [region, setRegion] = useState("");
+  const [date, setDate] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [createLaunch] = useMutation(CREATE_PLATFORM_RELEASE);
+  const picked = free.includes(region) ? region : free[0];
+
+  const add = async () => {
+    setBusy(true);
+    const id = await catalogWrite(
+      createLaunch({ variables: { input: { platformId: platform.id, region: picked, date: fromDateInput(date) } } }),
+    );
+    setBusy(false);
+    if (id) {
+      setDate("");
+      onChanged();
+    }
+  };
+
+  return (
+    <section>
+      <h3 className={blockLabel}>Launch dates</h3>
+      {platform.launchDates.length > 0 && (
+        <ul className="divide-y divide-line">
+          {platform.launchDates.map((launch) => (
+            <LaunchDateRow key={launch.id} launch={launch} platformName={platform.name} onChanged={onChanged} />
+          ))}
+        </ul>
+      )}
+      {free.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <FormField label="Region" htmlFor={`launch-region-${platform.id}`} className="min-w-36 flex-1">
+            <CatalogSelectField
+              id={`launch-region-${platform.id}`}
+              value={picked}
+              onChange={(event) => setRegion(event.target.value)}
+            >
+              {free.map((value) => (
+                <option key={value} value={value}>
+                  {LAUNCH_REGIONS[value]}
+                </option>
+              ))}
+            </CatalogSelectField>
+          </FormField>
+          <FormField label="Date" htmlFor={`launch-date-${platform.id}`} className="min-w-36 flex-1">
+            <Input id={`launch-date-${platform.id}`} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          </FormField>
+          <Button variant="secondary" disabled={!date} loading={busy} onClick={add}>
+            Add date
+          </Button>
         </div>
       )}
+    </section>
+  );
+}
 
-      {/* Platforms List */}
-      <div className={styles.itemsGrid}>
-        {filteredPlatforms.map((platform) => (
-          <div
-            key={platform.id}
-            className={`${styles.itemCard} ${
-              selectedIds.has(platform.id) ? styles.selected : ""
-            }`}
-          >
-            <input
-              type="checkbox"
-              className={styles.itemCheckbox}
-              checked={selectedIds.has(platform.id)}
-              onChange={(e) => {
-                const newSet = new Set(selectedIds);
-                if (e.target.checked) newSet.add(platform.id);
-                else newSet.delete(platform.id);
-                setSelectedIds(newSet);
-              }}
-            />
-            <div className="w-8 h-8 flex-shrink-0 bg-[var(--bg-secondary)] rounded flex items-center justify-center overflow-hidden">
-              <AppImage
-                src={platform.consolePictureUrl}
-                alt=""
-                className="w-full h-full object-contain p-1"
-                fallback={<Gamepad2 size={16} className="text-[var(--text-muted)]" />}
-              />
-            </div>
-            <div className={styles.itemInfo}>
-              <span className={styles.itemName}>{platform.name}</span>
-              <span className={styles.itemSlug}>{platform.slug}</span>
-              {platform.description && (
-                <span className={styles.itemMeta}>{platform.description}</span>
-              )}
-            </div>
-            <span className={styles.itemMeta}>
-              {platform.gameCount} {platform.gameCount === 1 ? "game" : "games"}
-            </span>
-            <div className={styles.itemActions}>
-              <button
-                className={styles.actionBtn}
-                onClick={() => openEditModal(platform)}
-                title="Edit"
-              >
-                <Pencil size={14} />
-              </button>
-              <button
-                className={`${styles.actionBtn} ${styles.danger}`}
-                onClick={() => openDeleteConfirm(platform)}
-                title="Delete"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          </div>
-        ))}
-        {filteredPlatforms.length === 0 && !loading && (
-          <p className={styles.emptyState}>
-            {searchQuery
-              ? `No platforms found matching "${searchQuery}"`
-              : "No platforms yet. Click Add Platform to create one."}
-          </p>
-        )}
-      </div>
+function LaunchDateRow({ launch, platformName, onChanged }: { launch: LaunchDate; platformName: string; onChanged: () => void }) {
+  const [date, setDate] = useState(toDateInput(launch.date));
+  const [busy, setBusy] = useState(false);
+  const [updateLaunch] = useMutation(UPDATE_PLATFORM_RELEASE);
+  const [deleteLaunch] = useMutation(DELETE_PLATFORM_RELEASE);
+  const region = LAUNCH_REGIONS[launch.region] ?? launch.region;
 
-      {/* Confirm Delete Dialog */}
-      <AdminConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        onConfirm={handleConfirmDelete}
-        loading={bulkDeleting}
-        title={
-          confirmAction === "bulk"
-            ? `Delete ${selectedIds.size} ${selectedIds.size === 1 ? "platform" : "platforms"}?`
-            : `Delete ${platformToDelete?.name}?`
-        }
-        description={
-          confirmAction === "bulk"
-            ? `The selected ${selectedIds.size === 1 ? "platform" : "platforms"} will be permanently deleted.`
-            : "This platform will be permanently deleted."
-        }
-        confirmLabel="Delete"
+  const run = async (write: () => ReturnType<typeof updateLaunch>) => {
+    setBusy(true);
+    const id = await catalogWrite(write());
+    setBusy(false);
+    if (id) onChanged();
+  };
+
+  return (
+    <li className="flex flex-wrap items-center gap-2 py-2">
+      <label htmlFor={`launch-${launch.id}`} className="min-w-28 flex-1 text-sm text-fg">
+        {region}
+      </label>
+      <Input
+        id={`launch-${launch.id}`}
+        type="date"
+        className="w-40"
+        value={date}
+        onChange={(event) => setDate(event.target.value)}
       />
-    </div>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={!date || date === toDateInput(launch.date) || busy}
+        onClick={() => run(() => updateLaunch({ variables: { id: launch.id, input: { date: fromDateInput(date) } } }))}
+      >
+        Save
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={busy}
+        aria-label={`Delete ${platformName}’s ${region} launch date, ${formatReleaseDate(launch.date)}`}
+        onClick={() => run(() => deleteLaunch({ variables: { id: launch.id } }))}
+      >
+        <Trash2 size={16} />
+      </Button>
+    </li>
+  );
+}
+
+function Compatibility({ platform, platforms, onChanged }: { platform: Platform; platforms: Platform[]; onChanged: () => void }) {
+  const others = platforms.filter((other) => other.id !== platform.id);
+  const [playsId, setPlaysId] = useState("");
+  const [method, setMethod] = useState<keyof typeof PLAY_METHODS>("BACKWARD_COMPATIBLE");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [setCompatibility] = useMutation(SET_COMPATIBILITY);
+
+  // Asking again for a platform and method it already has changes the note
+  const save = async () => {
+    setBusy(true);
+    const id = await catalogWrite(
+      setCompatibility({ variables: { deviceId: platform.id, playsId, method, note: note.trim() || null } }),
+    );
+    setBusy(false);
+    if (id) {
+      setNote("");
+      onChanged();
+    }
+  };
+
+  return (
+    <section>
+      <h3 className={blockLabel}>Plays</h3>
+      {platform.compatibleWith.length > 0 && (
+        <ul className="divide-y divide-line text-sm">
+          {platform.compatibleWith.map((row) => (
+            <li key={`${row.platform.id}-${row.method}`} className="py-2">
+              <span className="text-fg">{row.platform.name}</span>
+              <span className="text-fg-3"> · {capitalized(PLAY_METHODS[row.method])}</span>
+              {row.note && <span className="block text-[13px] text-fg-3">{row.note}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <FormField label="Platform" htmlFor={`plays-${platform.id}`}>
+          <CatalogSelectField id={`plays-${platform.id}`} value={playsId} onChange={(event) => setPlaysId(event.target.value)}>
+            <option value="">Pick a platform</option>
+            {others.map((other) => (
+              <option key={other.id} value={other.id}>
+                {other.name}
+              </option>
+            ))}
+          </CatalogSelectField>
+        </FormField>
+        <FormField label="How" htmlFor={`method-${platform.id}`}>
+          <CatalogSelectField
+            id={`method-${platform.id}`}
+            value={method}
+            onChange={(event) => setMethod(event.target.value as keyof typeof PLAY_METHODS)}
+          >
+            {Object.entries(PLAY_METHODS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {capitalized(label)}
+              </option>
+            ))}
+          </CatalogSelectField>
+        </FormField>
+        <FormField label="Note" htmlFor={`note-${platform.id}`} className="sm:col-span-2">
+          <Input id={`note-${platform.id}`} value={note} onChange={(event) => setNote(event.target.value)} />
+        </FormField>
+      </div>
+      <Button variant="secondary" className="mt-3" disabled={!playsId} loading={busy} onClick={save}>
+        Save compatibility
+      </Button>
+    </section>
   );
 }

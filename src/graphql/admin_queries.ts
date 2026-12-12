@@ -6,34 +6,6 @@ import {
   USER_FRAGMENT,
 } from "./queries";
 
-// Platform Release fragments
-export const PLATFORM_RELEASE_FRAGMENT = gql`
-  fragment PlatformReleaseFields on PlatformRelease {
-    id
-    region
-    releaseDate
-  }
-`;
-
-// Platform fragments
-export const PLATFORM_FRAGMENT = gql`
-  fragment PlatformFields on Platform {
-    id
-    name
-    slug
-    description
-    consolePictureUrl
-    promotionalPictures
-    releases {
-      ...PlatformReleaseFields
-    }
-    gameCount
-    createdAt
-    updatedAt
-  }
-  ${PLATFORM_RELEASE_FRAGMENT}
-`;
-
 // GameVersion fragments
 export const GAME_VERSION_FRAGMENT = gql`
   fragment GameVersionFields on GameVersion {
@@ -138,13 +110,32 @@ export const BUNDLE_FRAGMENT = gql`
 `;
 
 // Queries
+// The platforms page: every platform, with its launch dates and what it plays
 export const GET_PLATFORMS = gql`
-  query GetPlatforms {
+  query AdminPlatforms {
     platforms {
-      ...PlatformFields
+      id
+      name
+      slug
+      kind
+      hasReleases
+      description
+      consolePictureUrl
+      launchDates {
+        id
+        region
+        date
+      }
+      compatibleWith {
+        method
+        note
+        platform {
+          id
+          name
+        }
+      }
     }
   }
-  ${PLATFORM_FRAGMENT}
 `;
 
 export const GET_GAMES_ADMIN = gql`
