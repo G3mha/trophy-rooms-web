@@ -1,234 +1,124 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useState } from "react";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
-import { Copy } from "lucide-react";
-import { GET_PLATFORMS } from "@/graphql/admin_queries";
-import { ADD_PLATFORM_TO_GAME_FAMILY, CLONE_GAME_TO_PLATFORM } from "@/graphql/admin_mutations";
-import { Button } from "@/components";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { GET_ADMIN_GAME } from "@/graphql/admin_queries";
+import { CREATE_RELEASE } from "@/graphql/admin_mutations";
+import { GET_CATALOG_PLATFORMS } from "@/graphql/queries";
+import { CatalogSelectField } from "@/components/CatalogFilterPanel";
+import { Skeleton } from "@/components/Skeleton";
 import { FormField } from "@/components/ui/form-field";
 import { PlatformPicker } from "@/components/ui/platform-picker";
-import { Checkbox } from "@/components/ui/checkbox";
+import { catalogWrite } from "@/lib/mutation-utils";
+import { AdminFormDialog } from "./admin-form-dialog";
+
+interface Edition {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  releases: { platform: { id: string } }[];
+}
 
 interface GameCloneModalProps {
-  gameFamilyId: string;
+  gameId: string;
   gameTitle: string;
-  /** Source game ID for clone with trophies (required if copyAchievements is used) */
-  gameId?: string;
-  /** Current platform ID to exclude from selection */
-  currentPlatformId?: string;
+  /** The edition the new releases join; the game's default edition when left out */
+  editionId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called after successful clone, useful for refetching lists */
   onSuccess?: () => void;
 }
 
-export function GameCloneModal({
-  gameFamilyId,
-  gameTitle,
-  gameId,
-  currentPlatformId,
-  open,
-  onOpenChange,
-  onSuccess,
-}: GameCloneModalProps) {
-  const [targetPlatformIds, setTargetPlatformIds] = useState<Set<string>>(new Set());
-  const [copyAchievements, setCopyAchievements] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+/** Adds releases of a game on more platforms. A trophy list covers them once it links them. */
+export function GameCloneModal({ gameId, gameTitle, editionId, open, onOpenChange, onSuccess }: GameCloneModalProps) {
+  const client = useApolloClient();
+  const { data } = useQuery<{ game: { editions: Edition[] } | null }>(GET_ADMIN_GAME, {
+    variables: { id: gameId },
+    skip: !open,
+  });
+  const { data: platformsData } = useQuery<{ platforms: { id: string; name: string; hasReleases: boolean }[] }>(
+    GET_CATALOG_PLATFORMS,
+    { skip: !open },
+  );
+  const [picked, setPicked] = useState(editionId);
+  const [platformIds, setPlatformIds] = useState<Set<string>>(new Set());
+  const [createRelease] = useMutation(CREATE_RELEASE);
+  if (!open) return null;
 
-  const { data: platformsData } = useQuery(GET_PLATFORMS);
-  const platforms = useMemo(() => platformsData?.platforms || [], [platformsData]);
-
-  const [addPlatform, { loading: adding }] = useMutation(ADD_PLATFORM_TO_GAME_FAMILY);
-  const [cloneGame, { loading: cloning }] = useMutation(CLONE_GAME_TO_PLATFORM);
-
-  const handleAddPlatforms = async () => {
-    if (targetPlatformIds.size === 0) {
-      setError("Select at least one target platform.");
-      return;
-    }
-
-    if (currentPlatformId && targetPlatformIds.has(currentPlatformId)) {
-      setError("Cannot add the current platform.");
-      return;
-    }
-
-    // Clone with trophies requires gameId and single platform selection
-    if (copyAchievements) {
-      if (!gameId) {
-        setError("Cannot copy trophies without source game ID.");
-        return;
-      }
-      if (targetPlatformIds.size > 1) {
-        setError("Select only one platform when copying trophies.");
-        return;
-      }
-    }
-
-    setError(null);
-
-    try {
-      let successCount = 0;
-
-      for (const platformId of targetPlatformIds) {
-        if (copyAchievements && gameId) {
-          // Use cloneGameToPlatform for trophy copying
-          const { data } = await cloneGame({
-            variables: {
-              gameId,
-              targetPlatformId: platformId,
-              copyAchievementSets: true,
-            },
-          });
-
-          if (data?.cloneGameToPlatform?.success) {
-            successCount++;
-          }
-        } else {
-          // Use addPlatformToGameFamily for simple platform addition
-          const { data } = await addPlatform({
-            variables: {
-              gameFamilyId,
-              platformId,
-            },
-          });
-
-          if (data?.addPlatformToGameFamily?.success) {
-            successCount++;
-          }
-        }
-      }
-
-      onOpenChange(false);
-      resetForm();
-
-      if (successCount === 0) {
-        toast.error("Failed to add platforms.");
-      } else if (copyAchievements) {
-        toast.success(`Cloned ${gameTitle} with trophy lists.`);
-      } else if (successCount === 1) {
-        toast.success(`Added ${gameTitle} to 1 platform.`);
-      } else {
-        toast.success(`Added ${gameTitle} to ${successCount} platforms.`);
-      }
-
-      onSuccess?.();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to add platforms.");
-    }
-  };
-
-  const resetForm = () => {
-    setTargetPlatformIds(new Set());
-    setCopyAchievements(false);
-    setError(null);
-  };
-
-  const handleClose = () => {
+  const editions = data?.game?.editions;
+  const edition = editions?.find((e) => e.id === picked) ?? editions?.find((e) => e.isDefault);
+  // An edition has one release per platform
+  const taken = edition?.releases.map((release) => release.platform.id) ?? [];
+  const platforms = (platformsData?.platforms ?? []).filter((platform) => platform.hasReleases);
+  const close = () => {
+    setPlatformIds(new Set());
     onOpenChange(false);
-    resetForm();
   };
 
-  const togglePlatform = (id: string) => {
-    setTargetPlatformIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
+  const save = async () => {
+    const made: string[] = [];
+    for (const platformId of platformIds) {
+      if (await catalogWrite(createRelease({ variables: { input: { editionId: edition!.id, platformId } } }))) {
+        made.push(platformId);
       }
-      return next;
-    });
-    setError(null);
+    }
+    if (made.length === 0) return false;
+    toast.success(`Added ${made.length} ${made.length === 1 ? "release" : "releases"} of ${gameTitle}.`);
+    // What's left picked is what failed, so trying again doesn't repeat the rest
+    setPlatformIds((current) => new Set([...current].filter((platformId) => !made.includes(platformId))));
+    await client.refetchQueries({ include: "active" }).catch(() => {});
+    onSuccess?.();
+    return made.length === platformIds.size;
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[460px]">
-        <DialogHeader>
-          <DialogTitle>Add to Platforms</DialogTitle>
-          <DialogDescription>
-            Add &quot;{gameTitle}&quot; to additional platforms.
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogBody className="flex flex-col gap-5 py-2">
-          <FormField
-            label="Target Platform"
-            required
-            hint={copyAchievements
-              ? "Select one platform to clone this game to."
-              : "Select platforms to add this game to."
-            }
-            error={error ?? undefined}
-          >
+    <AdminFormDialog
+      title={`Add releases of ${gameTitle}`}
+      submitLabel="Add releases"
+      submitDisabled={!edition || platformIds.size === 0}
+      onClose={close}
+      onSubmit={save}
+    >
+      {!editions ? (
+        <Skeleton className="h-48 w-full" />
+      ) : (
+        <>
+          {editions.length > 1 && (
+            <FormField label="Edition" htmlFor="release-edition">
+              <CatalogSelectField
+                id="release-edition"
+                value={edition?.id}
+                onChange={(event) => {
+                  setPicked(event.target.value);
+                  setPlatformIds(new Set());
+                }}
+              >
+                {editions.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </CatalogSelectField>
+            </FormField>
+          )}
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium text-fg">Platforms</legend>
             <PlatformPicker
               platforms={platforms}
-              selectedIds={targetPlatformIds}
-              onToggle={togglePlatform}
-              excludeIds={currentPlatformId ? [currentPlatformId] : []}
-              grouped
-              maxHeight="200px"
+              excludeIds={taken}
+              selectedIds={platformIds}
+              onToggle={(platformId) =>
+                setPlatformIds((current) => {
+                  const next = new Set(current);
+                  if (!next.delete(platformId)) next.add(platformId);
+                  return next;
+                })
+              }
             />
-          </FormField>
-
-          {gameId && (
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]">
-              <Checkbox
-                id="copyAchievements"
-                checked={copyAchievements}
-                onCheckedChange={(checked) => {
-                  setCopyAchievements(checked === true);
-                  // Clear extra selections when enabling copy mode
-                  if (checked && targetPlatformIds.size > 1) {
-                    const first = Array.from(targetPlatformIds)[0];
-                    setTargetPlatformIds(new Set(first ? [first] : []));
-                  }
-                }}
-              />
-              <div className="flex flex-col gap-0.5">
-                <label
-                  htmlFor="copyAchievements"
-                  className="text-sm font-medium text-[var(--text-primary)] cursor-pointer"
-                >
-                  Copy trophy lists
-                </label>
-                <span className="text-xs text-[var(--text-muted)]">
-                  Clone all trophy lists and trophies to the new platform
-                </span>
-              </div>
-            </div>
-          )}
-        </DialogBody>
-
-        <DialogFooter>
-          <Button variant="secondary" onClick={handleClose}>
-            Cancel
-          </Button>
-          <Button onClick={handleAddPlatforms} loading={adding || cloning}>
-            {copyAchievements ? (
-              <>
-                <Copy size={14} />
-                Clone with Trophies
-              </>
-            ) : targetPlatformIds.size > 0 ? (
-              `Add to ${targetPlatformIds.size} Platform${targetPlatformIds.size > 1 ? "s" : ""}`
-            ) : (
-              "Add Platform"
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </fieldset>
+        </>
+      )}
+    </AdminFormDialog>
   );
 }

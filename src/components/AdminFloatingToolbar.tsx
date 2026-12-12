@@ -75,7 +75,7 @@ export function AdminFloatingToolbar() {
   const handleViewInAdmin = () => {
     switch (currentEntity.type) {
       case "game":
-        router.push(`/admin/games?search=${encodeURIComponent(currentEntity.title)}`);
+        router.push(`/admin/games?game=${encodeURIComponent(currentEntity.id)}`);
         break;
       case "bundle":
         router.push(`/admin/bundles?search=${encodeURIComponent(currentEntity.title)}`);
@@ -215,12 +215,10 @@ export function AdminFloatingToolbar() {
             open={isEditModalOpen}
             onOpenChange={setIsEditModalOpen}
             onSuccess={() => router.refresh()}
-            enableMultiPlatformCreation
           />
           <GameCloneModal
-            gameFamilyId={currentEntity.gameFamilyId || currentEntity.id}
+            gameId={currentEntity.id}
             gameTitle={currentEntity.title}
-            currentPlatformId={currentEntity.platformId}
             open={isCloneModalOpen}
             onOpenChange={setIsCloneModalOpen}
             onSuccess={() => router.refresh()}

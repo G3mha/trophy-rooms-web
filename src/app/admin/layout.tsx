@@ -29,7 +29,6 @@ const adminLinks = [
     links: [
       { href: "/admin/platforms", label: "Platforms", icon: Gamepad },
       { href: "/admin/games", label: "Games", icon: Layers },
-      { href: "/admin/game-versions", label: "Game versions", icon: Layers },
       { href: "/admin/trophy-lists", label: "Trophy lists", icon: Trophy },
       { href: "/admin/trophies", label: "Trophies", icon: Star },
       { href: "/admin/dlcs", label: "DLCs and expansions", icon: Puzzle },

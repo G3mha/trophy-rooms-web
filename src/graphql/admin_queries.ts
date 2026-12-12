@@ -1,46 +1,9 @@
 import { gql } from "@apollo/client";
 import {
-  GAME_FRAGMENT,
   ACHIEVEMENT_SET_FRAGMENT,
   ACHIEVEMENT_FRAGMENT,
   USER_FRAGMENT,
 } from "./queries";
-
-// GameVersion fragments
-export const GAME_VERSION_FRAGMENT = gql`
-  fragment GameVersionFields on GameVersion {
-    id
-    name
-    slug
-    description
-    coverUrl
-    effectiveCoverUrl
-    releaseDate
-    isDefault
-    digitalOnly
-    gameIds
-    gameCount
-    games {
-      id
-      title
-      platform {
-        id
-        name
-        slug
-      }
-    }
-    dlcs {
-      id
-      name
-      slug
-      type
-    }
-    dlcCount
-    achievementSetCount
-    createdAt
-    updatedAt
-  }
-`;
 
 // DLC fragments
 export const DLC_FRAGMENT = gql`
@@ -138,13 +101,24 @@ export const GET_PLATFORMS = gql`
   }
 `;
 
+// The games table, a page at a time: A to Z, or by relevance to a search
 export const GET_GAMES_ADMIN = gql`
-  query GetGamesAdmin($first: Int, $after: String, $orderBy: GameOrderBy, $search: String) {
-    games(first: $first, after: $after, orderBy: $orderBy, filter: { search: $search }) {
+  query AdminGames($search: String, $orderBy: GameOrderBy, $first: Int = 30, $after: String) {
+    games(search: $search, orderBy: $orderBy, first: $first, after: $after) {
       edges {
-        cursor
         node {
-          ...GameFields
+          id
+          slug
+          title
+          type
+          coverUrl
+          releases {
+            id
+            platform {
+              id
+              name
+            }
+          }
         }
       }
       pageInfo {
@@ -154,30 +128,90 @@ export const GET_GAMES_ADMIN = gql`
       totalCount
     }
   }
-  ${GAME_FRAGMENT}
 `;
 
-// Admin Games query with offset-based pagination (like iOS)
-export const GET_ADMIN_GAMES = gql`
-  query GetAdminGames($page: Int, $pageSize: Int, $search: String) {
-    adminGames(page: $page, pageSize: $pageSize, search: $search) {
-      items {
+// One game as admin edits it: details, editions with their releases and
+// dates, DLC and relations. The DLC, trophy list and game forms read it too.
+export const GET_ADMIN_GAME = gql`
+  query AdminGame($id: ID!) {
+    game(id: $id) {
+      id
+      slug
+      title
+      type
+      description
+      coverUrl
+      developer
+      publisher
+      genre
+      firstReleaseDate
+      editions {
         id
-        gameFamilyId
-        title
+        name
+        description
+        isDefault
+        includedDlcs {
+          id
+        }
+        releases {
+          id
+          coverUrl
+          description
+          platform {
+            id
+            name
+          }
+          releaseDates {
+            region
+            date
+          }
+        }
+      }
+      dlcs {
+        id
+        name
+        slug
+        type
         description
         coverUrl
-        type
-        baseGameFamilyIds
-        platformId
-        platformName
-        platformSlug
-        achievementSetCount
+        releases {
+          id
+        }
       }
-      totalCount
-      page
-      pageSize
-      totalPages
+      relations {
+        id
+        kind
+        fromGame {
+          id
+          title
+        }
+        toGame {
+          id
+          title
+        }
+      }
+    }
+  }
+`;
+
+// The admin game picker: games by relevance to the typed title
+export const GET_ADMIN_GAME_SEARCH = gql`
+  query AdminGameSearch($search: String!) {
+    games(search: $search, first: 8) {
+      edges {
+        node {
+          id
+          title
+          coverUrl
+          releases {
+            id
+            platform {
+              id
+              name
+            }
+          }
+        }
+      }
     }
   }
 `;
@@ -255,15 +289,6 @@ export const GET_USERS_ADMIN = gql`
     }
   }
   ${USER_FRAGMENT}
-`;
-
-export const GET_GAME_VERSIONS = gql`
-  query GetGameVersions($gameFamilyId: ID) {
-    gameVersions(gameFamilyId: $gameFamilyId) {
-      ...GameVersionFields
-    }
-  }
-  ${GAME_VERSION_FRAGMENT}
 `;
 
 // DLC queries

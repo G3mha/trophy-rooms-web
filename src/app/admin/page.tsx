@@ -27,7 +27,6 @@ export default function AdminDashboardPage() {
   const areas = [
     { label: "Platforms", href: "/admin/platforms", icon: Gamepad, count: platformsData?.platforms?.length || 0, loading: platformsLoading },
     { label: "Games", href: "/admin/games", icon: Layers, count: gamesData?.games?.totalCount || 0, loading: gamesLoading },
-    { label: "Game versions", href: "/admin/game-versions", icon: Layers },
     { label: "Trophy lists", href: "/admin/trophy-lists", icon: Trophy, count: setsData?.achievementSets?.length || 0, loading: setsLoading },
     { label: "Trophies", href: "/admin/trophies", icon: Star },
     { label: "DLCs and expansions", href: "/admin/dlcs", icon: Puzzle },

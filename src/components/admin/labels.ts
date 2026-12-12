@@ -45,9 +45,10 @@ export const LAUNCH_REGIONS: Record<string, string> = {
   OTHER: "Other region",
 };
 
+// As they read after "This game is"
 export const RELATION_KINDS: Record<string, string> = {
-  REMAKE_OF: "Remake of",
-  BASED_ON: "Based on",
+  REMAKE_OF: "a remake of",
+  BASED_ON: "based on",
 };
 
 // Catalog dates are UTC midnight, so a date input reads and writes the UTC day

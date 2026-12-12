@@ -1,7 +1,6 @@
 import { gql } from "@apollo/client";
-import { GAME_VERSION_FRAGMENT, DLC_FRAGMENT, BUNDLE_FRAGMENT } from "./admin_queries";
+import { DLC_FRAGMENT, BUNDLE_FRAGMENT } from "./admin_queries";
 import {
-  GAME_FRAGMENT,
   ACHIEVEMENT_SET_FRAGMENT,
   ACHIEVEMENT_FRAGMENT,
   USER_FRAGMENT,
@@ -84,49 +83,100 @@ export const SET_COMPATIBILITY = gql`
 export const CREATE_GAME = gql`
   mutation CreateGame($input: CreateGameInput!) {
     createGame(input: $input) {
-      success
-      game {
-        ...GameFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${GAME_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const UPDATE_GAME = gql`
   mutation UpdateGame($id: ID!, $input: UpdateGameInput!) {
     updateGame(id: $id, input: $input) {
-      success
-      game {
-        ...GameFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${GAME_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const DELETE_GAME = gql`
   mutation DeleteGame($id: ID!) {
     deleteGame(id: $id) {
-      success
-      deletedId
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
+  ${CATALOG_RESULT}
+`;
+
+export const RELATE_GAMES = gql`
+  mutation RelateGames($from: ID!, $kind: GameRelationKind!, $to: ID!) {
+    relateGames(from: $from, kind: $kind, to: $to) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const CREATE_EDITION = gql`
+  mutation CreateEdition($input: CreateEditionInput!) {
+    createEdition(input: $input) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const UPDATE_EDITION = gql`
+  mutation UpdateEdition($id: ID!, $input: UpdateEditionInput!) {
+    updateEdition(id: $id, input: $input) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const DELETE_EDITION = gql`
+  mutation DeleteEdition($id: ID!) {
+    deleteEdition(id: $id) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const CREATE_RELEASE = gql`
+  mutation CreateRelease($input: CreateReleaseInput!) {
+    createRelease(input: $input) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const UPDATE_RELEASE = gql`
+  mutation UpdateRelease($id: ID!, $input: UpdateReleaseInput!) {
+    updateRelease(id: $id, input: $input) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const SET_RELEASE_DATE = gql`
+  mutation SetReleaseDate($releaseId: ID!, $region: Region!, $date: DateTime!) {
+    setReleaseDate(releaseId: $releaseId, region: $region, date: $date) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
+`;
+
+export const DELETE_RELEASE = gql`
+  mutation DeleteRelease($id: ID!) {
+    deleteRelease(id: $id) {
+      ...CatalogResult
+    }
+  }
+  ${CATALOG_RESULT}
 `;
 
 export const CREATE_ACHIEVEMENT_SET = gql`
@@ -278,59 +328,6 @@ export const BULK_CREATE_ACHIEVEMENTS = gql`
   }
 `;
 
-export const BULK_DELETE_GAMES = gql`
-  mutation BulkDeleteGames($ids: [ID!]!) {
-    bulkDeleteGames(ids: $ids) {
-      success
-      deletedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const CLONE_GAME_TO_PLATFORM = gql`
-  mutation CloneGameToPlatform($gameId: ID!, $targetPlatformId: ID!, $copyAchievementSets: Boolean) {
-    cloneGameToPlatform(gameId: $gameId, targetPlatformId: $targetPlatformId, copyAchievementSets: $copyAchievementSets) {
-      success
-      game {
-        id
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const ADD_PLATFORM_TO_GAME_FAMILY = gql`
-  mutation AddPlatformToGameFamily($gameFamilyId: ID!, $platformId: ID!) {
-    addPlatformToGameFamily(
-      input: { gameFamilyId: $gameFamilyId, platformId: $platformId }
-    ) {
-      success
-      game {
-        id
-        title
-        platform {
-          id
-          name
-        }
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
 export const BULK_DELETE_ACHIEVEMENT_SETS = gql`
   mutation BulkDeleteAchievementSets($ids: [ID!]!) {
     bulkDeleteAchievementSets(ids: $ids) {
@@ -348,86 +345,6 @@ export const BULK_DELETE_ACHIEVEMENT_SETS = gql`
 export const BULK_DELETE_ACHIEVEMENTS = gql`
   mutation BulkDeleteAchievements($ids: [ID!]!) {
     bulkDeleteAchievements(ids: $ids) {
-      success
-      deletedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-// Game Version mutations
-export const CREATE_GAME_VERSION = gql`
-  mutation CreateGameVersion($input: CreateGameVersionInput!) {
-    createGameVersion(input: $input) {
-      success
-      gameVersion {
-        ...GameVersionFields
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-  ${GAME_VERSION_FRAGMENT}
-`;
-
-export const UPDATE_GAME_VERSION = gql`
-  mutation UpdateGameVersion($id: ID!, $input: UpdateGameVersionInput!) {
-    updateGameVersion(id: $id, input: $input) {
-      success
-      gameVersion {
-        ...GameVersionFields
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-  ${GAME_VERSION_FRAGMENT}
-`;
-
-export const DELETE_GAME_VERSION = gql`
-  mutation DeleteGameVersion($id: ID!) {
-    deleteGameVersion(id: $id) {
-      success
-      deletedId
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const SET_DEFAULT_VERSION = gql`
-  mutation SetDefaultVersion($id: ID!) {
-    setDefaultVersion(id: $id) {
-      success
-      gameVersion {
-        ...GameVersionFields
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-  ${GAME_VERSION_FRAGMENT}
-`;
-
-export const BULK_DELETE_GAME_VERSIONS = gql`
-  mutation BulkDeleteGameVersions($ids: [ID!]!) {
-    bulkDeleteGameVersions(ids: $ids) {
       success
       deletedCount
       error {

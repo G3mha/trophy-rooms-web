@@ -13,12 +13,14 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 export function AdminFormDialog({
   title,
   submitLabel = "Save",
+  submitDisabled = false,
   onClose,
   onSubmit,
   children,
 }: {
   title: string;
   submitLabel?: string;
+  submitDisabled?: boolean;
   onClose: () => void;
   onSubmit: () => Promise<boolean>;
   children: React.ReactNode;
@@ -44,7 +46,7 @@ export function AdminFormDialog({
             <Button type="button" variant="secondary" disabled={busy} onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" loading={busy}>
+            <Button type="submit" loading={busy} disabled={submitDisabled}>
               {submitLabel}
             </Button>
           </DialogFooter>
