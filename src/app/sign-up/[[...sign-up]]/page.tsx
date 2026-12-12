@@ -8,13 +8,14 @@ import {
   AuthDivider,
   GoogleButton,
   AppleButton,
+  SteamButton,
   EmailForm,
   VerificationCodeInput,
 } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type SignUpStep = "form" | "verification";
-type OAuthProvider = "google" | "apple";
+type OAuthProvider = "google" | "apple" | "custom:steam";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -91,7 +92,8 @@ export default function SignUpPage() {
     setError(undefined);
 
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider,
+      // supabase-js types don't list custom providers
+      provider: provider as "google",
       options: {
         redirectTo: `${window.location.origin}/sso-callback`,
       },
@@ -173,6 +175,11 @@ export default function SignUpPage() {
         onClick={() => handleOAuthSignUp("apple")}
         loading={oauthLoading === "apple"}
         label="Continue with Apple"
+      />
+      <SteamButton
+        onClick={() => handleOAuthSignUp("custom:steam")}
+        loading={oauthLoading === "custom:steam"}
+        label="Continue with Steam"
       />
       <AuthDivider />
       <EmailForm

@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AuthCard, AuthDivider, GoogleButton, AppleButton, EmailForm } from "@/components/auth";
+import { AuthCard, AuthDivider, GoogleButton, AppleButton, SteamButton, EmailForm } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type OAuthProvider = "google" | "apple";
+type OAuthProvider = "google" | "apple" | "custom:steam";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -42,7 +42,8 @@ export default function SignInPage() {
     setError(undefined);
 
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider,
+      // supabase-js types don't list custom providers
+      provider: provider as "google",
       options: {
         redirectTo: `${window.location.origin}/sso-callback`,
       },
@@ -72,6 +73,11 @@ export default function SignInPage() {
         onClick={() => handleOAuthSignIn("apple")}
         loading={oauthLoading === "apple"}
         label="Continue with Apple"
+      />
+      <SteamButton
+        onClick={() => handleOAuthSignIn("custom:steam")}
+        loading={oauthLoading === "custom:steam"}
+        label="Continue with Steam"
       />
       <AuthDivider />
       <EmailForm
