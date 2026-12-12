@@ -3,44 +3,26 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
-import { Gamepad2, Trophy, Inbox } from "lucide-react";
+import { Gamepad2, Trophy, Inbox, Play } from "lucide-react";
 import {
   GET_ACTIVITY_FEED,
   GET_ME,
+  GET_RECENT_RUN_ACTIVITY,
   GET_RECENT_TROPHY_ACTIVITY,
 } from "@/graphql/queries";
 import {
   PageSkeleton,
   ActivityFeedEntry,
+  Button,
   CatalogHero,
   EmptyState,
   FilterTabs,
   PageShell,
+  QueryState,
 } from "@/components";
+import type { ActivityEntry } from "@/components/ActivityFeedEntry";
 
-type ActivityFilter = "all" | "trophies";
-
-interface ActivityEntry {
-  id: string;
-  type: "achievement" | "trophy";
-  userId: string;
-  userName: string | null;
-  achievementId?: string;
-  achievementTitle?: string;
-  achievementTier?: "BRONZE" | "SILVER" | "GOLD" | "PLATINUM";
-  gameFamilyId: string;
-  gameTitle: string;
-  earnedAt: string;
-}
-
-interface TrophyEntry {
-  id: string;
-  userId: string;
-  userName: string | null;
-  gameFamilyId: string;
-  gameTitle: string;
-  earnedAt: string;
-}
+type ActivityFilter = "all" | "platinums" | "runs";
 
 export default function ActivityPage() {
   const [filter, setFilter] = useState<ActivityFilter>("all");
@@ -48,38 +30,31 @@ export default function ActivityPage() {
   // Feed entries carry the database user id, so match against me.id
   const { data: meData } = useQuery(GET_ME, { skip: !isSignedIn });
 
-  const { data: allData, loading: allLoading } = useQuery(GET_ACTIVITY_FEED, {
+  // So "Try again" shows the skeleton while it retries
+  const options = { notifyOnNetworkStatusChange: true };
+  const all = useQuery<{ activityFeed: ActivityEntry[] }>(GET_ACTIVITY_FEED, {
+    ...options,
     variables: { limit: 50 },
     skip: filter !== "all",
   });
+  const platinums = useQuery<{ recentTrophyActivity: ActivityEntry[] }>(GET_RECENT_TROPHY_ACTIVITY, {
+    ...options,
+    variables: { limit: 30 },
+    skip: filter !== "platinums",
+  });
+  const runs = useQuery<{ recentRunActivity: ActivityEntry[] }>(GET_RECENT_RUN_ACTIVITY, {
+    ...options,
+    variables: { limit: 30 },
+    skip: filter !== "runs",
+  });
 
-  const { data: trophyData, loading: trophyLoading } = useQuery(
-    GET_RECENT_TROPHY_ACTIVITY,
-    {
-      variables: { limit: 30 },
-      skip: filter !== "trophies",
-    }
-  );
-
-  const loading = filter === "all" ? allLoading : trophyLoading;
-
-  const getActivityData = (): ActivityEntry[] => {
-    if (filter === "all") {
-      return allData?.activityFeed || [];
-    }
-
-    return (trophyData?.recentTrophyActivity || []).map((t: TrophyEntry) => ({
-      id: `trophy-${t.id}`,
-      type: "trophy" as const,
-      userId: t.userId,
-      userName: t.userName,
-      gameFamilyId: t.gameFamilyId,
-      gameTitle: t.gameTitle,
-      earnedAt: t.earnedAt,
-    }));
-  };
-
-  const activityData = getActivityData();
+  const shown = { all, platinums, runs }[filter];
+  const entries =
+    filter === "all"
+      ? all.data?.activityFeed
+      : filter === "platinums"
+        ? platinums.data?.recentTrophyActivity
+        : runs.data?.recentRunActivity;
   const currentUserId = meData?.me?.id;
 
   return (
@@ -93,38 +68,36 @@ export default function ActivityPage() {
         onChange={setFilter}
         tabs={[
           { label: "All activity", value: "all", icon: Gamepad2 },
-          { label: "Platinums only", value: "trophies", icon: Trophy },
+          { label: "Platinums only", value: "platinums", icon: Trophy },
+          { label: "Runs only", value: "runs", icon: Play },
         ]}
       />
 
-      {loading ? (
-        <PageSkeleton variant="rows" label="Loading activity" header={false} />
-      ) : activityData.length === 0 ? (
-        <EmptyState
-          icon={<Inbox />}
-          title="No activity yet"
-          description="Be the first to earn a trophy."
-        />
-      ) : (
+      <QueryState
+        isLoading={shown.loading && !entries}
+        skeleton={<PageSkeleton variant="rows" label="Loading activity" header={false} />}
+        error={shown.error}
+        errorTitle="Couldn’t load the activity"
+        errorAction={
+          <Button variant="secondary" onClick={() => shown.refetch()}>
+            Try again
+          </Button>
+        }
+        isEmpty={!entries?.length}
+        emptyState={
+          <EmptyState
+            icon={<Inbox />}
+            title="No activity yet"
+            description={filter === "runs" ? "Be the first to start playing a game." : "Be the first to earn a trophy."}
+          />
+        }
+      >
         <ul className="divide-y divide-line">
-          {activityData.map((entry) => (
-            <ActivityFeedEntry
-              key={entry.id}
-              id={entry.id}
-              type={entry.type}
-              userId={entry.userId}
-              userName={entry.userName}
-              achievementId={entry.achievementId}
-              achievementTitle={entry.achievementTitle}
-              achievementTier={entry.achievementTier}
-              gameId={entry.gameFamilyId}
-              gameTitle={entry.gameTitle}
-              earnedAt={entry.earnedAt}
-              highlight={entry.userId === currentUserId}
-            />
+          {entries?.map((entry) => (
+            <ActivityFeedEntry key={entry.id} entry={entry} highlight={entry.userId === currentUserId} />
           ))}
         </ul>
-      )}
+      </QueryState>
     </PageShell>
   );
 }

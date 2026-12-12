@@ -1031,36 +1031,47 @@ export const GET_FASTEST_COMPLETIONS = gql`
   }
 `;
 
-// Activity feed queries
+// Activity feed queries. An entry is a run's status change or an earned
+// Platinum; every feed selects the same fields, so their shared entries agree.
+export const ACTIVITY_ENTRY_FIELDS = gql`
+  fragment ActivityEntryFields on ActivityEntry {
+    id
+    type
+    userId
+    userName
+    gameSlug
+    gameTitle
+    releaseId
+    runStatus
+    happenedAt
+  }
+`;
+
 export const GET_ACTIVITY_FEED = gql`
   query GetActivityFeed($limit: Int) {
     activityFeed(limit: $limit) {
-      id
-      type
-      userId
-      userName
-      achievementId
-      achievementTitle
-      achievementTier
-      gameFamilyId
-      gameTitle
-      earnedAt
+      ...ActivityEntryFields
     }
   }
+  ${ACTIVITY_ENTRY_FIELDS}
 `;
 
 export const GET_RECENT_TROPHY_ACTIVITY = gql`
   query GetRecentTrophyActivity($limit: Int) {
     recentTrophyActivity(limit: $limit) {
-      id
-      userId
-      userName
-      gameSlug
-      gameTitle
-      releaseId
-      happenedAt
+      ...ActivityEntryFields
     }
   }
+  ${ACTIVITY_ENTRY_FIELDS}
+`;
+
+export const GET_RECENT_RUN_ACTIVITY = gql`
+  query GetRecentRunActivity($limit: Int) {
+    recentRunActivity(limit: $limit) {
+      ...ActivityEntryFields
+    }
+  }
+  ${ACTIVITY_ENTRY_FIELDS}
 `;
 
 // Game progress queries
