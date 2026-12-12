@@ -67,7 +67,7 @@ export default function PublicBuylistPage({
         <EmptyState
           icon={<User size={48} />}
           title="User not found"
-          description="This user doesn't exist or their profile is not available."
+          description="This user doesn’t exist or their profile is not available."
           action={<Button href="/games">Browse games</Button>}
         />
       </PageShell>
@@ -118,7 +118,7 @@ export default function PublicBuylistPage({
         <EmptyState
           icon={<ShoppingCart size={48} />}
           title="Buylist is empty"
-          description="This user hasn't added any items to their buylist yet."
+          description="This user hasn’t added any items to their buylist yet."
         />
       )}
     </PageShell>

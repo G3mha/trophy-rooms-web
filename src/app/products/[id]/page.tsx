@@ -107,7 +107,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
           <EmptyState
             icon={<Package size={48} />}
             title="Product not found"
-            description="This product doesn't exist or has been merged into another."
+            description="This product doesn’t exist or has been merged into another."
             action={<Button href="/products">Browse products</Button>}
           />
         }

@@ -60,7 +60,7 @@ export default function SignInPage() {
       title="Sign in"
       footer={
         <p>
-          Don&apos;t have an account? <Link href="/sign-up">Sign up</Link>
+          Don’t have an account? <Link href="/sign-up">Sign up</Link>
         </p>
       }
     >

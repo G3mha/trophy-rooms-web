@@ -13,7 +13,7 @@ export default function Accessibility() {
         <section>
           <h2>Our approach</h2>
           <p>
-            Trophy Rooms is built with SwiftUI and uses the system&apos;s own
+            Trophy Rooms is built with SwiftUI and uses the system’s own
             accessibility features rather than working around them. This page lists what
             the app supports today and, just as importantly, what it does not yet. We
             would rather name a gap than claim support we have not verified.
@@ -25,7 +25,7 @@ export default function Accessibility() {
 
           <p>
             <strong>VoiceOver.</strong> Every control is reachable and named. Game
-            covers announce the game&apos;s title along with its status, region and
+            covers announce the game’s title along with its status, region and
             condition, so the browsing grid is usable without seeing the artwork.
             Controls that toggle something report whether they are on. Progress bars
             announce their percentage. Decorative artwork is hidden from VoiceOver
@@ -74,10 +74,10 @@ export default function Accessibility() {
         <section>
           <h2>Known gaps</h2>
           <p>
-            <strong>Labels on cover art.</strong> The small badges drawn over a game&apos;s
+            <strong>Labels on cover art.</strong> The small badges drawn over a game’s
             cover, such as status, region and condition, scale with your text size but stop at a
             ceiling, because the artwork underneath is a fixed size and they would
-            otherwise cover it. Everything they show is also on the game&apos;s own screen
+            otherwise cover it. Everything they show is also on the game’s own screen
             at full size, and VoiceOver reads all of it aloud.
           </p>
           <p>

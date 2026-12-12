@@ -14,7 +14,7 @@ export default function NotFound() {
       <EmptyState
         icon={<SearchX size={48} />}
         title="Page not found"
-        description="This page doesn't exist or has been moved."
+        description="This page doesn’t exist or has been moved."
         action={<Button href="/">Back to home</Button>}
       />
     </PageShell>

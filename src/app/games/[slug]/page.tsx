@@ -125,7 +125,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
         <EmptyState
           icon={<Gamepad2 size={48} />}
           title="Game not found"
-          description="This game doesn't exist or has been removed."
+          description="This game doesn’t exist or has been removed."
           action={<Button href="/games">Back to games</Button>}
         />
       }

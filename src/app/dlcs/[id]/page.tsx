@@ -185,7 +185,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
           <EmptyState
             icon={<Puzzle size={48} />}
             title="DLC not found"
-            description="This DLC doesn't exist or has been removed."
+            description="This DLC doesn’t exist or has been removed."
             action={<Button href="/games">Browse games</Button>}
           />
         }
@@ -273,7 +273,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
                           key={set.id}
                           title={set.title}
                           // A DLC's list gates the trophy only on a release whose Edition includes the DLC
-                          note={gatingIds.has(set.id) ? undefined : "Doesn't count toward the trophy"}
+                          note={gatingIds.has(set.id) ? undefined : "Doesn’t count toward the trophy"}
                           achievements={set.achievements.map(withTicks)}
                           filter={filter}
                           isSignedIn={ticking}

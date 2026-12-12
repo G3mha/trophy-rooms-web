@@ -128,7 +128,7 @@ export default function PublicProfilePage({
         <EmptyState
           icon={<User size={48} />}
           title="User not found"
-          description="This user doesn't exist or their profile is not available."
+          description="This user doesn’t exist or their profile is not available."
           action={<Button href="/games">Browse games</Button>}
         />
       </PageShell>
@@ -178,7 +178,7 @@ export default function PublicProfilePage({
       <AdminConfirmDialog
         open={confirmingBlock}
         title={`Block ${getDisplayName(profile.name, id)}?`}
-        description="You won't see each other's profiles or activity."
+        description="You won’t see each other’s profiles or activity."
         confirmLabel="Block"
         loading={blocking}
         onOpenChange={(open) => !blocking && setConfirmingBlock(open)}

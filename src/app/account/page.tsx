@@ -283,7 +283,7 @@ export default function AccountPage() {
               {editing === "password" && needsCode && (
                 <div className="flex basis-full flex-col gap-4">
                   <p className="text-sm text-fg-2 wrap-anywhere">
-                    Enter the code we emailed to {user.email} to confirm it&apos;s you.
+                    Enter the code we emailed to {user.email} to confirm it’s you.
                   </p>
                   <VerificationCodeInput
                     onComplete={(code) => savePassword(code)}
@@ -408,7 +408,7 @@ export default function AccountPage() {
       <section aria-labelledby="blocked-heading" className="mt-10">
         <SectionHeading id="blocked-heading" title="Blocked people" />
         {blockedData?.myBlockedUsers.length === 0 && (
-          <p className="py-4 text-sm text-fg-3">You haven&apos;t blocked anyone.</p>
+          <p className="py-4 text-sm text-fg-3">You haven’t blocked anyone.</p>
         )}
         <ul className={listClass}>
           {blockedData?.myBlockedUsers.map((person) => (
@@ -434,10 +434,10 @@ export default function AccountPage() {
         <SectionHeading id="delete-heading" title="Delete account" />
         <div className={rowClass}>
           <p className="min-w-0 flex-1 text-sm text-fg-2">
-            Deletes your sign-in and everything you&apos;ve tracked: library, collection,
+            Deletes your sign-in and everything you’ve tracked: library, collection,
             trophies, play journal, buylist, sell list, profile and picture, the people you blocked,
             and any achievement sets you made. Products you added stay in the catalog without
-            your name, and their box photos are deleted. Reports you&apos;ve filed stay, without
+            your name, and their box photos are deleted. Reports you’ve filed stay, without
             your name.
           </p>
           <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
@@ -450,7 +450,7 @@ export default function AccountPage() {
       <AdminConfirmDialog
         open={confirmingDelete}
         title="Delete your account?"
-        description="Your account and all of its data will be permanently deleted, and you'll be signed out."
+        description="Your account and all of its data will be permanently deleted, and you’ll be signed out."
         confirmLabel="Delete account"
         loading={deleting}
         onOpenChange={(open) => !deleting && setConfirmingDelete(open)}

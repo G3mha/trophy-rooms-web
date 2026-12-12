@@ -66,13 +66,13 @@ export default function PrivacyPolicy() {
           <p>
             Your runs (their status, progress and dates) and your Platinums appear on your public
             profile and in the activity feed, and anyone can see which trophies a run has ticked.
-            Your buylist is public too, on its own page, except for each item&apos;s notes. A
-            run&apos;s notes, device, play method and subscription stay private to you, and so do
+            Your buylist is public too, on its own page, except for each item’s notes. A
+            run’s notes, device, play method and subscription stay private to you, and so do
             your copies and your play sessions.
           </p>
           <p>
             Your sell list is private to you. A custom trophy list you publish is public. One
-            you keep private is visible only to you and to the site&apos;s trusted moderators and
+            you keep private is visible only to you and to the site’s trusted moderators and
             admins. Who added a product is public: anyone using the app or its API can see it.
           </p>
           <p>
@@ -139,7 +139,7 @@ export default function PrivacyPolicy() {
           <p>
             <strong>Sign in with Steam:</strong> If you choose to sign in with Steam, Steam
             (Valve) tells us your Steam account ID, and we may read your public Steam display
-            name and avatar. Steam doesn&apos;t share your email, and we never see your Steam
+            name and avatar. Steam doesn’t share your email, and we never see your Steam
             password.
           </p>
           <p>
@@ -147,14 +147,14 @@ export default function PrivacyPolicy() {
             Steam, your playtime and your achievement unlocks. We keep the games you choose to
             import, as copies and runs, and their unlocked achievements with unlock times.
             Playtime only sets which games start picked: we hold your Steam games and playtime
-            for 15 minutes while you pick, and don&apos;t keep them after that. To match your
+            for 15 minutes while you pick, and don’t keep them after that. To match your
             games to our catalog, we send Steam app IDs to IGDB (Twitch), but not who you are.
-            Achievement icons on Steam lists load from Steam&apos;s servers, which receive your
+            Achievement icons on Steam lists load from Steam’s servers, which receive your
             IP address and standard request details.
           </p>
           <p>
             <strong>Cloudflare (images):</strong> Trophy images are served from
-            Cloudflare&apos;s network at assets.trophyrooms.org. When the website or app loads
+            Cloudflare’s network at assets.trophyrooms.org. When the website or app loads
             one, Cloudflare receives your IP address and standard request details, like your
             browser type, to deliver it. Visit{" "}
             <a
@@ -188,7 +188,7 @@ export default function PrivacyPolicy() {
           <p>
             <strong>Deleting your account:</strong> You can delete your account at any time
             from the Account page on the website or the Account screen in the iOS app.
-            Deletion is immediate and can&apos;t be undone. It removes your email address and
+            Deletion is immediate and can’t be undone. It removes your email address and
             sign-in record (including from Supabase), your library, collection, trophies,
             achievement progress, play journal, buylist, sell list, any achievement sets
             you created, and your profile, including the profile picture file itself.
@@ -197,11 +197,11 @@ export default function PrivacyPolicy() {
           </p>
           <p>
             A block lasts until you remove it or either account is deleted. Reports stay after
-            they&apos;re closed, as our moderation record. If you delete your account, reports
+            they’re closed, as our moderation record. If you delete your account, reports
             you filed stay without your name.
           </p>
           <p>
-            If you can&apos;t sign in, you can also ask us to delete your account by email.
+            If you can’t sign in, you can also ask us to delete your account by email.
           </p>
         </section>
 

@@ -147,7 +147,7 @@ export default function AdminLayout({
         <EmptyState
           icon={<Lock size={48} />}
           title="Admin access required"
-          description="You don't have permission to access the admin dashboard."
+          description="You don’t have permission to access the admin dashboard."
           action={<Button href="/">Back home</Button>}
         />
       </PageShell>

@@ -280,7 +280,7 @@ function ReportDetail({ group, href, onChanged }: { group: Group; href: string |
           >
             <DialogHeader>
               <DialogTitle>Suspend {ownerName}?</DialogTitle>
-              <DialogDescription>They can still sign in and look around, but can&apos;t add or change anything.</DialogDescription>
+              <DialogDescription>They can still sign in and look around, but can’t add or change anything.</DialogDescription>
             </DialogHeader>
             <DialogBody>
               <FormField label="Reason (optional)" htmlFor="suspend-reason" hint="They see this in their suspension banner">

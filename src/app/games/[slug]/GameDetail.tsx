@@ -460,7 +460,7 @@ export function GameDetail({
                         <TrophySet
                           key={set.id}
                           title={set.title}
-                          note="Doesn't count toward the trophy"
+                          note="Doesn’t count toward the trophy"
                           achievements={set.achievements.map(withTicks)}
                           filter={filter}
                           isSignedIn={ticking}

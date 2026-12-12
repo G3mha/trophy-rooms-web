@@ -43,7 +43,7 @@ export default function AgeSuitability() {
             <li>Title, platform, release date, and edition</li>
             <li>Publisher-issued cover art</li>
             <li>A short factual description of the game</li>
-            <li>The game&apos;s own content rating, where available</li>
+            <li>The game’s own content rating, where available</li>
           </ul>
           <p>
             This is the same kind of catalog information found in a retail listing or an
@@ -57,7 +57,7 @@ export default function AgeSuitability() {
           <h2>Social features</h2>
           <p>
             Trophy Rooms has a deliberately narrow social surface. Leaderboards and an
-            activity feed show other users&apos; display names alongside the games they have
+            activity feed show other users’ display names alongside the games they have
             completed. A user may also share a read-only link to their own buylist.
           </p>
           <p>
@@ -82,7 +82,7 @@ export default function AgeSuitability() {
           <h2>Accounts</h2>
           <p>
             An account is required, because everything the app displays is the
-            user&apos;s own data. Accounts can be created with Sign in with Apple, Google, or
+            user’s own data. Accounts can be created with Sign in with Apple, Google, or
             an email address and password. An account and all of its data can be
             permanently deleted from inside the app at any time, under Account &rarr; Delete
             Account.

@@ -220,7 +220,7 @@ export default function AdminUsersPage() {
           >
             <DialogHeader>
               <DialogTitle>Suspend {suspending?.name || "Unnamed user"}?</DialogTitle>
-              <DialogDescription>They can still sign in and look around, but can&apos;t add or change anything.</DialogDescription>
+              <DialogDescription>They can still sign in and look around, but can’t add or change anything.</DialogDescription>
             </DialogHeader>
             <DialogBody>
               <FormField label="Reason (optional)" htmlFor="user-suspend-reason" hint="They see this in their suspension banner">

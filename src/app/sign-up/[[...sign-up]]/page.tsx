@@ -128,7 +128,7 @@ export default function SignUpPage() {
         footer={
           <>
             <p>
-              Didn&apos;t receive a code?{" "}
+              Didn’t receive a code?{" "}
               <button type="button" onClick={handleResendCode}>
                 Resend
               </button>

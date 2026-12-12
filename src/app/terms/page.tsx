@@ -70,7 +70,7 @@ export default function TermsOfService() {
             <li>Falsify trophy data or game progress</li>
           </ul>
           <p>
-            We don&apos;t tolerate objectionable content or abusive users. You can report content
+            We don’t tolerate objectionable content or abusive users. You can report content
             and block other people. We review reports within 24 hours, remove content that breaks
             these terms, and may suspend the account that posted it.
           </p>
