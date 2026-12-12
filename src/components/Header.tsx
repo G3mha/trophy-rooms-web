@@ -28,11 +28,11 @@ const navLinks = [
 
 const myStuffLinks = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/trophy-room", label: "My Trophy Room", Icon: Trophy },
-  { href: "/library", label: "My Library", Icon: Library },
-  { href: "/journal", label: "Play Journal", Icon: CalendarClock },
-  { href: "/buylist", label: "My Buylist", Icon: ShoppingCart },
-  { href: "/collection", label: "My Collection", Icon: Disc },
+  { href: "/trophy-room", label: "My trophy room", Icon: Trophy },
+  { href: "/library", label: "My library", Icon: Library },
+  { href: "/journal", label: "Play journal", Icon: CalendarClock },
+  { href: "/buylist", label: "My buylist", Icon: ShoppingCart },
+  { href: "/collection", label: "My collection", Icon: Disc },
 ];
 
 function UserMenu({ isAdmin }: { isAdmin: boolean }) {
@@ -41,7 +41,7 @@ function UserMenu({ isAdmin }: { isAdmin: boolean }) {
   const menuLinks = [
     ...myStuffLinks,
     ...(isAdmin ? [{ href: "/admin", label: "Admin", Icon: Shield }] : []),
-    { href: "/profile", label: "Edit Profile", Icon: UserPen },
+    { href: "/profile", label: "Edit profile", Icon: UserPen },
     { href: "/account", label: "Account", Icon: Settings },
   ];
 
