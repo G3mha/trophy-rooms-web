@@ -5,35 +5,6 @@ import {
   USER_FRAGMENT,
 } from "./queries";
 
-// DLC fragments
-export const DLC_FRAGMENT = gql`
-  fragment DLCFields on DLC {
-    id
-    name
-    slug
-    type
-    description
-    coverUrl
-    effectiveCoverUrl
-    releaseDate
-    price
-    gameFamilyId
-    gameFamily {
-      id
-      title
-      slug
-    }
-    platforms {
-      id
-      name
-      slug
-    }
-    achievementSetCount
-    createdAt
-    updatedAt
-  }
-`;
-
 // Bundle fragments
 export const BUNDLE_FRAGMENT = gql`
   fragment BundleFields on Bundle {
@@ -216,33 +187,6 @@ export const GET_ADMIN_GAME_SEARCH = gql`
   }
 `;
 
-// Game Families query with offset-based pagination
-export const GET_GAME_FAMILIES = gql`
-  query GetGameFamilies($page: Int, $pageSize: Int, $search: String) {
-    gameFamiliesPage(page: $page, pageSize: $pageSize, filter: { search: $search }) {
-      items {
-        id
-        title
-        slug
-        description
-        coverUrl
-        type
-        platforms {
-          id
-          name
-          slug
-        }
-        achievementSetCount
-        gameCount
-      }
-      totalCount
-      page
-      pageSize
-      totalPages
-    }
-  }
-`;
-
 export const GET_ACHIEVEMENT_SETS_ADMIN = gql`
   query GetAchievementSetsAdmin($gameFamilyId: ID, $type: AchievementSetType, $visibility: AchievementSetVisibility) {
     achievementSets(gameFamilyId: $gameFamilyId, type: $type, visibility: $visibility) {
@@ -289,16 +233,6 @@ export const GET_USERS_ADMIN = gql`
     }
   }
   ${USER_FRAGMENT}
-`;
-
-// DLC queries
-export const GET_DLCS = gql`
-  query GetDLCs($gameFamilyId: ID!) {
-    dlcs(gameFamilyId: $gameFamilyId) {
-      ...DLCFields
-    }
-  }
-  ${DLC_FRAGMENT}
 `;
 
 // Bundle queries
