@@ -42,9 +42,11 @@ export default function AdminProductsPage() {
     return () => window.clearTimeout(timer);
   }, [search]);
   const [platformSlug, setPlatformSlug] = useState("");
-  // The last "Load more": how long the list was after it, and how many it brought.
-  // A short page means there's no more; a list that changed length since was refetched.
-  const [lastPage, setLastPage] = useState<{ total: number; size: number }>();
+  // How many the last "Load more" brought, and on which list; a short page means
+  // there's no more. Anything that starts the list over (a retry or a write) clears it.
+  const [lastPage, setLastPage] = useState<{ list: string; size: number }>();
+  const list = `${term}|${platformSlug}`;
+  const restart = () => setLastPage(undefined);
 
   const { data: platformsData } = useQuery<{ platforms: { id: string; slug: string; name: string; hasReleases: boolean }[] }>(
     GET_CATALOG_PLATFORMS,
@@ -57,8 +59,7 @@ export default function AdminProductsPage() {
     notifyOnNetworkStatusChange: true,
   });
   const products = data?.products ?? [];
-  const hasMore =
-    products.length > 0 && (lastPage?.total === products.length ? lastPage.size === PAGE : products.length % PAGE === 0);
+  const hasMore = products.length > 0 && (lastPage?.list === list ? lastPage.size === PAGE : products.length % PAGE === 0);
   const filtered = Boolean(term || platformSlug);
 
   const [adding, setAdding] = useState(false);
@@ -69,18 +70,19 @@ export default function AdminProductsPage() {
 
   // Lists of products, and the gone product itself, refetch when next shown
   const forget = (productId: string) => {
+    restart();
     client.cache.evict({ id: client.cache.identify({ __typename: "Product", id: productId }) });
     client.cache.evict({ id: "ROOT_QUERY", fieldName: "products" });
     client.cache.gc();
   };
   const loadMore = async () => {
     const { data: page } = await fetchMore({ variables: { after: products.at(-1)!.id } });
-    setLastPage({ total: products.length + page.products.length, size: page.products.length });
+    setLastPage({ list, size: page.products.length });
   };
   const remove = async (product: CopyProduct) => {
     if (await catalogWrite(deleteProduct({ variables: { id: product.id } }), `Deleted ${product.name}.`)) {
-      setDeleting(undefined);
       forget(product.id);
+      setDeleting(undefined);
     }
   };
 
@@ -118,7 +120,13 @@ export default function AdminProductsPage() {
         error={error}
         errorTitle="Couldn’t load the products"
         errorAction={
-          <Button variant="secondary" onClick={() => refetch()}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              restart();
+              refetch();
+            }}
+          >
             Try again
           </Button>
         }
@@ -191,9 +199,17 @@ export default function AdminProductsPage() {
             setAdding(false);
             setEditing(undefined);
           }}
+          // ProductForm clears the cached product lists, so this one starts over
+          onSaved={restart}
         />
       )}
-      {merging && <MergeDialog product={merging} onClose={() => setMerging(undefined)} onMerged={forget} />}
+      {merging && (
+        <MergeDialog
+          product={merging}
+          onClose={() => setMerging(undefined)}
+          onMerged={forget}
+        />
+      )}
       {deleting && (
         <AdminConfirmDialog
           open
@@ -210,7 +226,7 @@ export default function AdminProductsPage() {
 }
 
 /** ProductForm, the one product form the app has, around the product being edited */
-function ProductDialog({ productId, onClose }: { productId?: string; onClose: () => void }) {
+function ProductDialog({ productId, onClose, onSaved }: { productId?: string; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const { data, error } = useQuery<{ product: EditableProduct | null }>(GET_PRODUCT, {
     variables: { id: productId },
@@ -233,7 +249,15 @@ function ProductDialog({ productId, onClose }: { productId?: string; onClose: ()
           </DialogBody>
         ) : (
           // ProductForm refreshes the product lists itself once it saves
-          <ProductForm product={product} onSaved={onClose} onCancel={onClose} onSavingChange={setSaving} />
+          <ProductForm
+            product={product}
+            onSaved={() => {
+              onSaved();
+              onClose();
+            }}
+            onCancel={onClose}
+            onSavingChange={setSaving}
+          />
         )}
       </DialogContent>
     </Dialog>

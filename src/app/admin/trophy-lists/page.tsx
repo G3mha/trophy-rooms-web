@@ -56,9 +56,10 @@ export default function AdminTrophyListsPage() {
     const timer = window.setTimeout(() => setTerm(search.trim()), 250);
     return () => window.clearTimeout(timer);
   }, [search]);
-  // The last "Load more": how long the list was after it, and how many it brought.
-  // A short page means there's no more; a list that changed length since was refetched.
-  const [lastPage, setLastPage] = useState<{ total: number; size: number }>();
+  // How many the last "Load more" brought, and on which list; a short page means
+  // there's no more. Anything that starts the list over (a retry or a write) clears it.
+  const [lastPage, setLastPage] = useState<{ list: string; size: number }>();
+  const listKey = `${gameId}|${term}`;
 
   const { data: gameData } = useQuery<{ game: GameParts | null }>(GET_ADMIN_GAME, {
     variables: { id: gameId },
@@ -71,8 +72,11 @@ export default function AdminTrophyListsPage() {
     notifyOnNetworkStatusChange: true,
   });
   const lists = data?.achievementSets ?? [];
-  const hasMore =
-    lists.length > 0 && (lastPage?.total === lists.length ? lastPage.size === PAGE : lists.length % PAGE === 0);
+  const hasMore = lists.length > 0 && (lastPage?.list === listKey ? lastPage.size === PAGE : lists.length % PAGE === 0);
+  const refresh = () => {
+    setLastPage(undefined);
+    refetch();
+  };
   const { data: meData } = useQuery<{ me: { role: string } | null }>(GET_ME);
   const isAdmin = meData?.me?.role === "ADMIN";
 
@@ -82,12 +86,12 @@ export default function AdminTrophyListsPage() {
 
   const loadMore = async () => {
     const { data: page } = await fetchMore({ variables: { after: lists.at(-1)!.id } });
-    setLastPage({ total: lists.length + page.achievementSets.length, size: page.achievementSets.length });
+    setLastPage({ list: listKey, size: page.achievementSets.length });
   };
   const remove = async (list: List) => {
     if (await catalogWrite(deleteList({ variables: { id: list.id } }), `Deleted ${list.title}.`)) {
       setDeleting(undefined);
-      refetch();
+      refresh();
     }
   };
 
@@ -123,7 +127,7 @@ export default function AdminTrophyListsPage() {
         error={error}
         errorTitle="Couldn’t load the trophy lists"
         errorAction={
-          <Button variant="secondary" onClick={() => refetch()}>
+          <Button variant="secondary" onClick={refresh}>
             Try again
           </Button>
         }
@@ -197,7 +201,7 @@ export default function AdminTrophyListsPage() {
           game={editing === "new" ? game : editing.game}
           isAdmin={isAdmin}
           onClose={() => setEditing(undefined)}
-          onSaved={refetch}
+          onSaved={refresh}
         />
       )}
       {deleting && (
