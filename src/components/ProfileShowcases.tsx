@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { gameHref } from "@/lib/links";
 import { SHOWCASE_LISTS, type Profile } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
@@ -21,7 +22,7 @@ export function ProfileShowcases({ profile }: { profile: Profile }) {
           <ol className="-mx-1 flex gap-4 overflow-x-auto px-1 pt-4 pb-2">
             {profile[key]!.map((game, index) => (
               <li key={game.id} className="w-[132px] flex-none">
-                <Link href={`/games/title/${game.slug}`} className={cardLinkClass}>
+                <Link href={gameHref(game.slug)} className={cardLinkClass}>
                   <CardCover src={game.coverUrl} title={game.title} />
                   <span className="mt-2.5 flex items-baseline gap-1.5">
                     <span className="text-sm text-fg-3 tabular-nums">{index + 1}</span>
