@@ -21,7 +21,7 @@ export function RecentPlatinums({ items }: { items: RecentPlatinum[] }) {
   if (items.length === 0) return null;
   return (
     <section>
-      <SectionHeading title="Recent platinums" link={{ href: "/activity", label: "Activity" }} />
+      <SectionHeading title="Recent Platinums" link={{ href: "/activity", label: "Activity" }} />
       <ul className="mt-1 divide-y divide-line">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-3 text-sm">
