@@ -201,6 +201,7 @@ export const GET_USERS_ADMIN = gql`
           email
           role
           createdAt
+          suspendedAt
         }
       }
       pageInfo {
@@ -212,3 +213,52 @@ export const GET_USERS_ADMIN = gql`
   }
 `;
 
+
+export const GET_OPEN_REPORT_COUNT = gql`
+  query AdminOpenReportCount {
+    openReportCount
+  }
+`;
+
+// Items with open reports, newest report first; admins only
+export const GET_REPORT_QUEUE = gql`
+  query AdminReportQueue {
+    reportQueue {
+      target
+      targetId
+      title
+      imageUrl
+      gameSlug
+      ownerId
+      ownerSuspended
+      count
+      reasons
+      latestAt
+    }
+  }
+`;
+
+export const GET_REPORTS_FOR = gql`
+  query AdminReportsFor($target: ReportTarget!, $targetId: ID!) {
+    reportsFor(target: $target, targetId: $targetId) {
+      id
+      reason
+      details
+      createdAt
+      reporter {
+        id
+        name
+      }
+    }
+  }
+`;
+
+// A report's owner is a person, so the Suspend button can name them
+export const GET_REPORT_OWNER = gql`
+  query AdminReportOwner($id: ID!) {
+    user(id: $id) {
+      id
+      name
+    }
+  }
+`;

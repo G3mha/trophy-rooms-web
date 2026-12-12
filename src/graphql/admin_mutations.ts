@@ -289,3 +289,38 @@ export const MERGE_PRODUCTS = gql`
   }
   ${CATALOG_RESULT}
 `;
+
+// An action on a reported item; it closes the item's open reports
+export const MODERATE = gql`
+  mutation Moderate($input: ModerateInput!) {
+    moderate(input: $input) {
+      success
+      error {
+        code
+        message
+      }
+    }
+  }
+`;
+
+export const SUSPEND_USER = gql`
+  mutation SuspendUser($userId: ID!, $reason: String) {
+    suspendUser(userId: $userId, reason: $reason) {
+      success
+      error {
+        message
+      }
+    }
+  }
+`;
+
+export const UNSUSPEND_USER = gql`
+  mutation UnsuspendUser($userId: ID!) {
+    unsuspendUser(userId: $userId) {
+      success
+      error {
+        message
+      }
+    }
+  }
+`;

@@ -111,3 +111,5 @@ export function ReportDialog({ target, targetId, open, onOpenChange }: ReportDia
     </Dialog>
   );
 }
+
+export const reasonLabel = (reason: string) => REASONS.find((r) => r.value === reason)?.label ?? reason;
