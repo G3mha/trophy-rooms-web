@@ -114,7 +114,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 - **`RunStatusControl`**: `run?: { id, status }`, `onStart?`, `onDeleted?`. It replaced `GameStatusSelector` and has no `size`.
   - It changes one run's status in place, and deletes the run.
   - With no run it offers "Add to library", and picking a status calls `onStart(status)`, usually `useStartRun`'s start.
-- **`RunPicker`** (`@/components/RunPicker`): `runs`, `run?`, `onSelect`, `className?`. It picks which of a release's runs the ticks go to. Pass `runsOf(runs, releaseId)` from `@/lib/runs`, so each run keeps its "Run N".
+- **`RunPicker`** (`@/components/RunPicker`): `runs`, `run?`, `onSelect`, `className?`. It picks which of a release's runs the ticks go to. Pass `runsOf(runs, releaseId)` from `@/lib/runs`, so each run keeps its "Run N". The file also exports `pickerPopup`, the `SelectContent` class every picker uses: as wide as its longest label, within the screen.
 - **`RunDialog`** (`@/components/RunDialog`): `run?`, `releaseId?`, `start?`, `onDone`, `onDeleted?`, `focusAfterDelete?`. It renders its own dialog.
   - With `run` it edits that run. With `releaseId` it starts one. With neither, the player picks a game and release first.
   - `onDone` gets the saved run's id, or nothing on cancel or delete.

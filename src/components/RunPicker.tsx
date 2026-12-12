@@ -3,6 +3,9 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+// A picker's list: as wide as its longest label, within the screen
+export const pickerPopup = "w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]";
+
 interface PickerRun {
   id: string;
   startedAt?: string | null;
@@ -38,12 +41,7 @@ export function RunPicker({
           }}
         </SelectValue>
       </SelectTrigger>
-      {/* As wide as its longest label, within the screen */}
-      <SelectContent
-        alignItemWithTrigger={false}
-        align="start"
-        className="w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]"
-      >
+      <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
         {runs.map((r, index) => (
           <SelectItem key={r.id} value={r.id}>
             {runLabel(r, index + 1)}

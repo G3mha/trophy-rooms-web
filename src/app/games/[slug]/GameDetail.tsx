@@ -34,7 +34,7 @@ import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
 import { RunDialog, playedOn, type RunFields } from "@/components/RunDialog";
-import { RunPicker } from "@/components/RunPicker";
+import { RunPicker, pickerPopup } from "@/components/RunPicker";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { dlcHref, gameHref, productHref, userHref } from "@/lib/links";
@@ -142,8 +142,6 @@ const HOLDERS_CAP = 50;
 
 const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
 const focusRing = "focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
-// As wide as its longest label, within the screen
-const pickerPopup = "w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]";
 const rowLink = cn("rounded-sm decoration-line-strong underline-offset-4 hover:underline", focusRing);
 
 function Thumb({ src, title }: { src?: string | null; title: string }) {

@@ -24,7 +24,7 @@ import {
 import { CardCover } from "@/components/CardCover";
 import type { AchievementTier } from "@/components/AchievementCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { RunPicker } from "@/components/RunPicker";
+import { RunPicker, pickerPopup } from "@/components/RunPicker";
 import type { Release, Run } from "@/app/games/[slug]/GameDetail";
 import { runsOf, selectedRelease } from "@/lib/runs";
 import { dlcHref, gameHref } from "@/lib/links";
@@ -213,11 +213,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
                     <SelectTrigger aria-label="Release" className="w-auto max-w-full">
                       <SelectValue>{(picked: string) => releaseLabel(releases.find((r) => r.id === picked))}</SelectValue>
                     </SelectTrigger>
-                    <SelectContent
-                      alignItemWithTrigger={false}
-                      align="start"
-                      className="w-auto min-w-[var(--anchor-width)] max-w-[calc(100vw-2rem)]"
-                    >
+                    <SelectContent alignItemWithTrigger={false} align="start" className={pickerPopup}>
                       {releases.map((r) => (
                         <SelectItem key={r.id} value={r.id}>
                           {releaseLabel(r)}
