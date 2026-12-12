@@ -6,15 +6,23 @@ export function SectionHeading({
   id,
   count,
   link,
+  ref,
 }: {
   title: React.ReactNode;
   id?: string;
   count?: string;
   link?: { href: string; label: string };
+  // For a page that moves focus to the heading; it can then take focus, but not by Tab
+  ref?: React.Ref<HTMLHeadingElement>;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
-      <h2 id={id} className="heading-display min-w-0 break-words text-[24px]">
+      <h2
+        id={id}
+        ref={ref}
+        tabIndex={ref ? -1 : undefined}
+        className="heading-display min-w-0 break-words text-[24px] outline-none"
+      >
         {title}
       </h2>
       {count && <span className="text-sm tabular-nums text-fg-3">{count}</span>}
