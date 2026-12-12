@@ -206,7 +206,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 
 ## Previewing
 
-Production data may be empty, and the backend `.env` points at production. So check pages in the preview harness. Never seed production.
+The backend's `.env` points at the local `trophy_dev` database, so check pages against the local API on :4000. For states the local data doesn't have, use the preview harness. Never seed production.
 
 - The harness is saved outside git, in `.superpowers/preview-harness/` (`harness.tsx` and `page.tsx`).
 - Copy both into `src/app/games/zz-preview/` and open `/games/zz-preview?case=<name>`.
