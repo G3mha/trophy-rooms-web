@@ -142,7 +142,7 @@ export function ProfileGames({
           />
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="text-fg-2">Nothing in progress right now.</p>
+            <p className="text-sm text-fg-3">Nothing in progress right now.</p>
             {isOwnProfile && (
               <Button href="/games" variant="secondary" size="sm">
                 Browse games
