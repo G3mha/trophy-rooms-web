@@ -20,7 +20,8 @@ export const typePolicies: TypePolicies = {
   Query: {
     fields: {
       games: { keyArgs: ["search", "platformSlug", "orderBy", "hasAchievements"], merge: appendEdges },
-      users: { keyArgs: ["search"], merge: appendEdges },
+      // first too, so the dashboard's one-user count doesn't share /admin/users' list
+      users: { keyArgs: ["search", "first"], merge: appendEdges },
       products: { keyArgs: ["releaseId", "search", "platformSlug"], merge: appendItems },
       achievementSets: { keyArgs: ["gameId", "search"], merge: appendItems },
     },
