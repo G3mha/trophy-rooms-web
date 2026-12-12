@@ -209,7 +209,7 @@ export default function Dashboard() {
         </section>
 
         <section>
-          <SectionHeading title="Recent Platinums" link={{ href: "/trophy-room", label: "Open room" }} />
+          <SectionHeading title="Recent Platinums" />
 
           {platinums.length > 0 ? (
             <ul className="mt-1 divide-y divide-line">
