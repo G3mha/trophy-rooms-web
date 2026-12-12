@@ -96,7 +96,7 @@ export function ShowcaseEditor({
           <CatalogGamePicker pickedIds={pickedIds} onPick={add} disabled={disabled} />
         </div>
       ) : candidates.length === 0 ? (
-        <p className="mt-4 text-[13px] text-fg-3">{emptyCandidatesText}</p>
+        <p className="mt-4 text-sm text-fg-3">{emptyCandidatesText}</p>
       ) : (
         <div className="mt-4">
           <GameCombobox
