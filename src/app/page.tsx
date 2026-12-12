@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/lib/auth";
 import { GET_GAMES, GET_MY_TROPHIES, GET_POPULAR_GAMES, GET_RECENT_TROPHY_ACTIVITY } from "@/graphql/queries";
-import { Button, GlobalSearch, PageShell, Skeleton } from "@/components";
+import { AppImage, Button, GlobalSearch, PageShell, PlatformIcon, Skeleton } from "@/components";
 import { CoverWall, type WallCover } from "@/components/home/CoverWall";
 import { PopularShelf, type PopularGame } from "@/components/home/PopularShelf";
 import { RecentPlatinums, type RecentPlatinum } from "@/components/home/RecentPlatinums";
@@ -43,6 +43,13 @@ function groupGamesByTitle(games: GameNode[]): GameGroup[] {
 
 const WALL_SIZE = 8;
 
+const HERO_PLATFORMS = [
+  { slug: "ps5", name: "PlayStation" },
+  { slug: "xbox", name: "Xbox" },
+  { slug: "steam", name: "Steam" },
+  { slug: "switch", name: "Nintendo" },
+];
+
 export default function HomePage() {
   const { isSignedIn } = useAuth();
   const { data, loading } = useQuery(GET_GAMES, {
@@ -80,7 +87,18 @@ export default function HomePage() {
       <PageShell className="grid items-center gap-16 pb-16 pt-[72px] lg:grid-cols-[1fr_520px]">
         <div>
           <h1 className="heading-display text-[36px] sm:text-[60px]">Every game you own, in one place.</h1>
-          <p className="mt-5 text-sm text-fg-2">PlayStation · Xbox · Steam · Nintendo · RetroAchievements</p>
+          <div className="mt-5 flex items-center gap-2.5">
+            {HERO_PLATFORMS.map(({ slug, name }) => (
+              <PlatformIcon key={slug} slug={slug} name={name} className="size-6" />
+            ))}
+            {/* RA's mark is a bare wordmark, so it gets a tile like the others */}
+            <span
+              className="grid size-6 place-items-center rounded-[6px] bg-surface ring-1 ring-white/[0.06]"
+              title="RetroAchievements"
+            >
+              <AppImage src="/platforms/retroachievements.webp" alt="RetroAchievements" className="w-[18px]" />
+            </span>
+          </div>
           <GlobalSearch className="mt-8" shortcut />
           <div className="mt-[18px] flex flex-wrap gap-2.5">
             <Button href="/games">Browse games</Button>
