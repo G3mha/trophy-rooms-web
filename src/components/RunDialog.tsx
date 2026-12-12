@@ -5,7 +5,8 @@ import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import { CREATE_RUN, DELETE_RUN, UPDATE_RUN } from "@/graphql/mutations";
-import { GET_MY_COPIES, GET_MY_RUNS, GET_RUN_DEVICES, GET_RUN_GAMES, GET_RUN_RELEASE } from "@/graphql/queries";
+import { GET_MY_COPIES, GET_RUN_DEVICES, GET_RUN_GAMES, GET_RUN_RELEASE } from "@/graphql/queries";
+import { addNewRun, type NewRun } from "@/lib/use-start-run";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
@@ -202,14 +203,9 @@ export function RunDialog({
     setCopyId("");
   };
 
-  const [createRun] = useMutation<{ createRun: Result }>(CREATE_RUN, {
-    // The library and journal list every run, so a new one joins at the top, as myRuns orders it
+  const [createRun] = useMutation<{ createRun: Result & { run: NewRun | null } }>(CREATE_RUN, {
     update: (cache, { data }) => {
-      const created = data?.createRun.run;
-      if (!data?.createRun.success || !created) return;
-      cache.updateQuery<{ myRuns: unknown[] }>({ query: GET_MY_RUNS }, (current) =>
-        current ? { myRuns: [created, ...current.myRuns] } : undefined
-      );
+      if (data?.createRun.success && data.createRun.run) addNewRun(cache, data.createRun.run);
     },
   });
   const [updateRun] = useMutation<{ updateRun: Result }>(UPDATE_RUN);

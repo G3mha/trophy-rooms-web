@@ -119,7 +119,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - With `run` it edits that run. With `releaseId` it starts one. With neither, the player picks a game and release first.
   - `onDone` gets the saved run's id, or nothing on cancel or delete.
   - After a delete, focus goes to `focusAfterDelete`, since the button that opened the dialog went with the run. That element is `tabIndex={-1}` or holds something tabbable.
-- **`useStartRun(gameId, release, onStarted)`** (`@/lib/use-start-run`) returns `start(fields)`. It starts a run on the release's own platform, played natively. Only one start runs at a time, so a tick, "Add to library" and the run dialog meanwhile all get the same run. It resolves with the run's id, or undefined after a toast.
+- **`useStartRun(release, onStarted)`** (`@/lib/use-start-run`) returns `start(fields)`. It starts a run on the release's own platform, played natively. Only one start runs at a time, so a tick, "Add to library" and the run dialog meanwhile all get the same run. It resolves with the run's id, or undefined after a toast. A new run joins both the game's runs and `MyRuns` through `addNewRun(cache, run)`, which any other `createRun` should use too.
 - **`useRunTick(runId?)`** (`@/lib/use-run-tick`) returns `{ tick, pending }`.
   - `tick(achievementId, earned, runId?)` waits for the server and stores its answer, so dates and progress are the server's.
   - A failed tick shows a toast and leaves the cache as it was.

@@ -51,11 +51,13 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
   // ?release=, else the one shown first this visit, else the release of the run updated last, else the first one out
   const release = selectedRelease(releases, [releaseParam, pinnedId], runs, game?.editions);
   const releaseId = release?.id;
+  // Only once the runs come from the server: cached ones can miss a run started elsewhere
+  const runsSettled = isLoaded && !(signedIn && runsLoading);
   useEffect(() => {
-    if (gameId && releaseId && !viewerPending) {
+    if (gameId && releaseId && runsSettled) {
       setPinned((current) => (current?.gameId === gameId ? current : { gameId, releaseId }));
     }
-  }, [gameId, releaseId, viewerPending]);
+  }, [gameId, releaseId, runsSettled]);
   // The run picked in the switcher, else ?run= when it's of this release, else the release's run updated last that isn't dropped
   const run =
     runs.find((r) => r.id === pickedRunId && r.release.id === release?.id) ??
@@ -79,7 +81,7 @@ export default function GamePage({ params }: { params: Promise<{ slug: string }>
     copy.product.releases.some((r) => r.id === release?.id)
   );
 
-  const startRun = useStartRun(gameId, release, setPickedRunId);
+  const startRun = useStartRun(release, setPickedRunId);
 
   const { tick, pending } = useRunTick(run?.id);
   const holderRunId = listsData?.release?.myTrophy?.run?.id ?? null;

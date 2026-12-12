@@ -1,15 +1,31 @@
 "use client";
 
 import { useRef } from "react";
-import { useMutation } from "@apollo/client";
+import { useMutation, type ApolloCache } from "@apollo/client";
 import { toast } from "sonner";
 import { CREATE_RUN } from "@/graphql/mutations";
-import { GET_GAME_RUNS } from "@/graphql/queries";
+import { GET_GAME_RUNS, GET_MY_RUNS } from "@/graphql/queries";
 import type { RunStatus } from "@/components/RunStatusControl";
 import type { RunFields } from "@/components/RunDialog";
 
+// A run as createRun answers with it, which is the whole run
+export interface NewRun {
+  id: string;
+  release: { edition: { game: { id: string } } };
+}
+
 interface CreateRunData {
-  createRun: { success: boolean; run: { id: string } | null; error: { message: string } | null };
+  createRun: { success: boolean; run: NewRun | null; error: { message: string } | null };
+}
+
+/**
+ * A new run joins the top of both lists that hold it, as myRuns orders them:
+ * its game's runs and all the viewer's runs. A list not loaded yet is left alone.
+ */
+export function addNewRun(cache: ApolloCache<unknown>, run: NewRun) {
+  const add = (current?: { myRuns: unknown[] } | null) => (current ? { myRuns: [run, ...current.myRuns] } : undefined);
+  cache.updateQuery({ query: GET_GAME_RUNS, variables: { gameId: run.release.edition.game.id } }, add);
+  cache.updateQuery({ query: GET_MY_RUNS }, add);
 }
 
 /**
@@ -19,18 +35,12 @@ interface CreateRunData {
  * gets it, or undefined if it failed; a refused or failed start shows a toast.
  */
 export function useStartRun(
-  gameId: string | undefined,
   release: { id: string; platform: { id: string } } | undefined,
   onStarted: (runId: string) => void
 ) {
   const [createRun] = useMutation<CreateRunData>(CREATE_RUN, {
-    // The answer is the whole run, so it joins the game's runs at the top, as myRuns orders them
     update: (cache, { data }) => {
-      const newRun = data?.createRun.run;
-      if (!data?.createRun.success || !newRun) return;
-      cache.updateQuery<{ myRuns: unknown[] }>({ query: GET_GAME_RUNS, variables: { gameId } }, (current) =>
-        current ? { myRuns: [newRun, ...current.myRuns] } : undefined
-      );
+      if (data?.createRun.success && data.createRun.run) addNewRun(cache, data.createRun.run);
     },
   });
   const create = async (fields: Partial<RunFields> & { status: RunStatus }) => {

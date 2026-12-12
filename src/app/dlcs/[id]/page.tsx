@@ -114,7 +114,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
     : trophyData && new Set(trophyData.release?.gatingAchievementSets.map((set) => set.id));
   const myTrophy = trophyData?.release?.myTrophy;
 
-  const startRun = useStartRun(game?.id, release, setPickedRunId);
+  const startRun = useStartRun(release, setPickedRunId);
   const { tick, pending } = useRunTick(run?.id);
   // Without the viewer's runs a tick would start a second run, so the page shows no ticks at all
   const ticking = signedIn && !runsError && Boolean(release);
