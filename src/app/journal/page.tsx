@@ -284,7 +284,7 @@ export default function JournalPage() {
               <div className="flex flex-col gap-2">
                 {runs.length > 0 && (
                   <>
-                    <label htmlFor="journal-run" className="text-sm text-fg-2">
+                    <label htmlFor="journal-run" className="text-sm font-medium text-fg">
                       Run
                     </label>
                     <CatalogSelectField
@@ -322,7 +322,7 @@ export default function JournalPage() {
             )}
 
             <div className="flex flex-col gap-2">
-              <span id="journal-how-long" className="text-sm text-fg-2">
+              <span id="journal-how-long" className="text-sm font-medium text-fg">
                 How long
               </span>
               <div role="group" aria-labelledby="journal-how-long" className="flex flex-wrap items-center gap-2">
@@ -368,7 +368,7 @@ export default function JournalPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span id="journal-when" className="text-sm text-fg-2">
+              <span id="journal-when" className="text-sm font-medium text-fg">
                 When
               </span>
               <div role="group" aria-labelledby="journal-when" className="flex flex-wrap items-center gap-2">
@@ -387,7 +387,7 @@ export default function JournalPage() {
               </div>
               {dayChoice === "other" && (
                 <>
-                  <label htmlFor="journal-date" className="text-sm text-fg-2">
+                  <label htmlFor="journal-date" className="text-sm font-medium text-fg">
                     Date played
                   </label>
                   <Input
@@ -402,7 +402,7 @@ export default function JournalPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="journal-notes" className="text-sm text-fg-2">
+              <label htmlFor="journal-notes" className="text-sm font-medium text-fg">
                 Notes (optional)
               </label>
               <Input
