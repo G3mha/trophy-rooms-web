@@ -1,7 +1,6 @@
 import { gql } from "@apollo/client";
 import { BUNDLE_FRAGMENT } from "./admin_queries";
 import {
-  ACHIEVEMENT_SET_FRAGMENT,
   ACHIEVEMENT_FRAGMENT,
   USER_FRAGMENT,
 } from "./queries";
@@ -209,68 +208,28 @@ export const DELETE_DLC = gql`
 export const CREATE_ACHIEVEMENT_SET = gql`
   mutation CreateAchievementSet($input: CreateAchievementSetInput!) {
     createAchievementSet(input: $input) {
-      success
-      achievementSet {
-        ...AchievementSetFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${ACHIEVEMENT_SET_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const UPDATE_ACHIEVEMENT_SET = gql`
   mutation UpdateAchievementSet($id: ID!, $input: UpdateAchievementSetInput!) {
     updateAchievementSet(id: $id, input: $input) {
-      success
-      achievementSet {
-        ...AchievementSetFields
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-  ${ACHIEVEMENT_SET_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const DELETE_ACHIEVEMENT_SET = gql`
   mutation DeleteAchievementSet($id: ID!) {
     deleteAchievementSet(id: $id) {
-      success
-      achievementSet {
-        id
-      }
-      error {
-        code
-        message
-        field
-      }
+      ...CatalogResult
     }
   }
-`;
-
-export const SET_ACHIEVEMENT_SET_TYPE = gql`
-  mutation SetAchievementSetType($id: ID!, $type: AchievementSetType!) {
-    setAchievementSetType(id: $id, type: $type) {
-      success
-      achievementSet {
-        ...AchievementSetFields
-      }
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-  ${ACHIEVEMENT_SET_FRAGMENT}
+  ${CATALOG_RESULT}
 `;
 
 export const CREATE_ACHIEVEMENT = gql`
@@ -346,20 +305,6 @@ export const BULK_CREATE_ACHIEVEMENTS = gql`
       success
       createdCount
       skippedCount
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const BULK_DELETE_ACHIEVEMENT_SETS = gql`
-  mutation BulkDeleteAchievementSets($ids: [ID!]!) {
-    bulkDeleteAchievementSets(ids: $ids) {
-      success
-      deletedCount
       error {
         code
         message

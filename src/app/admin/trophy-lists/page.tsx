@@ -1,535 +1,332 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { useQuery, useMutation } from "@apollo/client";
-import { toast } from "sonner";
-import { GET_GAMES_ADMIN, GET_ACHIEVEMENT_SETS_ADMIN } from "@/graphql/admin_queries";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "@apollo/client";
+import { ListChecks, Pencil, Plus, Trash2, Trophy } from "lucide-react";
+import { GET_ACHIEVEMENT_SETS_ADMIN, GET_ADMIN_GAME } from "@/graphql/admin_queries";
+import { CREATE_ACHIEVEMENT_SET, DELETE_ACHIEVEMENT_SET, UPDATE_ACHIEVEMENT_SET } from "@/graphql/admin_mutations";
+import { GET_ME } from "@/graphql/queries";
 import {
-  CREATE_ACHIEVEMENT_SET,
-  UPDATE_ACHIEVEMENT_SET,
-  SET_ACHIEVEMENT_SET_TYPE,
-  DELETE_ACHIEVEMENT_SET,
-  BULK_DELETE_ACHIEVEMENT_SETS,
-} from "@/graphql/admin_mutations";
-import { Trash2, Pencil, Plus, Search, ExternalLink } from "lucide-react";
-import Link from "next/link";
-import { Button, PageSkeleton } from "@/components";
+  Button,
+  CatalogHero,
+  CatalogSearchField,
+  CatalogSelectField,
+  EmptyState,
+  PageSkeleton,
+  QueryState,
+  Skeleton,
+} from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
+import { AdminGamePicker, useAdminParams, type PickedGame } from "@/components/admin/game-picker";
+import { LIST_TYPES } from "@/components/admin/labels";
+import { ReleaseChecklist } from "@/components/admin/release-checklist";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
-import { GameCombobox } from "@/components/ui/game-combobox";
-import styles from "../page.module.css";
-import { getMutationMessage } from "@/lib/mutation-utils";
+import { catalogWrite } from "@/lib/mutation-utils";
 
-interface Game {
-  id: string;
-  gameFamilyId?: string | null;
-  title: string;
-  coverUrl?: string | null;
-  platform?: { name: string } | null;
-}
+// GET_ACHIEVEMENT_SETS_ADMIN's page size, $first's default
+const PAGE = 50;
 
-interface AchievementSet {
+interface List {
   id: string;
   title: string;
   type: string;
   visibility: string;
   achievementCount: number;
-  gameFamily?: { id: string; title: string } | null;
+  game: PickedGame;
+  dlc: { id: string; name: string } | null;
+  releases: { id: string }[];
 }
 
-const SET_TYPE_LABELS: Record<string, string> = {
-  OFFICIAL: "Official",
-  COMPLETIONIST: "Completionist",
-  CUSTOM: "Custom",
-};
+interface GameParts {
+  id: string;
+  title: string;
+  editions: { name: string; releases: { id: string; platform: { name: string } }[] }[];
+  dlcs: { id: string; name: string }[];
+}
 
-export default function AdminAchievementSetsPage() {
-  // Search state
-  const searchParams = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") ?? "");
-  // Set by the admin toolbar's "Manage Trophies" to show one game's lists only
-  const familyId = searchParams.get("familyId");
-  // Add modal state
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newType, setNewType] = useState("OFFICIAL");
-  const [newGameId, setNewGameId] = useState("");
+// ?game=<id> shows one game's lists; ?search= starts the title search
+export default function AdminTrophyListsPage() {
+  const { params, go } = useAdminParams();
+  const gameId = params.get("game");
+  const [search, setSearch] = useState(params.get("search") ?? "");
+  const [term, setTerm] = useState(search.trim());
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTerm(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  // How many the last "Load more" brought; a short page means there's no more
+  const [lastPage, setLastPage] = useState<number>();
+  useEffect(() => setLastPage(undefined), [gameId, term]);
 
-  // Edit modal state
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editingSet, setEditingSet] = useState<AchievementSet | null>(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [editType, setEditType] = useState("OFFICIAL");
-
-  // Selection state
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
-  // Confirm dialog state
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<"single" | "bulk">("single");
-  const [setToDelete, setSetToDelete] = useState<AchievementSet | null>(null);
-
-  const { data: gamesData } = useQuery(GET_GAMES_ADMIN, {
-    variables: { first: 500, orderBy: "TITLE_ASC" },
+  const { data: gameData } = useQuery<{ game: GameParts | null }>(GET_ADMIN_GAME, {
+    variables: { id: gameId },
+    skip: !gameId,
   });
-
-  const {
-    data: setsData,
-    loading,
-    refetch,
-  } = useQuery(GET_ACHIEVEMENT_SETS_ADMIN);
-
-  const [createSet, { loading: creating }] = useMutation(CREATE_ACHIEVEMENT_SET, {
-    onCompleted: (data) => {
-      const payload = data?.createAchievementSet;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      setIsAddModalOpen(false);
-      resetAddForm();
-      toast.success("Trophy list created.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to create trophy list."),
+  const game = gameData?.game ?? undefined;
+  const { data, loading, error, refetch, fetchMore } = useQuery<{ achievementSets: List[] }>(GET_ACHIEVEMENT_SETS_ADMIN, {
+    variables: { gameId: gameId || undefined, search: term || undefined },
+    // Keeps "Load more" busy while a page loads, so a double click can't fetch it twice
+    notifyOnNetworkStatusChange: true,
   });
+  const lists = data?.achievementSets ?? [];
+  const hasMore = lists.length > 0 && (lastPage === undefined ? lists.length % PAGE === 0 : lastPage === PAGE);
+  const { data: meData } = useQuery<{ me: { role: string } | null }>(GET_ME);
+  const isAdmin = meData?.me?.role === "ADMIN";
 
-  const [updateSet, { loading: updatingTitle }] = useMutation(UPDATE_ACHIEVEMENT_SET);
-  const [setSetType, { loading: updatingType }] = useMutation(SET_ACHIEVEMENT_SET_TYPE);
-  const updating = updatingTitle || updatingType;
+  const [editing, setEditing] = useState<List | "new">();
+  const [deleting, setDeleting] = useState<List>();
+  const [deleteList, { loading: removing }] = useMutation(DELETE_ACHIEVEMENT_SET);
 
-  const [deleteSet] = useMutation(DELETE_ACHIEVEMENT_SET, {
-    onCompleted: (data) => {
-      const payload = data?.deleteAchievementSet;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
+  const loadMore = async () => {
+    const { data: page } = await fetchMore({ variables: { after: lists.at(-1)!.id } });
+    setLastPage(page.achievementSets.length);
+  };
+  const remove = async (list: List) => {
+    if (await catalogWrite(deleteList({ variables: { id: list.id } }), `Deleted ${list.title}.`)) {
+      setDeleting(undefined);
       refetch();
-      toast.success("Trophy list deleted.");
-    },
-    onError: (error) => toast.error(error.message || "Failed to delete trophy list."),
-  });
-
-  const [bulkDelete, { loading: bulkDeleting }] = useMutation(BULK_DELETE_ACHIEVEMENT_SETS, {
-    onCompleted: (data) => {
-      const payload = data?.bulkDeleteAchievementSets;
-      if (!payload?.success) {
-        toast.error(getMutationMessage(payload?.error));
-        return;
-      }
-      refetch();
-      setSelectedIds(new Set());
-      const count = payload.deletedCount || 0;
-      toast.success(`Deleted ${count} ${count === 1 ? "trophy list" : "trophy lists"}.`);
-    },
-    onError: (error) => toast.error(error.message || "Failed to delete trophy lists."),
-  });
-
-  const games: Game[] = useMemo(
-    () => gamesData?.games?.edges?.map((e: { node: Game }) => e.node) || [],
-    [gamesData]
-  );
-  const sets: AchievementSet[] = useMemo(
-    () => setsData?.achievementSets || [],
-    [setsData]
-  );
-  const familySets = useMemo(
-    () => (familyId ? sets.filter((s) => s.gameFamily?.id === familyId) : sets),
-    [familyId, sets]
-  );
-  const filteredSets = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return familySets;
-    }
-
-    const query = searchQuery.toLowerCase();
-    return familySets.filter(
-      (s) =>
-        s.title.toLowerCase().includes(query) ||
-        s.gameFamily?.title.toLowerCase().includes(query) ||
-        s.type.toLowerCase().includes(query)
-    );
-  }, [searchQuery, familySets]);
-
-  const resetAddForm = () => {
-    setNewTitle("");
-    setNewType("OFFICIAL");
-    setNewGameId("");
-  };
-
-  const resetEditForm = () => {
-    setEditingSet(null);
-    setEditTitle("");
-    setEditType("OFFICIAL");
-  };
-
-  const openEditModal = (set: AchievementSet) => {
-    setEditingSet(set);
-    setEditTitle(set.title);
-    setEditType(set.type);
-    setIsEditModalOpen(true);
-  };
-
-  const handleCreateSet = async () => {
-    if (!newTitle || !newGameId) return;
-    // Sets belong to the game family; the picker lists per-platform games
-    const gameFamilyId = games.find((g) => g.id === newGameId)?.gameFamilyId;
-    if (!gameFamilyId) {
-      toast.error("This game isn't linked to a game family yet.");
-      return;
-    }
-    await createSet({
-      variables: {
-        input: {
-          title: newTitle,
-          type: newType,
-          gameFamilyId,
-        },
-      },
-    });
-  };
-
-  const handleUpdateSet = async () => {
-    if (!editingSet || !editTitle) return;
-    try {
-      // updateAchievementSet only takes title and visibility; type has its own mutation
-      const { data } = await updateSet({
-        variables: { id: editingSet.id, input: { title: editTitle } },
-      });
-      if (!data?.updateAchievementSet.success) {
-        toast.error(data?.updateAchievementSet.error?.message || "Failed to update trophy list.");
-        return;
-      }
-
-      if (editType !== editingSet.type) {
-        const { data: typeData } = await setSetType({
-          variables: { id: editingSet.id, type: editType },
-        });
-        if (!typeData?.setAchievementSetType.success) {
-          refetch();
-          toast.error(typeData?.setAchievementSetType.error?.message || "Failed to change list type.");
-          return;
-        }
-      }
-
-      refetch();
-      setIsEditModalOpen(false);
-      resetEditForm();
-      toast.success("Trophy list updated.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to update trophy list.");
     }
   };
-
-  const openDeleteConfirm = (set: AchievementSet) => {
-    setSetToDelete(set);
-    setConfirmAction("single");
-    setConfirmOpen(true);
-  };
-
-  const openBulkDeleteConfirm = () => {
-    setConfirmAction("bulk");
-    setConfirmOpen(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (confirmAction === "bulk") {
-      await bulkDelete({ variables: { ids: Array.from(selectedIds) } });
-    } else if (setToDelete) {
-      await deleteSet({ variables: { id: setToDelete.id } });
-    }
-    setConfirmOpen(false);
-    setSetToDelete(null);
-  };
-
-  if (loading && sets.length === 0) {
-    return <PageSkeleton variant="rows" label="Loading trophy lists" />;
-  }
 
   return (
     <div>
-      <div className={styles.sectionHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>Trophy Lists</h1>
-          <p className={styles.sectionSubtitle}>Create and manage trophy lists for games.</p>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          {selectedIds.size > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={openBulkDeleteConfirm}
-            >
-              <Trash2 size={14} />
-              Delete {selectedIds.size}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Search and Add Bar */}
-      <div className={styles.searchBar}>
-        <div className={styles.searchInputWrapper}>
-          <Search size={18} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Search trophy lists..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-        <Button onClick={() => setIsAddModalOpen(true)}>
-          <Plus size={18} />
-          Add List
-        </Button>
-      </div>
-
-      {familyId && (
-        <p className={styles.sectionSubtitle} style={{ margin: "-8px 0 16px" }}>
-          Showing lists for {familySets[0]?.gameFamily?.title || "this game"}.{" "}
-          <Link href="/admin/trophy-lists" style={{ textDecoration: "underline" }}>
-            Show all
-          </Link>
-        </p>
-      )}
-
-      {/* Add Trophy List Modal */}
-      <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="sm:max-w-[480px]" onEnterKeySubmit={handleCreateSet}>
-          <DialogHeader>
-            <DialogTitle>Add New Trophy List</DialogTitle>
-            <DialogDescription>
-              Create a new trophy list for a game.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogBody className={styles.modalForm}>
-            <FormField label="Title" required>
-              <Input
-                placeholder="e.g. Main Trophies"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-              />
-            </FormField>
-
-            <FormField label="Type" required>
-              <Select value={newType} onValueChange={(value) => value && setNewType(value)}>
-                <SelectTrigger>
-                  <span>{SET_TYPE_LABELS[newType] || "Select type"}</span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="OFFICIAL">Official</SelectItem>
-                  <SelectItem value="COMPLETIONIST">Completionist</SelectItem>
-                  <SelectItem value="CUSTOM">Custom</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FormField label="Game" required>
-              <GameCombobox
-                games={games}
-                value={newGameId}
-                onChange={setNewGameId}
-                placeholder="Search for a game..."
-              />
-            </FormField>
-          </DialogBody>
-
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsAddModalOpen(false);
-                resetAddForm();
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleCreateSet}
-              loading={creating}
-              disabled={!newTitle || !newGameId}
-            >
-              Create List
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Trophy List Modal */}
-      <Dialog open={isEditModalOpen} onOpenChange={(open) => {
-        setIsEditModalOpen(open);
-        if (!open) resetEditForm();
-      }}>
-        <DialogContent className="sm:max-w-[480px]" onEnterKeySubmit={handleUpdateSet}>
-          <DialogHeader>
-            <DialogTitle>Edit Trophy List</DialogTitle>
-            <DialogDescription>
-              Update trophy list details.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogBody className={styles.modalForm}>
-            <FormField label="Title" required>
-              <Input
-                placeholder="e.g. Main Trophies"
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-              />
-            </FormField>
-
-            <FormField label="Type" required>
-              <Select value={editType} onValueChange={(value) => value && setEditType(value)}>
-                <SelectTrigger>
-                  <span>{SET_TYPE_LABELS[editType] || "Select type"}</span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="OFFICIAL">Official</SelectItem>
-                  <SelectItem value="COMPLETIONIST">Completionist</SelectItem>
-                  <SelectItem value="CUSTOM">Custom</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-          </DialogBody>
-
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsEditModalOpen(false);
-                resetEditForm();
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleUpdateSet}
-              loading={updating}
-              disabled={!editTitle}
-            >
-              Save Changes
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Select All Bar */}
-      {filteredSets.length > 0 && (
-        <div className={styles.selectAllBar}>
-          <input
-            type="checkbox"
-            checked={selectedIds.size === filteredSets.length && filteredSets.length > 0}
-            onChange={(e) => {
-              if (e.target.checked) {
-                setSelectedIds(new Set(filteredSets.map((s) => s.id)));
-              } else {
-                setSelectedIds(new Set());
-              }
-            }}
-          />
-          <span className={styles.selectAllLabel}>Select all ({filteredSets.length})</span>
-        </div>
-      )}
-
-      {/* Trophy lists */}
-      <div className={styles.itemsGrid}>
-        {filteredSets.map((set) => (
-          <div
-            key={set.id}
-            className={`${styles.itemCard} ${selectedIds.has(set.id) ? styles.selected : ""}`}
-          >
-            <input
-              type="checkbox"
-              className={styles.itemCheckbox}
-              checked={selectedIds.has(set.id)}
-              onChange={(e) => {
-                const newSet = new Set(selectedIds);
-                if (e.target.checked) newSet.add(set.id);
-                else newSet.delete(set.id);
-                setSelectedIds(newSet);
-              }}
-            />
-            <div className={styles.itemInfo}>
-              <span className={styles.itemName}>{set.title}</span>
-              <span className={styles.itemSlug}>{set.gameFamily?.title || "No game"}</span>
-              <span className={`${styles.badge} ${styles.badgeCount}`}>
-                {SET_TYPE_LABELS[set.type] || set.type}
-              </span>
-            </div>
-            <span className={styles.itemMeta}>
-              {set.achievementCount} {set.achievementCount === 1 ? "trophy" : "trophies"}
-            </span>
-            <div className={styles.itemActions}>
-              <Link
-                href={`/admin/trophies?setId=${set.id}`}
-                className={styles.actionBtn}
-                title="View Trophies"
-              >
-                <ExternalLink size={14} />
-              </Link>
-              <button
-                className={styles.actionBtn}
-                onClick={() => openEditModal(set)}
-                title="Edit"
-              >
-                <Pencil size={14} />
-              </button>
-              <button
-                className={`${styles.actionBtn} ${styles.danger}`}
-                onClick={() => openDeleteConfirm(set)}
-                title="Delete"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          </div>
-        ))}
-        {filteredSets.length === 0 && !loading && (
-          <p className={styles.emptyState}>
-            {searchQuery
-              ? `No trophy lists found matching "${searchQuery}"`
-              : "No trophy lists yet. Click Add List to create one."}
-          </p>
-        )}
-      </div>
-
-      {/* Confirm Delete Dialog */}
-      <AdminConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        onConfirm={handleConfirmDelete}
-        loading={bulkDeleting}
-        title={
-          confirmAction === "bulk"
-            ? `Delete ${selectedIds.size} ${selectedIds.size === 1 ? "trophy list" : "trophy lists"}?`
-            : `Delete ${setToDelete?.title}?`
+      <CatalogHero
+        title="Trophy lists"
+        action={
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus size={16} />
+            Add list
+          </Button>
         }
-        description={
-          confirmAction === "bulk"
-            ? `The selected ${selectedIds.size === 1 ? "trophy list and all its trophies" : "trophy lists and all their trophies"} will be permanently deleted.`
-            : "This trophy list and all its trophies will be permanently deleted."
-        }
-        confirmLabel="Delete"
       />
+      <div className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="list-search" className="text-sm font-medium text-fg">
+            Title
+          </label>
+          <CatalogSearchField
+            id="list-search"
+            placeholder="Search by title..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <AdminGamePicker value={game} onChange={(picked) => go({ game: picked?.id })} />
+      </div>
+
+      <QueryState
+        isLoading={loading && !data}
+        skeleton={<PageSkeleton variant="rows" label="Loading trophy lists" header={false} />}
+        error={error}
+        errorTitle="Couldn’t load the trophy lists"
+        errorAction={
+          <Button variant="secondary" onClick={() => refetch()}>
+            Try again
+          </Button>
+        }
+        isEmpty={lists.length === 0}
+        emptyState={
+          <EmptyState
+            icon={<Trophy />}
+            title={term || gameId ? "No lists match" : "No trophy lists yet"}
+            action={
+              term || gameId ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSearch("");
+                    go({ game: null, search: null });
+                  }}
+                >
+                  Clear filters
+                </Button>
+              ) : undefined
+            }
+          />
+        }
+      >
+        <ul className="divide-y divide-line border-y border-line">
+          {lists.map((list) => (
+            <li key={list.id} className="flex items-center gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-fg">{list.title}</p>
+                <p className="text-[13px] text-fg-3">
+                  {[
+                    list.game.title,
+                    list.dlc?.name,
+                    LIST_TYPES[list.type],
+                    list.visibility === "PRIVATE" && "Private",
+                    `${list.achievementCount} ${list.achievementCount === 1 ? "trophy" : "trophies"}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <Button
+                href={`/admin/trophies?game=${list.game.id}&list=${list.id}`}
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Trophies in ${list.title}`}
+              >
+                <ListChecks size={16} />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${list.title}`} onClick={() => setEditing(list)}>
+                <Pencil size={16} />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${list.title}`} onClick={() => setDeleting(list)}>
+                <Trash2 size={16} />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {hasMore && (
+          <div className="mt-8 flex justify-center">
+            <Button variant="secondary" loading={loading} onClick={loadMore}>
+              Load more
+            </Button>
+          </div>
+        )}
+      </QueryState>
+
+      {editing && (
+        <ListDialog
+          list={editing === "new" ? undefined : editing}
+          game={editing === "new" ? game : editing.game}
+          isAdmin={isAdmin}
+          onClose={() => setEditing(undefined)}
+          onSaved={refetch}
+        />
+      )}
+      {deleting && (
+        <AdminConfirmDialog
+          open
+          onOpenChange={(open) => !open && setDeleting(undefined)}
+          title={`Delete ${deleting.title}?`}
+          description="Its trophies and every tick of them go with it, and trophies on its releases are settled again."
+          confirmLabel="Delete list"
+          loading={removing}
+          onConfirm={() => remove(deleting)}
+        />
+      )}
     </div>
+  );
+}
+
+function ListDialog({
+  list,
+  game: startGame,
+  isAdmin,
+  onClose,
+  onSaved,
+}: {
+  list?: List;
+  game?: PickedGame;
+  isAdmin: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [game, setGame] = useState(startGame);
+  const { data } = useQuery<{ game: GameParts | null }>(GET_ADMIN_GAME, { variables: { id: game?.id }, skip: !game });
+  const parts = data?.game;
+  const [title, setTitle] = useState(list?.title ?? "");
+  const [type, setType] = useState(list?.type ?? "OFFICIAL");
+  const [visibility, setVisibility] = useState(list?.visibility ?? "PRIVATE");
+  const saved = list?.releases.map((release) => release.id) ?? [];
+  const [releaseIds, setReleaseIds] = useState(saved);
+  const [dlcId, setDlcId] = useState("");
+  const [createList] = useMutation(CREATE_ACHIEVEMENT_SET);
+  const [updateList] = useMutation(UPDATE_ACHIEVEMENT_SET);
+
+  const save = async () => {
+    if (!list) {
+      const input = {
+        gameId: game!.id,
+        title: title.trim(),
+        type,
+        visibility: type === "CUSTOM" ? visibility : undefined,
+        releaseIds,
+        dlcId: dlcId || null,
+      };
+      const id = await catalogWrite(createList({ variables: { input } }), `Added ${input.title}.`);
+      if (id) onSaved();
+      return Boolean(id);
+    }
+    // Each field goes only when it changed: a type change is for admins, and new releases settle trophies
+    const input = {
+      title: title.trim(),
+      ...(type !== list.type ? { type } : {}),
+      ...(type === "CUSTOM" && visibility !== list.visibility ? { visibility } : {}),
+      ...(releaseIds.length !== saved.length || releaseIds.some((id) => !saved.includes(id)) ? { releaseIds } : {}),
+    };
+    const id = await catalogWrite(updateList({ variables: { id: list.id, input } }), "List saved.");
+    if (id) onSaved();
+    return Boolean(id);
+  };
+
+  return (
+    <AdminFormDialog
+      title={list ? `Edit ${list.title}` : "Add trophy list"}
+      submitLabel={list ? "Save" : "Add list"}
+      submitDisabled={!game}
+      onClose={onClose}
+      onSubmit={save}
+    >
+      {!list && (
+        <AdminGamePicker
+          value={game}
+          onChange={(picked) => {
+            setGame(picked);
+            setReleaseIds([]);
+            setDlcId("");
+          }}
+        />
+      )}
+      <FormField label="Title" htmlFor="list-title" required>
+        <Input id="list-title" value={title} required onChange={(event) => setTitle(event.target.value)} />
+      </FormField>
+      {/* Only admins can change a list's type once it's made */}
+      {(!list || isAdmin) && (
+        <FormField label="Type" htmlFor="list-type">
+          <CatalogSelectField id="list-type" value={type} onChange={(event) => setType(event.target.value)}>
+            {Object.entries(LIST_TYPES).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </CatalogSelectField>
+        </FormField>
+      )}
+      {type === "CUSTOM" && (
+        <FormField label="Visibility" htmlFor="list-visibility">
+          <CatalogSelectField id="list-visibility" value={visibility} onChange={(event) => setVisibility(event.target.value)}>
+            <option value="PRIVATE">Private</option>
+            <option value="PUBLIC">Public</option>
+          </CatalogSelectField>
+        </FormField>
+      )}
+      {game &&
+        (parts ? (
+          <>
+            <ReleaseChecklist legend="Releases it covers" editions={parts.editions} value={releaseIds} onChange={setReleaseIds} />
+            {/* A list's DLC is set when it's made */}
+            {!list && parts.dlcs.length > 0 && (
+              <FormField label="DLC" htmlFor="list-dlc" hint="Leave empty for the base game’s list">
+                <CatalogSelectField id="list-dlc" value={dlcId} onChange={(event) => setDlcId(event.target.value)}>
+                  <option value="">None</option>
+                  {parts.dlcs.map((dlc) => (
+                    <option key={dlc.id} value={dlc.id}>
+                      {dlc.name}
+                    </option>
+                  ))}
+                </CatalogSelectField>
+              </FormField>
+            )}
+          </>
+        ) : (
+          <Skeleton className="h-24 w-full" />
+        ))}
+    </AdminFormDialog>
   );
 }

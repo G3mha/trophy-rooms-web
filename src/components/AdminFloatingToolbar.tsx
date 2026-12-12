@@ -87,12 +87,8 @@ export function AdminFloatingToolbar() {
   };
 
   const handleManageAchievements = () => {
-    // Trophy lists hang off the game family; a title search would also match sequels
-    router.push(
-      currentEntity.gameFamilyId
-        ? `/admin/trophy-lists?familyId=${encodeURIComponent(currentEntity.gameFamilyId)}`
-        : `/admin/trophy-lists?search=${encodeURIComponent(currentEntity.title)}`
-    );
+    // Trophy lists hang off the game; a title search would also match sequels
+    router.push(`/admin/trophy-lists?game=${encodeURIComponent(currentEntity.id)}`);
   };
 
   const getActions = (): ActionButton[] => {

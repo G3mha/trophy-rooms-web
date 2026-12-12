@@ -31,6 +31,12 @@ export const typePolicies: TypePolicies = {
           return args?.after ? [...existing, ...incoming] : incoming;
         },
       },
+      achievementSets: {
+        keyArgs: ["gameId", "search"],
+        merge(existing = [], incoming, { args }) {
+          return args?.after ? [...existing, ...incoming] : incoming;
+        },
+      },
     },
   },
 };

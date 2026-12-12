@@ -1,6 +1,5 @@
 import { gql } from "@apollo/client";
 import {
-  ACHIEVEMENT_SET_FRAGMENT,
   ACHIEVEMENT_FRAGMENT,
   USER_FRAGMENT,
 } from "./queries";
@@ -187,13 +186,29 @@ export const GET_ADMIN_GAME_SEARCH = gql`
   }
 `;
 
+// Trophy lists, a page at a time, A to Z: all of them, one game's, or by title.
+// Trusted users and admins see private ones too.
 export const GET_ACHIEVEMENT_SETS_ADMIN = gql`
-  query GetAchievementSetsAdmin($gameFamilyId: ID, $type: AchievementSetType, $visibility: AchievementSetVisibility) {
-    achievementSets(gameFamilyId: $gameFamilyId, type: $type, visibility: $visibility) {
-      ...AchievementSetFields
+  query AdminLists($gameId: ID, $search: String, $first: Int = 50, $after: ID) {
+    achievementSets(gameId: $gameId, search: $search, first: $first, after: $after) {
+      id
+      title
+      type
+      visibility
+      achievementCount
+      game {
+        id
+        title
+      }
+      dlc {
+        id
+        name
+      }
+      releases {
+        id
+      }
     }
   }
-  ${ACHIEVEMENT_SET_FRAGMENT}
 `;
 
 export const GET_ACHIEVEMENTS_ADMIN = gql`
