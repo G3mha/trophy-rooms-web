@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -15,6 +15,7 @@ export function AdminFormDialog({
   submitLabel = "Save",
   submitDisabled = false,
   destructive = false,
+  finalFocus,
   onClose,
   onSubmit,
   children,
@@ -24,6 +25,8 @@ export function AdminFormDialog({
   submitDisabled?: boolean;
   // For a submit that removes something, like a merge
   destructive?: boolean;
+  /** Where focus goes when it closes; the trigger by default */
+  finalFocus?: React.ComponentProps<typeof DialogContent>["finalFocus"];
   onClose: () => void;
   onSubmit: () => Promise<boolean>;
   children: React.ReactNode;
@@ -31,7 +34,7 @@ export function AdminFormDialog({
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent className="sm:max-w-[560px]">
+      <DialogContent className="sm:max-w-[560px]" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -57,4 +60,29 @@ export function AdminFormDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/**
+ * Focus after a row is deleted or merged away: the button that opened the
+ * dialog went with the row, so focus goes to the list around it instead. Put
+ * `target` on that list (with tabIndex -1), call `removed()` once the write
+ * went through, and pass `finalFocus` to the dialog.
+ */
+export function useFocusAfterRemove<T extends HTMLElement = HTMLDivElement>() {
+  const target = useRef<T>(null);
+  const done = useRef(false);
+  return {
+    target,
+    removed: () => {
+      done.current = true;
+    },
+    finalFocus: () => {
+      if (!done.current) return true;
+      done.current = false;
+      // Base UI would move focus to the list's first tabbable child, which can be
+      // the removed row until the refetch lands, so the list itself takes it
+      window.setTimeout(() => target.current?.focus());
+      return false;
+    },
+  };
 }

@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 
 interface AdminConfirmDialogProps {
   open: boolean;
+  /** Where focus goes when it closes; the trigger by default */
+  finalFocus?: React.ComponentProps<typeof DialogContent>["finalFocus"];
   title: string;
   description: string;
   confirmLabel?: string;
@@ -28,10 +30,11 @@ export function AdminConfirmDialog({
   loading = false,
   onOpenChange,
   onConfirm,
+  finalFocus,
 }: AdminConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px]">
+      <DialogContent className="sm:max-w-[420px]" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
