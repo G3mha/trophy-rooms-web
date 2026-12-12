@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { GitMerge, Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { DELETE_PRODUCT, MERGE_PRODUCTS } from "@/graphql/admin_mutations";
-import { GET_CATALOG_PLATFORMS, GET_PRODUCT, GET_PRODUCTS } from "@/graphql/queries";
+import { GET_CATALOG_PLATFORMS, GET_PRODUCTS } from "@/graphql/queries";
 import {
   AppImage,
   Button,
@@ -15,13 +15,11 @@ import {
   EmptyState,
   PageSkeleton,
   QueryState,
-  Skeleton,
 } from "@/components";
 import type { CopyProduct } from "@/components/AddCopyFlow";
-import { ProductForm, type EditableProduct } from "@/components/ProductForm";
+import { ProductDialog } from "@/components/admin/ProductDialog";
 import { AdminConfirmDialog } from "@/components/admin";
 import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
-import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GameCombobox } from "@/components/ui/game-combobox";
 import { productHref } from "@/lib/links";
 import { catalogWrite } from "@/lib/mutation-utils";
@@ -228,45 +226,6 @@ export default function AdminProductsPage() {
         />
       )}
     </div>
-  );
-}
-
-/** ProductForm, the one product form the app has, around the product being edited */
-function ProductDialog({ productId, onClose, onSaved }: { productId?: string; onClose: () => void; onSaved: () => void }) {
-  const [saving, setSaving] = useState(false);
-  const { data, error } = useQuery<{ product: EditableProduct | null }>(GET_PRODUCT, {
-    variables: { id: productId },
-    skip: !productId,
-  });
-  const product = data?.product ?? undefined;
-  return (
-    <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
-      <DialogContent className="sm:max-w-[560px]">
-        <DialogHeader>
-          <DialogTitle>{productId ? "Edit product" : "Add product"}</DialogTitle>
-        </DialogHeader>
-        {productId && !product ? (
-          <DialogBody>
-            {error || data ? (
-              <p className="text-sm text-destructive">{error?.message ?? "This product no longer exists."}</p>
-            ) : (
-              <Skeleton className="h-64 w-full" />
-            )}
-          </DialogBody>
-        ) : (
-          // ProductForm refreshes the product lists itself once it saves
-          <ProductForm
-            product={product}
-            onSaved={() => {
-              onSaved();
-              onClose();
-            }}
-            onCancel={onClose}
-            onSavingChange={setSaving}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
   );
 }
 
