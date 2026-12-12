@@ -4,19 +4,17 @@ import { useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { toast } from "sonner";
-import { CalendarClock, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { GET_MY_PLAY_JOURNAL, GET_MY_RUNS } from "@/graphql/queries";
 import { LOG_PLAY_SESSION, UPDATE_PLAY_SESSION, DELETE_PLAY_SESSION } from "@/graphql/mutations";
 import {
   PageShell,
   PageSkeleton,
-  EmptyState,
   Button,
   AppImage,
   CatalogHero,
   SectionHeading,
   SummaryStats,
-  ErrorState,
   Skeleton,
 } from "@/components";
 import { CatalogSelectField } from "@/components/CatalogFilterPanel";
@@ -441,22 +439,23 @@ export default function JournalPage() {
         <section>
           <SectionHeading ref={historyRef} title="Play history" />
           {loading && sessions.length === 0 ? (
-            <PageSkeleton variant="rows" label="Loading sessions" header={false} />
+            <div role="status" aria-label="Loading sessions" className="mt-1 divide-y divide-line">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 py-3">
+                  <Skeleton className="aspect-[3/4] w-10 shrink-0" />
+                  <Skeleton className="h-4 max-w-[240px] flex-1" />
+                </div>
+              ))}
+            </div>
           ) : error ? (
-            <ErrorState
-              title="Couldn’t load your sessions"
-              action={
-                <Button variant="secondary" onClick={() => refetch()}>
-                  Try again
-                </Button>
-              }
-            />
+            <div className="mt-4 flex flex-col items-start gap-2">
+              <p className="text-sm text-fg-2">Couldn’t load your sessions.</p>
+              <Button variant="secondary" size="sm" onClick={() => refetch()}>
+                Try again
+              </Button>
+            </div>
           ) : sessions.length === 0 ? (
-            <EmptyState
-              icon={<CalendarClock size={48} />}
-              title="No play sessions yet"
-              description="Log what you played and for how long."
-            />
+            <p className="mt-4 text-sm text-fg-3">No play sessions yet.</p>
           ) : (
             dayGroups.map((group) => (
               // A day is a label over its rows; the heading's line is the only line above them
