@@ -79,7 +79,7 @@ export default function AdminReportsPage() {
           </Button>
         }
         isEmpty={queue.length === 0}
-        emptyState={<EmptyState icon={<Flag />} title="No open reports." />}
+        emptyState={<EmptyState icon={<Flag />} title="No open reports" />}
       >
         <ul className="divide-y divide-line">
           {queue.map((group) => {
