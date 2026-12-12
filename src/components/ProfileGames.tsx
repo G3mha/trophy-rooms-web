@@ -79,6 +79,7 @@ export function ProfileGames({
   runs: ProfileRun[];
   isOwnProfile: boolean;
 }) {
+  // A card opens the owner's own run; another player's run id means nothing to the viewer
   const platinums = byGame(trophies);
   const platinumGames = new Set(platinums.map(([trophy]) => trophy.release.edition.game.id));
   const playing = byGame(
@@ -98,7 +99,7 @@ export function ProfileGames({
                 <Card
                   key={trophy.id}
                   release={trophy.release}
-                  runId={trophy.run?.id}
+                  runId={isOwnProfile ? trophy.run?.id : undefined}
                   progress={trophy.run?.progress}
                   line={[...new Set(group.map((t) => t.release.platform.name))].join(" · ")}
                   trophyEarnedAt={trophy.earnedAt}
@@ -121,7 +122,7 @@ export function ProfileGames({
                 <Card
                   key={run.id}
                   release={run.release}
-                  runId={run.id}
+                  runId={isOwnProfile ? run.id : undefined}
                   progress={run.progress}
                   line={[run.release.platform.name, group.length > 1 && `${group.length} runs`].filter(Boolean).join(" · ")}
                 />
