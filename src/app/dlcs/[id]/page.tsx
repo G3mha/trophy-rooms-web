@@ -195,7 +195,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
                     <>
                       {" for "}
                       <Link
-                        href={gameHref(game.slug, release?.id)}
+                        href={gameHref(game.slug, releaseParam ?? release?.id)}
                         className="rounded-sm text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                       >
                         {game.title}
