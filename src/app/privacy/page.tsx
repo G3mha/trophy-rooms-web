@@ -140,7 +140,17 @@ export default function PrivacyPolicy() {
             <strong>Sign in with Steam:</strong> If you choose to sign in with Steam, Steam
             (Valve) tells us your Steam account ID, and we may read your public Steam display
             name and avatar. Steam doesn&apos;t share your email, and we never see your Steam
-            password or other Steam account data.
+            password.
+          </p>
+          <p>
+            <strong>Steam sync:</strong> When you sync Steam, we read the games you own on
+            Steam, your playtime and your achievement unlocks. We keep the games you choose to
+            import, as copies and runs, and their unlocked achievements with unlock times.
+            Playtime only sets which games start picked: we hold your Steam games and playtime
+            for 15 minutes while you pick, and don&apos;t keep them after that. To match your
+            games to our catalog, we send Steam app IDs to IGDB (Twitch), but not who you are.
+            Achievement icons on Steam lists load from Steam&apos;s servers, which receive your
+            IP address and standard request details.
           </p>
           <p>
             <strong>Cloudflare (Images):</strong> Trophy images are served from
