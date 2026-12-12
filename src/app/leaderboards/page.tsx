@@ -13,6 +13,8 @@ import {
 } from "@/graphql/queries";
 import Link from "next/link";
 import {
+  Button,
+  ErrorState,
   PageSkeleton,
   LeaderboardEntry,
   FastestCompletionEntry,
@@ -22,11 +24,7 @@ import {
   PageShell,
 } from "@/components";
 
-type LeaderboardTab =
-  | "trophies"
-  | "achievements"
-  | "games"
-  | "fastest";
+type LeaderboardTab = "platinums" | "trophies" | "games" | "fastest";
 
 interface LeaderboardEntryData {
   rank: number;
@@ -40,21 +38,22 @@ interface FastestCompletionData {
   rank: number;
   userId: string;
   userName: string | null;
-  gameId: string;
+  gameSlug: string;
   gameTitle: string;
+  releaseId: string;
   completionTimeHours: number;
   completedAt: string;
 }
 
 const TABS: { value: LeaderboardTab; label: string; icon: LucideIcon }[] = [
-  { value: "trophies", label: "Platinums", icon: Trophy },
-  { value: "achievements", label: "Trophies", icon: Medal },
+  { value: "platinums", label: "Platinums", icon: Trophy },
+  { value: "trophies", label: "Trophies", icon: Medal },
   { value: "games", label: "Games", icon: Gamepad2 },
   { value: "fastest", label: "Fastest Platinum", icon: Zap },
 ];
 
 // Trophies show as a trophy icon; the word stays for screen readers
-const ACHIEVEMENTS_LABEL = (
+const TROPHIES_LABEL = (
   <>
     <Trophy size={12} className="inline align-[-0.125em]" aria-hidden />
     <span className="sr-only">Trophies</span>
@@ -62,17 +61,25 @@ const ACHIEVEMENTS_LABEL = (
 );
 
 const VALUE_LABELS: Record<LeaderboardTab, ReactNode> = {
-  trophies: "Platinums",
-  achievements: ACHIEVEMENTS_LABEL,
+  platinums: "Platinums",
+  trophies: TROPHIES_LABEL,
   games: "Games",
   fastest: "",
 };
 
 const SECONDARY_LABELS: Record<LeaderboardTab, ReactNode> = {
-  trophies: ACHIEVEMENTS_LABEL,
-  achievements: "Platinums",
+  platinums: TROPHIES_LABEL,
+  trophies: "Platinums",
   games: "Platinums",
   fastest: "",
+};
+
+// Each board's field in its query's answer
+const FIELDS: Record<LeaderboardTab, string> = {
+  platinums: "leaderboardByTrophies",
+  trophies: "leaderboardByAchievements",
+  games: "leaderboardByGamesPlayed",
+  fastest: "fastestCompletions",
 };
 
 // "1 Platinum", not "1 Platinums". Icon labels pass through unchanged
@@ -81,76 +88,24 @@ function labelFor(label: ReactNode, count?: number): ReactNode {
 }
 
 export default function LeaderboardsPage() {
-  const [activeTab, setActiveTab] = useState<LeaderboardTab>("trophies");
+  const [activeTab, setActiveTab] = useState<LeaderboardTab>("platinums");
   const { isLoaded, isSignedIn } = useAuth();
   // Leaderboard entries carry the database user id, so match against me.id
   const { data: meData } = useQuery(GET_ME, { skip: !isSignedIn });
 
-  const { data: trophiesData, loading: trophiesLoading } = useQuery(
-    GET_LEADERBOARD_BY_TROPHIES,
-    {
-      variables: { limit: 25 },
-      skip: activeTab !== "trophies",
-    }
-  );
-
-  const { data: achievementsData, loading: achievementsLoading } = useQuery(
-    GET_LEADERBOARD_BY_ACHIEVEMENTS,
-    {
-      variables: { limit: 25 },
-      skip: activeTab !== "achievements",
-    }
-  );
-
-  const { data: gamesData, loading: gamesLoading } = useQuery(
-    GET_LEADERBOARD_BY_GAMES,
-    {
-      variables: { limit: 25 },
-      skip: activeTab !== "games",
-    }
-  );
-
-  const { data: fastestData, loading: fastestLoading } = useQuery(
-    GET_FASTEST_COMPLETIONS,
-    {
-      variables: { limit: 25 },
-      skip: activeTab !== "fastest",
-    }
-  );
-
-  const getLeaderboardData = (): LeaderboardEntryData[] | FastestCompletionData[] | null => {
-    switch (activeTab) {
-      case "trophies":
-        return trophiesData?.leaderboardByTrophies || null;
-      case "achievements":
-        return achievementsData?.leaderboardByAchievements || null;
-      case "games":
-        return gamesData?.leaderboardByGamesPlayed || null;
-      case "fastest":
-        return fastestData?.fastestCompletions || null;
-      default:
-        return null;
-    }
+  // So "Try again" shows the skeleton while it retries
+  const options = { variables: { limit: 25 }, notifyOnNetworkStatusChange: true };
+  const boards = {
+    platinums: useQuery(GET_LEADERBOARD_BY_TROPHIES, { ...options, skip: activeTab !== "platinums" }),
+    trophies: useQuery(GET_LEADERBOARD_BY_ACHIEVEMENTS, { ...options, skip: activeTab !== "trophies" }),
+    games: useQuery(GET_LEADERBOARD_BY_GAMES, { ...options, skip: activeTab !== "games" }),
+    fastest: useQuery(GET_FASTEST_COMPLETIONS, { ...options, skip: activeTab !== "fastest" }),
   };
-
-  const isLoading = () => {
-    switch (activeTab) {
-      case "trophies":
-        return trophiesLoading;
-      case "achievements":
-        return achievementsLoading;
-      case "games":
-        return gamesLoading;
-      case "fastest":
-        return fastestLoading;
-      default:
-        return false;
-    }
-  };
+  const board = boards[activeTab];
+  const leaderboardData: LeaderboardEntryData[] | FastestCompletionData[] | undefined =
+    board.data?.[FIELDS[activeTab]];
 
   const currentTab = TABS.find((t) => t.value === activeTab)!;
-  const leaderboardData = getLeaderboardData();
-  const loading = isLoading();
   const currentUserId = meData?.me?.id;
 
   return (
@@ -159,20 +114,31 @@ export default function LeaderboardsPage() {
 
       <FilterTabs label="Board" className="mb-2" tabs={TABS} value={activeTab} onChange={setActiveTab} />
 
-      {loading ? (
+      {board.loading && !leaderboardData ? (
         <PageSkeleton variant="rows" label="Loading leaderboard" header={false} count={10} />
+      ) : board.error ? (
+        <ErrorState
+          title="Couldn’t load the leaderboard"
+          description={board.error.message}
+          action={
+            <Button variant="secondary" onClick={() => board.refetch()}>
+              Try again
+            </Button>
+          }
+        />
       ) : !leaderboardData || leaderboardData.length === 0 ? (
         <EmptyState icon={<currentTab.icon />} title="No entries yet" />
       ) : activeTab === "fastest" ? (
         <ul className="divide-y divide-line">
           {(leaderboardData as FastestCompletionData[]).map((entry) => (
             <FastestCompletionEntry
-              key={`${entry.userId}-${entry.gameId}`}
+              key={`${entry.userId}-${entry.releaseId}`}
               rank={entry.rank}
               userId={entry.userId}
               userName={entry.userName}
-              gameId={entry.gameId}
+              gameSlug={entry.gameSlug}
               gameTitle={entry.gameTitle}
+              releaseId={entry.releaseId}
               completionTimeHours={entry.completionTimeHours}
               completedAt={entry.completedAt}
               highlight={entry.userId === currentUserId}

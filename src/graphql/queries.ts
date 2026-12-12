@@ -1023,8 +1023,9 @@ export const GET_FASTEST_COMPLETIONS = gql`
       rank
       userId
       userName
-      gameId
+      gameSlug
       gameTitle
+      releaseId
       completionTimeHours
       completedAt
     }

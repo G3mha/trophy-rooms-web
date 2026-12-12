@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Medal } from "lucide-react";
 import { getDisplayName } from "@/lib/avatar-utils";
+import { gameHref, userHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "./UserAvatar";
 import { TIER_STYLES } from "./AchievementCard";
@@ -51,7 +52,7 @@ function Player({
     <div className="min-w-0">
       <div className="flex min-w-0 items-center">
         <Link
-          href={`/users/${userId}`}
+          href={userHref(userId)}
           className={cn(linkClass, "flex min-w-0 items-center gap-3")}
         >
           <UserAvatar name={userName} userId={userId} />
@@ -100,8 +101,9 @@ interface FastestCompletionEntryProps {
   rank: number;
   userId: string;
   userName: string | null;
-  gameId: string;
+  gameSlug: string;
   gameTitle: string;
+  releaseId: string;
   completionTimeHours: number;
   completedAt: string;
   highlight?: boolean;
@@ -126,8 +128,9 @@ export function FastestCompletionEntry({
   rank,
   userId,
   userName,
-  gameId,
+  gameSlug,
   gameTitle,
+  releaseId,
   completionTimeHours,
   completedAt,
   highlight = false,
@@ -137,7 +140,7 @@ export function FastestCompletionEntry({
       <Rank rank={rank} />
       <Player userId={userId} userName={userName} highlight={highlight}>
         <p className="mt-0.5 flex min-w-0 items-baseline gap-2 text-[13px] text-fg-3">
-          <Link href={`/games/${gameId}`} className={cn(linkClass, "min-w-0 truncate")}>
+          <Link href={gameHref(gameSlug, releaseId)} className={cn(linkClass, "min-w-0 truncate")}>
             {gameTitle}
           </Link>
           <span className="shrink-0 tabular-nums">{new Date(completedAt).toLocaleDateString()}</span>
