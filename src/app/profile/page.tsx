@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getMutationMessage } from "@/lib/mutation-utils";
+import { userHref } from "@/lib/links";
 import {
   BIO_MAX_LENGTH,
   NAME_MAX_LENGTH,
@@ -21,8 +22,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
 import {
+  GET_MY_COLLECTION_GAMES,
   GET_MY_PROFILE,
-  GET_MY_SHOWCASE_CANDIDATES,
+  GET_MY_TROPHIES,
   SET_PROFILE_SHOWCASE,
   UPDATE_MY_PROFILE,
 } from "@/graphql";
@@ -35,6 +37,16 @@ const EMPTY_CANDIDATES: Partial<Record<ShowcaseKey, string>> = {
   platinums: "Earn a Platinum and it can go here.",
   collection: "Add games to your collection and they can go here.",
 };
+
+interface PlayedRelease {
+  edition: { game: ShowcaseGame };
+}
+
+// The games of these releases, once each, by title
+const gamesOf = (releases: PlayedRelease[]): ShowcaseGame[] =>
+  [...new Map(releases.map(({ edition: { game } }) => [game.id, game])).values()].sort((a, b) =>
+    a.title.localeCompare(b.title)
+  );
 
 // Center-crops to a square and scales down, so phone photos fit the
 // bucket's 2 MB limit and every avatar is the same size.
@@ -72,14 +84,16 @@ function formSnapshot(
 export default function EditProfilePage() {
   const { isLoaded, isSignedIn, userId: supabaseId } = useAuth();
   const { data, loading } = useQuery(GET_MY_PROFILE, { skip: !isSignedIn });
-  const { data: platinumData } = useQuery(GET_MY_SHOWCASE_CANDIDATES, {
-    variables: { list: "PLATINUMS" },
-    skip: !isSignedIn,
-  });
-  const { data: collectionData } = useQuery(GET_MY_SHOWCASE_CANDIDATES, {
-    variables: { list: "COLLECTION" },
-    skip: !isSignedIn,
-  });
+  // What the server lets each list hold: games with a Platinum, games with a copy.
+  // The trophy room asks for the same 100 trophies, so the two share them.
+  const { data: platinumData } = useQuery<{ myTrophies: { edges: { node: { release: PlayedRelease } }[] } }>(
+    GET_MY_TROPHIES,
+    { variables: { first: 100 }, skip: !isSignedIn }
+  );
+  const { data: collectionData } = useQuery<{ myCollection: { product: { releases: PlayedRelease[] } }[] }>(
+    GET_MY_COLLECTION_GAMES,
+    { skip: !isSignedIn }
+  );
   const [updateProfile] = useMutation(UPDATE_MY_PROFILE);
   const [setShowcase] = useMutation(SET_PROFILE_SHOWCASE);
 
@@ -143,8 +157,8 @@ export default function EditProfilePage() {
   if (!isSignedIn || !profile || !supabaseId) return <RedirectToSignIn />;
 
   const candidates: Partial<Record<ShowcaseKey, ShowcaseGame[]>> = {
-    platinums: platinumData?.myShowcaseCandidates ?? [],
-    collection: collectionData?.myShowcaseCandidates ?? [],
+    platinums: gamesOf(platinumData?.myTrophies.edges.map(({ node }) => node.release) ?? []),
+    collection: gamesOf(collectionData?.myCollection.flatMap(({ product }) => product.releases) ?? []),
   };
 
   const saveAvatar = async (avatarPath: string | null) => {
@@ -215,7 +229,7 @@ export default function EditProfilePage() {
       await Promise.all(
         SHOWCASE_LISTS.map(async ({ list, key, title }) => {
           const { data: listResult } = await setShowcase({
-            variables: { list, gameFamilyIds: showcases[key].map((game) => game.id) },
+            variables: { list, gameIds: showcases[key].map((game) => game.id) },
           });
           if (!listResult?.setProfileShowcase.success) {
             throw new Error(`${title}: ${getMutationMessage(listResult?.setProfileShowcase.error)}`);
@@ -236,7 +250,7 @@ export default function EditProfilePage() {
       <CatalogHero
         title="Edit profile"
         action={
-          <Button variant="secondary" size="sm" href={`/users/${profile.id}`}>
+          <Button variant="secondary" size="sm" href={userHref(profile.id)}>
             View profile
           </Button>
         }

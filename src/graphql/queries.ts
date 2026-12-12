@@ -949,12 +949,29 @@ export const GET_MY_PROFILE = gql`
   ${PROFILE_FRAGMENT}
 `;
 
-export const GET_MY_SHOWCASE_CANDIDATES = gql`
-  query GetMyShowcaseCandidates($list: ShowcaseList!) {
-    myShowcaseCandidates(list: $list) {
+// The games of the viewer's copies: what "Collection favorites" may hold
+export const GET_MY_COLLECTION_GAMES = gql`
+  query MyCollectionGames {
+    myCollection {
       id
-      title
+      product {
+        id
+        releases {
+          ...PlayedReleaseFields
+        }
+      }
+    }
+  }
+  ${PLAYED_RELEASE_FIELDS}
+`;
+
+// Any catalog game by title, for "Favorite games of all time"
+export const GET_GAME_AUTOCOMPLETE = gql`
+  query GameAutocomplete($query: String!, $limit: Int) {
+    autocompleteGames(query: $query, limit: $limit) {
+      id
       slug
+      title
       coverUrl
     }
   }

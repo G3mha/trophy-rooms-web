@@ -5,7 +5,7 @@ import { useQuery } from "@apollo/client";
 import { ArrowDown, ArrowUp, Gamepad2, X } from "lucide-react";
 import { AppImage, Button, SectionHeading } from "@/components";
 import { GameCombobox } from "@/components/ui/game-combobox";
-import { GLOBAL_SEARCH } from "@/graphql/queries";
+import { GET_GAME_AUTOCOMPLETE } from "@/graphql/queries";
 import { SHOWCASE_MAX_GAMES, type ShowcaseGame } from "@/lib/profile";
 
 interface ShowcaseEditorProps {
@@ -132,16 +132,11 @@ function CatalogGamePicker({
     return () => window.clearTimeout(timer);
   }, [search]);
 
-  // The header's public search; its GAME results are game families, in rank order
-  const { data, loading } = useQuery<{
-    globalSearch: { items: { id: string; type: string; title: string; coverUrl: string | null }[] };
-  }>(GLOBAL_SEARCH, { variables: { query: term, limit: 25 }, skip: term === "" });
-  const results: ShowcaseGame[] =
-    term === ""
-      ? []
-      : (data?.globalSearch.items ?? [])
-          .filter((item) => item.type === "GAME")
-          .map(({ id, title, coverUrl }) => ({ id, title, slug: "", coverUrl }));
+  const { data, loading } = useQuery<{ autocompleteGames: ShowcaseGame[] }>(GET_GAME_AUTOCOMPLETE, {
+    variables: { query: term, limit: 20 },
+    skip: term === "",
+  });
+  const results = term === "" ? [] : (data?.autocompleteGames ?? []);
 
   return (
     <GameCombobox

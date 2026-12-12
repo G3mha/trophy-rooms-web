@@ -292,8 +292,8 @@ export const UPDATE_MY_PROFILE = gql`
 `;
 
 export const SET_PROFILE_SHOWCASE = gql`
-  mutation SetProfileShowcase($list: ShowcaseList!, $gameFamilyIds: [ID!]!) {
-    setProfileShowcase(list: $list, gameFamilyIds: $gameFamilyIds) {
+  mutation SetProfileShowcase($list: ShowcaseList!, $gameIds: [ID!]!) {
+    setProfileShowcase(list: $list, gameIds: $gameIds) {
       success
       error {
         message
