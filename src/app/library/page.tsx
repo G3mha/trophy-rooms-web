@@ -77,7 +77,7 @@ export default function LibraryPage() {
         titleMeta={error ? undefined : runs.length === 1 ? "1 run" : `${runs.length} runs`}
         divider={Boolean(error)}
         action={
-          <Button href="/library/steam" variant="secondary" size="sm">
+          <Button href="/sync/steam" variant="secondary" size="sm">
             Sync Steam
           </Button>
         }

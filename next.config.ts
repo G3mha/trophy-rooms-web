@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
       { source: "/bundles", destination: "/products", permanent: true },
       { source: "/admin/bundles", destination: "/admin/products", permanent: true },
       { source: "/admin/game-versions", destination: "/admin/games", permanent: true },
+      // Steam sync moved into the Sync section
+      { source: "/library/steam", destination: "/sync/steam", permanent: true },
     ];
   },
 };
