@@ -44,8 +44,7 @@ function groupGamesByTitle(games: GameNode[]): GameGroup[] {
 
 const WALL_SIZE = 8;
 
-// Every catalog platform that has an icon in public/platforms, plus Steam, grouped by maker and in release order.
-// Analogue Pocket, MiSTer and Steam Deck have no icon yet.
+// Every catalog platform, plus Steam, grouped by maker and in release order.
 const HERO_PLATFORMS = [
   { slug: "ps1", name: "PlayStation" },
   { slug: "ps2", name: "PlayStation 2" },
@@ -80,8 +79,11 @@ const HERO_PLATFORMS = [
   { slug: "atari-7800", name: "Atari 7800" },
   { slug: "turbografx-16", name: "TurboGrafx-16" },
   { slug: "neo-geo", name: "Neo Geo" },
+  { slug: "analogue-pocket", name: "Analogue Pocket" },
+  { slug: "mister", name: "MiSTer" },
   { slug: "pc", name: "PC (Windows)" },
   { slug: "steam", name: "Steam" },
+  { slug: "steam-deck", name: "Steam Deck" },
   { slug: "macos", name: "macOS" },
   { slug: "linux", name: "Linux" },
   { slug: "ios", name: "iOS" },
@@ -129,17 +131,17 @@ export default function HomePage() {
             <br />
             you own, in one place.
           </h1>
-          {/* gap-1 fits 20 icons per row in the 576px desktop column: two even rows of 20 */}
+          {/* 22px icons with gap-1 fit 22 per row in the 576px desktop column, so 43 icons make two near-even rows */}
           <div className="mt-5 flex flex-wrap items-center gap-1">
             {HERO_PLATFORMS.map(({ slug, name }) => (
-              <PlatformIcon key={slug} slug={slug} name={name} className="size-6" />
+              <PlatformIcon key={slug} slug={slug} name={name} className="size-[22px]" />
             ))}
             {/* RA's mark is a bare wordmark, so it gets a tile like the others */}
             <span
-              className="grid size-6 place-items-center rounded-[6px] bg-surface ring-1 ring-white/[0.06]"
+              className="grid size-[22px] place-items-center rounded-[6px] bg-surface ring-1 ring-white/[0.06]"
               title="RetroAchievements"
             >
-              <AppImage src="/platforms/retroachievements.webp" alt="RetroAchievements" className="w-[18px]" />
+              <AppImage src="/platforms/retroachievements.webp" alt="RetroAchievements" className="w-4" />
             </span>
           </div>
           <GlobalSearch className="mt-8" shortcut />
