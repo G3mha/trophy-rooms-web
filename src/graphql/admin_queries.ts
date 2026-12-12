@@ -101,7 +101,8 @@ export const GET_ADMIN_GAME = gql`
         type
         description
         coverUrl
-        releases {
+        # Only its own links, what updateDlc's releaseIds writes; DLC.releases adds editions' and lists'
+        soldForReleases {
           id
         }
       }

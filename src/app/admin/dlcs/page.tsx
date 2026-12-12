@@ -24,7 +24,7 @@ interface Dlc {
   type: string;
   description: string | null;
   coverUrl: string | null;
-  releases: { id: string }[];
+  soldForReleases: { id: string }[];
 }
 
 interface Game {
@@ -49,7 +49,7 @@ export default function AdminDlcsPage() {
   const platformsOf = (dlc: Dlc) =>
     game!.editions
       .flatMap((edition) => edition.releases)
-      .filter((release) => dlc.releases.some((r) => r.id === release.id))
+      .filter((release) => dlc.soldForReleases.some((r) => r.id === release.id))
       .map((release) => release.platform.name);
 
   const remove = async (dlc: Dlc) => {
@@ -143,22 +143,22 @@ function DlcDialog({ game, dlc, onClose, onSaved }: { game: Game; dlc?: Dlc; onC
   const [type, setType] = useState(dlc?.type ?? "DLC");
   const [description, setDescription] = useState(dlc?.description ?? "");
   const [coverUrl, setCoverUrl] = useState(dlc?.coverUrl ?? "");
-  const saved = dlc?.releases.map((release) => release.id) ?? [];
-  const [releaseIds, setReleaseIds] = useState(saved);
+  const [releaseIds, setReleaseIds] = useState(dlc?.soldForReleases.map((release) => release.id) ?? []);
   const [createDlc] = useMutation(CREATE_DLC);
   const [updateDlc] = useMutation(UPDATE_DLC);
 
   const save = async () => {
-    const input = { name: name.trim(), type, description: description.trim() || null, coverUrl: coverUrl.trim() || null };
-    // The releases read back include ones an edition or list links, so they're only sent when changed
-    const changed = releaseIds.length !== saved.length || releaseIds.some((id) => !saved.includes(id));
+    const input = {
+      name: name.trim(),
+      type,
+      description: description.trim() || null,
+      coverUrl: coverUrl.trim() || null,
+      releaseIds,
+    };
     const id = dlc
-      ? await catalogWrite(
-          updateDlc({ variables: { id: dlc.id, input: { ...input, ...(changed ? { releaseIds } : {}) } } }),
-          "DLC saved.",
-        )
+      ? await catalogWrite(updateDlc({ variables: { id: dlc.id, input } }), "DLC saved.")
       : await catalogWrite(
-          createDlc({ variables: { input: { ...input, gameId: game.id, slug: slug.trim() || null, releaseIds } } }),
+          createDlc({ variables: { input: { ...input, gameId: game.id, slug: slug.trim() || null } } }),
           `Added ${input.name}.`,
         );
     if (id) onSaved();
