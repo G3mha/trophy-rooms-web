@@ -48,7 +48,7 @@ export function ShowcaseEditor({
       {games.length > 0 && (
         <ol className="divide-y divide-line">
           {games.map((game, index) => (
-            <li key={game.id} className="flex items-center gap-3 py-3">
+            <li key={game.id} className="flex items-center gap-3 py-4">
               <span className="w-5 shrink-0 text-sm tabular-nums text-fg-3">{index + 1}</span>
               <span className="flex aspect-[3/4] w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface text-fg-3 ring-1 ring-white/[0.06]">
                 <AppImage src={game.coverUrl} alt="" className="size-full object-cover" fallback={<Gamepad2 size={18} aria-hidden />} />

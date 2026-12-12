@@ -260,7 +260,7 @@ export default function EditProfilePage() {
       <form onSubmit={handleSave} className="[&_button]:scroll-mb-24 [&_input]:scroll-mb-24 [&_textarea]:scroll-mb-24">
         <section aria-labelledby="profile-heading" className="pt-4">
           <SectionHeading id="profile-heading" title="Profile" />
-          <div className="mt-6 flex flex-col gap-6 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-6 sm:flex-row">
             <div className="flex shrink-0 flex-col items-start gap-3 sm:items-center">
               <span {...(profile.avatarUrl ? { role: "img", "aria-label": "Your profile picture" } : {})}>
                 <UserAvatar
@@ -329,7 +329,7 @@ export default function EditProfilePage() {
 
         <section aria-labelledby="social-heading" className="mt-10">
           <SectionHeading id="social-heading" title="Social links" />
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div className="mt-4 grid gap-5 sm:grid-cols-2">
             {SOCIAL_NETWORKS.map(({ network, label, placeholder }) => (
               <FormField key={network} label={label} htmlFor={`social-${network}`}>
                 <Input
