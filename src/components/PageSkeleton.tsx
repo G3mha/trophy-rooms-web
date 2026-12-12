@@ -19,7 +19,7 @@ const DEFAULT_COUNT = { covers: 12, cards: 6, rows: 8, detail: 4, profile: 4 };
 
 function Row() {
   return (
-    <div className="flex h-[52px] items-center gap-3 border-b border-line">
+    <div className="flex h-[52px] items-center gap-3">
       <Skeleton className="size-8 flex-none" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Skeleton className="h-3 w-full max-w-[260px]" />
@@ -31,7 +31,8 @@ function Row() {
 
 function Rows({ items }: { items: number[] }) {
   return (
-    <div className="flex flex-col border-t border-line">
+    // Lines between rows only, like the lists they stand in for: the line above is the heading's or the tabs'
+    <div className="flex flex-col divide-y divide-line">
       {items.map((i) => (
         <Row key={i} />
       ))}
