@@ -365,8 +365,8 @@ export default function AccountPage() {
             const onlySignIn = identities.length < 2;
             return (
               <li key={id} className={rowClass}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface ring-1 ring-line-strong">
-                  <Logo className="size-4" />
+                <span className="flex size-8 shrink-0 items-center justify-center">
+                  <Logo className="size-5" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-sm font-medium">{label}</span>
@@ -376,7 +376,7 @@ export default function AccountPage() {
                 </div>
                 {identity ? (
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
                     loading={busyProvider === id}
                     disabled={onlySignIn}
