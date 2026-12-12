@@ -81,7 +81,7 @@ export default function AdminReportsPage() {
         isEmpty={queue.length === 0}
         emptyState={<EmptyState icon={<Flag />} title="No open reports." />}
       >
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="divide-y divide-line">
           {queue.map((group) => {
             const key = `${group.target}:${group.targetId}`;
             return (

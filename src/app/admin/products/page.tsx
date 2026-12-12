@@ -152,7 +152,7 @@ export default function AdminProductsPage() {
             />
           }
         >
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line">
             {products.map((product) => (
               <li key={product.id} className="flex items-center gap-3 py-3">
                 <div className="h-14 w-10 shrink-0 overflow-hidden rounded-sm bg-surface ring-1 ring-white/[0.06]">

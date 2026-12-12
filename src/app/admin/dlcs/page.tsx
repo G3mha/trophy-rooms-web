@@ -96,7 +96,7 @@ export default function AdminDlcsPage() {
             isEmpty={!game?.dlcs.length}
             emptyState={<EmptyState icon={<Puzzle />} title={game ? "No DLC yet" : "Game not found"} />}
           >
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line">
               {game?.dlcs.map((dlc) => (
                 <li key={dlc.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">

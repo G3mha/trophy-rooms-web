@@ -89,7 +89,7 @@ export default function AdminPlatformsPage() {
           isEmpty={platforms.length === 0}
           emptyState={<EmptyState icon={<Gamepad />} title="No platforms yet" />}
         >
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line">
             {platforms.map((platform) => {
               const open = expanded === platform.id;
               return (

@@ -39,7 +39,7 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <CatalogHero title="Admin" />
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="divide-y divide-line">
         {areas.map(({ label, href, icon: Icon, count, loading }) => (
           <li key={href}>
             <Link

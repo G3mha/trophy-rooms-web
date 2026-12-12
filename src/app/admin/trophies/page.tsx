@@ -116,7 +116,7 @@ export default function AdminTrophiesPage() {
               )
             }
           >
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line">
               {list?.achievements.map((achievement) => {
                 const tier = TIER_STYLES[achievement.tier] ?? TIER_STYLES.BRONZE;
                 return (

@@ -136,7 +136,7 @@ export default function AdminUsersPage() {
           description={userSearch ? `No users match "${userSearch}".` : undefined}
         />
       ) : (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="divide-y divide-line">
           {users.map((user: User) => {
             const name = user.name || "Unnamed user";
             return (

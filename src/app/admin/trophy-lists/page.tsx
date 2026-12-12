@@ -155,7 +155,7 @@ export default function AdminTrophyListsPage() {
             />
           }
         >
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line">
             {lists.map((list) => (
               <li key={list.id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">

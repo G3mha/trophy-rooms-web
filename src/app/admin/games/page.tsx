@@ -107,7 +107,7 @@ function GameList() {
             />
           }
         >
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line">
             {games.map((game) => {
               const platforms = [...new Set(game.releases.map((r) => r.platform.name))];
               return (
