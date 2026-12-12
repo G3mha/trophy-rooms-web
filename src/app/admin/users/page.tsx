@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@apollo/client";
+import { useQuery, useMutation, type FetchResult } from "@apollo/client";
 import { toast } from "sonner";
 import { GET_USERS_ADMIN } from "@/graphql/admin_queries";
-import { SET_USER_ROLE } from "@/graphql/admin_mutations";
+import { SET_USER_ROLE, SUSPEND_USER, UNSUSPEND_USER } from "@/graphql/admin_mutations";
 import { Button, PageSkeleton, CatalogHero, CatalogSearchField, EmptyState } from "@/components";
 import { Users } from "lucide-react";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormField } from "@/components/ui/form-field";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -22,6 +25,7 @@ interface User {
   email: string;
   role: string;
   createdAt: string;
+  suspendedAt?: string | null;
 }
 
 interface UsersData {
@@ -69,6 +73,28 @@ export default function AdminUsersPage() {
     },
     onError: (error) => toast.error(error.message || "Failed to update user role."),
   });
+
+  const [suspending, setSuspending] = useState<User>();
+  const [reason, setReason] = useState("");
+  const [suspendUser, { loading: suspendingUser }] = useMutation(SUSPEND_USER, {
+    refetchQueries: [GET_USERS_ADMIN],
+  });
+  const [unsuspendUser, { loading: unsuspendingUser }] = useMutation(UNSUSPEND_USER, {
+    refetchQueries: [GET_USERS_ADMIN],
+  });
+
+  // The answer says only whether it worked, so the list reloads to show the new state
+  const runSuspension = async (write: Promise<FetchResult<unknown>>, done: string) => {
+    try {
+      const result = Object.values(((await write).data ?? {}) as Record<string, { success: boolean; error?: { message?: string | null } | null } | null>)[0];
+      if (!result?.success) throw new Error(getMutationMessage(result?.error));
+      toast.success(done);
+      return true;
+    } catch (err) {
+      toast.error(getMutationMessage(err as Error));
+      return false;
+    }
+  };
 
   const shown = usersData ?? previousUsersData;
   const users = shown?.users?.edges?.map((e) => e.node) || [];
@@ -125,6 +151,23 @@ export default function AdminUsersPage() {
                 <span className="text-[13px] text-fg-3 tabular-nums">
                   {new Date(user.createdAt).toLocaleDateString()}
                 </span>
+                {user.suspendedAt && <span className="text-[13px] text-fg-2">Suspended</span>}
+                {user.suspendedAt ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={unsuspendingUser}
+                    onClick={() =>
+                      runSuspension(unsuspendUser({ variables: { userId: user.id } }), `Unsuspended ${name}.`)
+                    }
+                  >
+                    Unsuspend
+                  </Button>
+                ) : (
+                  <Button variant="secondary" size="sm" onClick={() => { setReason(""); setSuspending(user); }}>
+                    Suspend
+                  </Button>
+                )}
                 <Select
                   value={user.role}
                   onValueChange={(value) => handleRoleChange(user.id, value)}
@@ -159,6 +202,42 @@ export default function AdminUsersPage() {
           </Button>
         </div>
       )}
+
+      <Dialog open={Boolean(suspending)} onOpenChange={(open) => !open && !suspendingUser && setSuspending(undefined)}>
+        <DialogContent className="sm:max-w-[460px]">
+          <form
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!suspending) return;
+              const name = suspending.name || "Unnamed user";
+              const ok = await runSuspension(
+                suspendUser({ variables: { userId: suspending.id, reason: reason.trim() || undefined } }),
+                `Suspended ${name}.`,
+              );
+              if (ok) setSuspending(undefined);
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Suspend {suspending?.name || "Unnamed user"}?</DialogTitle>
+              <DialogDescription>They can still sign in and look around, but can&apos;t add or change anything.</DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <FormField label="Reason (optional)" htmlFor="user-suspend-reason" hint="They see this in their suspension banner">
+                <Textarea id="user-suspend-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+              </FormField>
+            </DialogBody>
+            <DialogFooter>
+              <Button type="button" variant="secondary" onClick={() => setSuspending(undefined)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="destructive" loading={suspendingUser}>
+                Suspend
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
