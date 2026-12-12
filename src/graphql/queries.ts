@@ -766,45 +766,76 @@ export const GET_ME = gql`
   query GetMe {
     me {
       ...UserFields
+      gamesPlayedCount
     }
   }
   ${USER_FRAGMENT}
 `;
 
-export const GET_MY_ACHIEVEMENTS = gql`
-  query GetMyAchievements($first: Int, $after: String) {
-    myAchievements(first: $first, after: $after) {
-      edges {
-        cursor
-        node {
-          id
-          createdAt
-          achievement {
-            id
-            title
-            description
-            iconUrl
-            tier
-            achievementSet {
-              id
-              title
-              gameFamilyId
-              gameFamily {
-                id
-                title
-                slug
-              }
-            }
-          }
-        }
+// A release a run or Platinum is of. Same shape as RunFields' release, so the
+// two never overwrite each other in the cache.
+export const PLAYED_RELEASE_FIELDS = gql`
+  fragment PlayedReleaseFields on Release {
+    id
+    coverUrl
+    platform {
+      id
+      slug
+      name
+    }
+    edition {
+      name
+      game {
+        id
+        slug
+        title
+        coverUrl
       }
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-      totalCount
     }
   }
+`;
+
+export const PROFILE_TROPHY_FIELDS = gql`
+  fragment ProfileTrophyFields on Trophy {
+    id
+    earnedAt
+    run {
+      id
+      progress {
+        ticked
+        total
+      }
+    }
+    release {
+      ...PlayedReleaseFields
+    }
+  }
+  ${PLAYED_RELEASE_FIELDS}
+`;
+
+// The viewer's ticks across every run, for the dashboard's latest trophies.
+// shortcut: no paged query of ticks exists, so this loads them all; add one if big libraries make the dashboard slow
+export const GET_MY_RECENT_TICKS = gql`
+  query MyRecentTicks {
+    myRuns {
+      id
+      release {
+        ...PlayedReleaseFields
+      }
+      achievements {
+        id
+        earnedAt
+        achievement {
+          id
+          title
+          description
+          iconUrl
+          tier
+        }
+      }
+    }
+  }
+  ${PLAYED_RELEASE_FIELDS}
 `;
 
 export const GET_POPULAR_GAMES = gql`
@@ -823,13 +854,7 @@ export const GET_MY_TROPHIES = gql`
       edges {
         cursor
         node {
-          id
-          createdAt
-          game {
-            id
-            title
-            coverUrl
-          }
+          ...ProfileTrophyFields
         }
       }
       pageInfo {
@@ -839,6 +864,7 @@ export const GET_MY_TROPHIES = gql`
       totalCount
     }
   }
+  ${PROFILE_TROPHY_FIELDS}
 `;
 
 // The games the viewer holds a Platinum for, to mark their covers on home

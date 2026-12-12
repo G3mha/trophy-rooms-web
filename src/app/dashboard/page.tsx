@@ -4,11 +4,7 @@ import { useQuery } from "@apollo/client";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import Link from "next/link";
 import { Trophy, Star } from "lucide-react";
-import {
-  GET_ME,
-  GET_MY_ACHIEVEMENTS,
-  GET_MY_TROPHIES,
-} from "@/graphql/queries";
+import { GET_ME, GET_MY_RECENT_TICKS, GET_MY_TROPHIES } from "@/graphql/queries";
 import {
   AppImage,
   PageShell,
@@ -18,57 +14,39 @@ import {
   PageSkeleton,
   Skeleton,
   EmptyState,
+  ErrorState,
   Button,
 } from "@/components";
 import type { AchievementTier } from "@/components/AchievementCard";
+import { gameHref } from "@/lib/links";
 
-interface UserAchievementNode {
+interface PlayedRelease {
   id: string;
-  createdAt: string;
-  achievement?: {
+  coverUrl: string | null;
+  edition: { game: { slug: string; title: string; coverUrl: string | null } };
+}
+
+interface TickRun {
+  id: string;
+  release: PlayedRelease;
+  achievements: {
     id: string;
-    title: string;
-    description?: string | null;
-    iconUrl?: string | null;
-    tier: AchievementTier;
-    achievementSet: {
+    earnedAt: string;
+    achievement: {
       id: string;
       title: string;
-      gameFamily?: {
-        id: string;
-        title: string;
-        slug: string;
-      };
+      description?: string | null;
+      iconUrl?: string | null;
+      tier: AchievementTier;
     };
-  };
+  }[];
 }
-
-interface UserAchievementEdge {
-  node?: UserAchievementNode | null;
-}
-
-type ValidUserAchievementEdge = {
-  node: UserAchievementNode & {
-    achievement: NonNullable<UserAchievementNode["achievement"]> & {
-      achievementSet: {
-        gameFamily: {
-          id: string;
-          title: string;
-          slug: string;
-        };
-      };
-    };
-  };
-};
 
 interface TrophyNode {
   id: string;
-  createdAt: string;
-  game: {
-    id: string;
-    title: string;
-    coverUrl?: string | null;
-  };
+  earnedAt: string;
+  run: { id: string } | null;
+  release: PlayedRelease;
 }
 
 // Loading placeholder in the page's own layout, so the heading, stats and
@@ -125,26 +103,12 @@ function DashboardSkeleton() {
 
 export default function Dashboard() {
   const { isSignedIn, isLoaded } = useAuth();
+  // So "Try again" shows the skeleton while it retries
+  const options = { skip: !isSignedIn, notifyOnNetworkStatusChange: true };
 
-  const { data: userData, loading: userLoading } = useQuery(GET_ME, {
-    skip: !isSignedIn,
-  });
-
-  const { data: achievementsData, loading: achievementsLoading } = useQuery(
-    GET_MY_ACHIEVEMENTS,
-    {
-      variables: { first: 5 },
-      skip: !isSignedIn,
-    }
-  );
-
-  const { data: trophiesData, loading: trophiesLoading } = useQuery(
-    GET_MY_TROPHIES,
-    {
-      variables: { first: 5 },
-      skip: !isSignedIn,
-    }
-  );
+  const me = useQuery(GET_ME, options);
+  const ticks = useQuery<{ myRuns: TickRun[] }>(GET_MY_RECENT_TICKS, options);
+  const trophies = useQuery(GET_MY_TROPHIES, { ...options, variables: { first: 5 } });
 
   if (!isLoaded) {
     return <DashboardSkeleton />;
@@ -154,26 +118,46 @@ export default function Dashboard() {
     return <RedirectToSignIn />;
   }
 
-  const loading = userLoading || achievementsLoading || trophiesLoading;
-  const user = userData?.me;
-  const achievements: ValidUserAchievementEdge[] =
-    achievementsData?.myAchievements?.edges?.filter(
-      (
-        edge: UserAchievementEdge | null | undefined
-      ): edge is ValidUserAchievementEdge =>
-        Boolean(edge?.node?.achievement?.achievementSet?.gameFamily)
-    ) || [];
-  const trophies = (trophiesData?.myTrophies?.edges || []).filter(
-    (edge: { node?: TrophyNode | null } | null) => Boolean(edge?.node)
-  );
-  const firstName = user?.name?.split(" ")[0] || "Player";
-  const gamesTracked = user?.gamesWithAchievementsCount || 0;
-  const achievementCount = user?.achievementCount || 0;
-  const trophyCount = user?.trophyCount || 0;
-
-  if (loading) {
+  const queries = [me, ticks, trophies];
+  if (queries.some((query) => query.loading && !query.data)) {
     return <DashboardSkeleton />;
   }
+
+  const failed = queries.find((query) => query.error);
+  if (failed) {
+    return (
+      <PageShell className="py-10">
+        <ErrorState
+          title="Couldn’t load your dashboard"
+          description={failed.error?.message}
+          action={
+            <Button variant="secondary" onClick={() => queries.forEach((query) => query.refetch())}>
+              Try again
+            </Button>
+          }
+        />
+      </PageShell>
+    );
+  }
+
+  const user = me.data?.me;
+  // The five latest ticks across every run. A replay ticks an achievement
+  // again, so each one shows once, at its latest date. The Platinum has its
+  // own column.
+  const latest = new Map<string, TickRun["achievements"][number] & { game: string }>();
+  for (const run of ticks.data?.myRuns ?? []) {
+    for (const tick of run.achievements) {
+      const seen = latest.get(tick.achievement.id);
+      if (tick.achievement.tier !== "PLATINUM" && (!seen || seen.earnedAt < tick.earnedAt)) {
+        latest.set(tick.achievement.id, { ...tick, game: run.release.edition.game.title });
+      }
+    }
+  }
+  const recentTicks = [...latest.values()].sort((a, b) => b.earnedAt.localeCompare(a.earnedAt)).slice(0, 5);
+  const platinums: TrophyNode[] = (trophies.data?.myTrophies?.edges ?? []).map(
+    (edge: { node: TrophyNode }) => edge.node
+  );
+  const firstName = user?.name?.split(" ")[0] || "Player";
 
   return (
     <PageShell className="py-10">
@@ -192,9 +176,9 @@ export default function Dashboard() {
       <SummaryStats
         className="mb-0 mt-8 border-b border-line pb-8"
         items={[
-          { label: "Platinums", value: trophyCount },
-          { label: "Trophies", value: achievementCount },
-          { label: "Games tracked", value: gamesTracked },
+          { label: "Platinums", value: user?.trophyCount ?? 0 },
+          { label: "Trophies", value: user?.achievementCount ?? 0 },
+          { label: "Games played", value: user?.gamesPlayedCount ?? 0 },
         ]}
       />
 
@@ -202,17 +186,19 @@ export default function Dashboard() {
         <section>
           <SectionHeading title="Trophies" link={{ href: "/activity", label: "View feed" }} />
 
-          {achievements.length > 0 ? (
+          {recentTicks.length > 0 ? (
             <div className="divide-y divide-line">
-              {achievements.map(({ node }) => (
+              {recentTicks.map((tick) => (
                 <AchievementCard
-                  key={node.id}
-                  id={node.achievement.id}
-                  title={node.achievement.title}
-                  description={node.achievement.description}
-                  iconUrl={node.achievement.iconUrl}
-                  tier={node.achievement.tier}
-                  gameName={node.achievement.achievementSet.gameFamily.title}
+                  key={tick.id}
+                  id={tick.achievement.id}
+                  title={tick.achievement.title}
+                  description={tick.achievement.description}
+                  iconUrl={tick.achievement.iconUrl}
+                  tier={tick.achievement.tier}
+                  isCompleted
+                  earnedAt={tick.earnedAt}
+                  gameName={tick.game}
                 />
               ))}
             </div>
@@ -229,17 +215,17 @@ export default function Dashboard() {
         <section>
           <SectionHeading title="Your Platinums" link={{ href: "/trophy-room", label: "Open room" }} />
 
-          {trophies.length > 0 ? (
+          {platinums.length > 0 ? (
             <ul className="divide-y divide-line">
-              {trophies.map(({ node }: { node: TrophyNode }) => (
+              {platinums.map((node) => (
                 <li key={node.id}>
                   <Link
-                    href={`/games/${node.game.id}`}
+                    href={gameHref(node.release.edition.game.slug, node.release.id, node.run?.id)}
                     className="flex items-center gap-4 rounded-sm py-3 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                   >
                     <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden rounded-sm ring-1 ring-white/[0.06]">
                       <AppImage
-                        src={node.game.coverUrl}
+                        src={node.release.coverUrl ?? node.release.edition.game.coverUrl}
                         alt=""
                         className="size-full object-cover"
                         fallback={
@@ -249,12 +235,12 @@ export default function Dashboard() {
                         }
                       />
                     </div>
-                    <span className="min-w-0 flex-1 text-[15px] font-medium">{node.game.title}</span>
+                    <span className="min-w-0 flex-1 text-[15px] font-medium">{node.release.edition.game.title}</span>
                     <time
-                      dateTime={node.createdAt}
+                      dateTime={node.earnedAt}
                       className="shrink-0 text-[13px] tabular-nums text-fg-3"
                     >
-                      {new Date(node.createdAt).toLocaleDateString(undefined, {
+                      {new Date(node.earnedAt).toLocaleDateString(undefined, {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
