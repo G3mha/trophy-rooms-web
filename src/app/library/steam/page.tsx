@@ -158,14 +158,14 @@ export default function SteamSyncPage() {
     body = (
       <section className="mt-10">
         <SectionHeading title={`Synced ${plural(ok, "game")}`} />
-        <ul className="divide-y divide-line">
+        <ul className="mt-1 divide-y divide-line">
           <li className="py-3 text-sm tabular-nums text-fg">{plural(ticked, "achievement")} ticked</li>
           <li className="py-3 text-sm tabular-nums text-fg">{plural(trophies, "trophy", "trophies")} earned</li>
         </ul>
         {failed.length > 0 && (
           <div className="mt-8">
             <SectionHeading title={`Couldn’t sync ${plural(failed.length, "game")}`} />
-            <ul className="divide-y divide-line">
+            <ul className="mt-1 divide-y divide-line">
               {failed.map((result) => (
                 <li key={result.appId} className="py-3 text-sm">
                   <span className="text-fg">{names.get(result.appId) ?? `App ${result.appId}`}</span>
@@ -225,7 +225,7 @@ export default function SteamSyncPage() {
         {fresh.length > 0 && (
           <section className="mt-10">
             <SectionHeading title="New games" count={plural(fresh.length, "game")} />
-            <ul className="divide-y divide-line">
+            <ul className="mt-1 divide-y divide-line">
               {fresh.map((game) => (
                 <li key={game.appId}>
                   <label className="flex cursor-pointer items-center gap-3 py-3">
@@ -245,7 +245,7 @@ export default function SteamSyncPage() {
         {synced.length > 0 && (
           <section className="mt-10">
             <SectionHeading title="Already synced" count={plural(synced.length, "game")} />
-            <ul className="divide-y divide-line">
+            <ul className="mt-1 divide-y divide-line">
               {synced.map((game) => (
                 <li key={game.appId} className="flex items-center gap-3 py-3">
                   <GameRow game={game} note={game.playedSinceSync ? "Played since your last sync, so it syncs again" : undefined} />
