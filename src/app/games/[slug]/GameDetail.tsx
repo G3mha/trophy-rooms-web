@@ -16,6 +16,7 @@ import {
   FilterTabs,
   PageShell,
   PageSkeleton,
+  PlatformIcon,
   RunStatusControl,
   TierProgress,
   TrophyGrid,
@@ -289,10 +290,18 @@ export function GameDetail({
     ...(game.editions.length > 1 ? [{ label: "Editions", value: "editions" as const, count: game.editions.length }] : []),
     ...(game.dlcs.length > 0 ? [{ label: "DLC", value: "dlc" as const, count: game.dlcs.length }] : []),
   ];
+  const platforms = [...new Map(releases.map((r) => [r.platform.id, r.platform])).values()];
   const meta = [
     game.developer,
     game.firstReleaseDate && String(new Date(game.firstReleaseDate).getUTCFullYear()),
-    [...new Set(releases.map((r) => r.platform.name))].join(", "),
+    platforms.length > 0 && (
+      <span className="inline-flex flex-wrap items-center gap-1.5 align-middle">
+        {platforms.map((p) => (
+          // A platform with no icon file falls back to its name so it never silently drops out
+          <PlatformIcon key={p.id} slug={p.slug} name={p.name} className="size-[18px]" fallback={<span>{p.name}</span>} />
+        ))}
+      </span>
+    ),
   ].filter(Boolean);
   const details = [
     ["Platform", release?.platform.name],
