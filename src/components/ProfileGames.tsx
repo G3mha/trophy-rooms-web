@@ -1,8 +1,6 @@
-import { Gamepad2 } from "lucide-react";
 import { gameHref } from "@/lib/links";
 import { Button } from "./Button";
 import { coverGridClass } from "./CardCover";
-import { EmptyState } from "./EmptyState";
 import { GameProgressCard } from "./GameProgressCard";
 import { SectionHeading } from "./SectionHeading";
 
@@ -129,17 +127,6 @@ export function ProfileGames({
               );
             })}
           </div>
-        ) : platinums.length === 0 ? (
-          <EmptyState
-            icon={<Gamepad2 size={48} />}
-            title="Nothing in progress"
-            description={
-              isOwnProfile
-                ? "Start playing a game and it shows up here."
-                : "This player isn’t playing anything right now."
-            }
-            action={isOwnProfile ? <Button href="/games">Browse games</Button> : undefined}
-          />
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
             <p className="text-sm text-fg-3">Nothing in progress right now.</p>
