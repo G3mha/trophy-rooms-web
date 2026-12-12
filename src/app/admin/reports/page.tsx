@@ -225,7 +225,7 @@ function ReportDetail({ group, href, onChanged }: { group: Group; href: string |
 
       <div className="flex flex-wrap gap-2">
         {href && (
-          <Button variant="ghost" size="sm" href={href}>
+          <Button variant="secondary" size="sm" href={href}>
             View {group.target === "LIST" ? "list" : group.target === "USER" ? "profile" : "product"}
           </Button>
         )}
