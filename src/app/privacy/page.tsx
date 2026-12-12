@@ -137,6 +137,12 @@ export default function PrivacyPolicy() {
             Apple account data.
           </p>
           <p>
+            <strong>Sign in with Steam:</strong> If you choose to sign in with Steam, Steam
+            (Valve) tells us your Steam account ID, and we may read your public Steam display
+            name and avatar. Steam doesn&apos;t share your email, and we never see your Steam
+            password or other Steam account data.
+          </p>
+          <p>
             <strong>Cloudflare (Images):</strong> Trophy images are served from
             Cloudflare&apos;s network at assets.trophyrooms.org. When the website or app loads
             one, Cloudflare receives your IP address and standard request details, like your
