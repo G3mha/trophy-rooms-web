@@ -38,10 +38,24 @@ export default function PrivacyPolicy() {
               network handles, and the games you pin to your profile). These appear on your
               public profile, so anyone can see them
             </li>
-            <li>Gaming data (games you track, trophies you mark as earned)</li>
+            <li>
+              Your runs of games, with the device, play method, any subscription, the start and
+              finish dates, and your notes
+            </li>
+            <li>Play sessions you log in your play journal</li>
+            <li>The trophies you tick in your runs, and the Platinums you earn</li>
+            <li>Your copies of games, with their condition, the price you paid, the purchase date and your notes</li>
+            <li>Your buylist items</li>
             <li>Box photos you upload for products (anyone can see them on the product page)</li>
             <li>Communications with us (support requests, feedback)</li>
           </ul>
+          <p>
+            Your runs (their status, progress and dates) and your Platinums appear on your public
+            profile and in the activity feed, and anyone can see which trophies a run has ticked.
+            Your buylist is public too, on its own page, except for each item&apos;s notes. A
+            run&apos;s notes, device, play method and subscription stay private to you, and so do
+            your copies and your play sessions.
+          </p>
           <p>
             <strong>Information collected automatically:</strong>
           </p>
