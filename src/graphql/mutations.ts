@@ -325,3 +325,24 @@ export const UNBLOCK_USER = gql`
     }
   }
 `;
+
+// 1 to 10 app ids per call, all from the latest steamSyncPreview
+export const SYNC_STEAM_GAMES = gql`
+  mutation SyncSteamGames($appIds: [Int!]!) {
+    syncSteamGames(appIds: $appIds) {
+      success
+      error {
+        code
+        message
+        field
+      }
+      games {
+        appId
+        runId
+        ticked
+        trophyEarned
+        error
+      }
+    }
+  }
+`;

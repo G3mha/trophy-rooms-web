@@ -1098,3 +1098,36 @@ export const GET_MY_BLOCKED_USERS = gql`
     }
   }
 `;
+
+// Steam sync: the user's Steam games matched to PC releases. The server reads
+// ownership from Steam and caches it for 15 minutes; syncSteamGames only
+// accepts app ids from that cache.
+export const GET_STEAM_SYNC_PREVIEW = gql`
+  query SteamSyncPreview {
+    steamSyncPreview {
+      status
+      games {
+        appId
+        name
+        playtimeMinutes
+        lastPlayedAt
+        synced
+        playedSinceSync
+        release {
+          id
+          coverUrl
+          edition {
+            game {
+              id
+              coverUrl
+            }
+          }
+        }
+      }
+      unmatched {
+        appId
+        name
+      }
+    }
+  }
+`;
