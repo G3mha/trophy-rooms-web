@@ -171,6 +171,16 @@ export default function PrivacyPolicy() {
             standard request details.
           </p>
           <p>
+            <strong>PlayStation sync:</strong> When you link PlayStation, we store your
+            PlayStation Online ID and account ID. Our own PlayStation account reads your public
+            profile, including About Me to check the code you put there, and your trophies,
+            which have to be visible to anyone. You never give us your PlayStation password or
+            sign-in. We keep the games you choose to import, as runs, and their earned trophies
+            with dates. Unlinking deletes the Online ID and account ID and keeps the imported
+            games. Trophy icons on PlayStation lists load from Sony’s servers, which receive
+            your IP address and standard request details.
+          </p>
+          <p>
             <strong>Cloudflare (images):</strong> Trophy images are served from
             Cloudflare’s network at assets.trophyrooms.org. When the website or app loads
             one, Cloudflare receives your IP address and standard request details, like your
