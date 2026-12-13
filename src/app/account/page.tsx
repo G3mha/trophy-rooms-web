@@ -9,7 +9,7 @@ import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, VerificationCodeInput } from "@/components/auth";
+import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, DiscordLogo, VerificationCodeInput } from "@/components/auth";
 import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, GET_MY_SYNC_TIMES, UNBLOCK_USER, UNLINK_PLAYSTATION } from "@/graphql";
 import { formatTimeAgo } from "@/lib/format";
 import { getMutationMessage } from "@/lib/mutation-utils";
@@ -25,6 +25,7 @@ const PROVIDERS = [
   { id: "apple", label: "Apple", Logo: AppleLogo, sync: null },
   { id: "custom:steam", label: "Steam", Logo: SteamLogo, sync: { href: "/sync/steam", syncedAt: "steamSyncedAt" } },
   { id: "custom:xbox", label: "Xbox", Logo: XboxLogo, sync: { href: "/sync/xbox", syncedAt: "xboxSyncedAt" } },
+  { id: "discord", label: "Discord", Logo: DiscordLogo, sync: null },
 ] as const;
 
 interface SyncTimes {
