@@ -29,6 +29,8 @@ interface ProfileHeaderProps {
   avatarUrl?: string | null;
   bio?: string | null;
   socialLinks?: SocialLink[];
+  // The person's Shiny Radar profile, when they linked it
+  shinyRadarUrl?: string | null;
   // Beside the name on someone else's profile, e.g. the more menu
   actions?: ReactNode;
 }
@@ -49,6 +51,7 @@ export function ProfileHeader({
   avatarUrl,
   bio,
   socialLinks = [],
+  shinyRadarUrl,
   actions,
 }: ProfileHeaderProps) {
   const networkOrder = SOCIAL_NETWORKS.map((n) => n.network as string);
@@ -123,7 +126,7 @@ export function ProfileHeader({
 
       {bio && <p className="mt-6 max-w-[64ch] whitespace-pre-line break-words text-fg-2">{bio}</p>}
 
-      {sortedLinks.length > 0 && (
+      {(sortedLinks.length > 0 || shinyRadarUrl) && (
         <ul className={cn("flex flex-wrap gap-x-6 gap-y-2 text-sm", bio ? "mt-3" : "mt-6")}>
           {sortedLinks.map((link) => (
             <li key={link.id} className="flex min-w-0 items-baseline gap-2">
@@ -137,6 +140,14 @@ export function ProfileHeader({
               )}
             </li>
           ))}
+          {shinyRadarUrl && (
+            <li className="flex min-w-0 items-baseline gap-2">
+              <span className="text-fg-3">Shiny Radar</span>
+              <a className={linkClass} href={shinyRadarUrl} target="_blank" rel="noopener noreferrer">
+                {shinyRadarUrl.replace("https://", "")}
+              </a>
+            </li>
+          )}
         </ul>
       )}
 

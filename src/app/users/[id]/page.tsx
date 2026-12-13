@@ -149,6 +149,7 @@ export default function PublicProfilePage({
           avatarUrl={profile.avatarUrl}
           bio={profile.bio}
           socialLinks={profile.socialLinks}
+          shinyRadarUrl={profile.shinyRadarUrl}
           actions={
             isSignedIn && meData?.me && meData.me.id !== id ? (
               <DropdownMenu>

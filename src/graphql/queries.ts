@@ -750,6 +750,7 @@ export const PROFILE_FRAGMENT = gql`
     bio
     avatarUrl
     linkShinyRadar
+    shinyRadarUrl
     socialLinks {
       id
       network
