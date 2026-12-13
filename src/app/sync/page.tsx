@@ -7,7 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Button, CatalogHero, FormAlert, PageShell, PageSkeleton } from "@/components";
-import { SteamLogo } from "@/components/auth";
+import { SteamLogo, XboxLogo } from "@/components/auth";
 import { GET_MY_SYNC_TIMES, UNLINK_PLAYSTATION } from "@/graphql";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import { formatTimeAgo } from "@/lib/format";
@@ -15,7 +15,7 @@ import { formatTimeAgo } from "@/lib/format";
 // One row per platform the user can bring games and achievements in from
 const PLATFORMS = [
   { provider: "custom:steam", label: "Steam", Logo: SteamLogo, href: "/sync/steam", syncedAt: "steamSyncedAt" },
-  { provider: "custom:xbox", label: "Xbox", Logo: Gamepad2, href: "/sync/xbox", syncedAt: "xboxSyncedAt" },
+  { provider: "custom:xbox", label: "Xbox", Logo: XboxLogo, href: "/sync/xbox", syncedAt: "xboxSyncedAt" },
 ] as const;
 
 export default function SyncPage() {
