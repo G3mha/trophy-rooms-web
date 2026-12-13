@@ -434,11 +434,12 @@ export default function AccountPage() {
         <SectionHeading id="delete-heading" title="Delete account" />
         <div className={rowClass}>
           <p className="min-w-0 flex-1 text-sm text-fg-2">
-            Deletes your sign-in and everything you’ve tracked: library, collection,
+            Deletes everything you’ve tracked: library, collection,
             trophies, play journal, buylist, sell list, profile and picture, the people you blocked,
             and any achievement sets you made. Products you added stay in the catalog without
             your name, and their box photos are deleted. Reports you’ve filed stay, without
-            your name.
+            your name. Your sign-in is deleted too, unless you also use Shiny Radar. Then it
+            stays so you can keep using it.
           </p>
           <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
             Delete
@@ -450,7 +451,7 @@ export default function AccountPage() {
       <AdminConfirmDialog
         open={confirmingDelete}
         title="Delete your account?"
-        description="Your account and all of its data will be permanently deleted, and you’ll be signed out."
+        description="This deletes your Trophy Rooms data for good, and you’ll be signed out. If you also use Shiny Radar, your sign-in stays so you can keep using it."
         confirmLabel="Delete account"
         loading={deleting}
         onOpenChange={(open) => !deleting && setConfirmingDelete(open)}
