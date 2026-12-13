@@ -124,7 +124,9 @@ export default function PrivacyPolicy() {
               supabase.com/privacy
             </a>{" "}
             for more information. Your sign-in is shared with Shiny Radar, made by the
-            same person. Your Trophy Rooms data isn’t shared with it.
+            same person. Your Trophy Rooms data isn’t shared with it. If you turn on “Link my Shiny
+            Radar profile” in your profile settings, your public profile links to your Shiny
+            Radar profile.
           </p>
           <p>
             <strong>Google OAuth:</strong> If you choose to sign in with Google, we receive
