@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy policy" updated="December 12, 2026">
+    <LegalPage title="Privacy policy" updated="December 13, 2026">
         <section>
           <h2>1. Introduction</h2>
           <p>
@@ -123,7 +123,8 @@ export default function PrivacyPolicy() {
             >
               supabase.com/privacy
             </a>{" "}
-            for more information.
+            for more information. Your sign-in is shared with Shiny Radar, made by the
+            same person. Your Trophy Rooms data isn’t shared with it.
           </p>
           <p>
             <strong>Google OAuth:</strong> If you choose to sign in with Google, we receive
