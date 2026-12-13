@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
+import Link from "next/link";
 import { Gamepad2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
@@ -19,6 +20,19 @@ import { ConsoleSync } from "@/components/sync/ConsoleSync";
 import { getMutationMessage } from "@/lib/mutation-utils";
 
 type MutationError = { code: string; message: string; field: string | null } | null;
+
+const GUIDE = "/help/link-playstation";
+
+function LearnMore() {
+  return (
+    <Link
+      href={GUIDE}
+      className="rounded-sm text-fg underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    >
+      Learn more
+    </Link>
+  );
+}
 
 /** Linking: the Online ID, then a code for About Me, then a check that it's there. */
 function LinkPlayStation({ onLinked }: { onLinked: () => void }) {
@@ -68,7 +82,7 @@ function LinkPlayStation({ onLinked }: { onLinked: () => void }) {
         <section className="mt-8 flex flex-col gap-4">
           <p className="text-sm text-fg-2">
             Put this code anywhere in {pending.onlineId}’s About Me, save it, then check. On PS5, it’s in Profile, then Edit
-            profile. You can also use the PlayStation App. The code works for 30 minutes.
+            profile. You can also use the PlayStation App. The code works for 30 minutes. <LearnMore />
           </p>
           <p className="font-display text-3xl tabular-nums tracking-[0.08em] text-fg" aria-label={`Code ${pending.code.split("").join(" ")}`}>
             {pending.code}
@@ -87,7 +101,7 @@ function LinkPlayStation({ onLinked }: { onLinked: () => void }) {
         <form onSubmit={getCode} className="mt-8 flex flex-col gap-4">
           <p className="text-sm text-fg-2">
             We read your trophies with our own PlayStation account, so you never give us a password. To show the account is yours,
-            you’ll put a short code in your profile’s About Me.
+            you’ll put a short code in your profile’s About Me. <LearnMore />
           </p>
           <FormField label="PlayStation Online ID" htmlFor="psn-online-id">
             <Input
@@ -154,7 +168,14 @@ export default function PlayStationSyncPage() {
               icon={<Lock size={48} />}
               title="Your trophies are private"
               description="In your PlayStation privacy settings, let anyone see your trophies. Then try again."
-              action={retryButton}
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  {retryButton}
+                  <Button href={GUIDE} variant="ghost">
+                    Learn more
+                  </Button>
+                </div>
+              }
             />
           );
         }
