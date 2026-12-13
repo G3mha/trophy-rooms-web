@@ -156,6 +156,21 @@ export default function PrivacyPolicy() {
             IP address and standard request details.
           </p>
           <p>
+            <strong>Sign in with Xbox:</strong> If you choose to sign in with Xbox, Microsoft
+            tells us your Xbox user ID and gamertag, and we read your Xbox profile picture.
+            Microsoft doesn’t share your email with us, and we never see your Microsoft
+            password.
+          </p>
+          <p>
+            <strong>Xbox sync:</strong> When you sync Xbox, Microsoft gives us a token that
+            lets us read your Xbox game history and achievements for about an hour. We keep it
+            for that hour, then it’s gone. We keep the games you choose to import, as runs,
+            and their unlocked achievements with unlock times. We match your games to our
+            catalog by name, so nobody else learns which games you played. Achievement icons
+            on Xbox lists load from Microsoft’s servers, which receive your IP address and
+            standard request details.
+          </p>
+          <p>
             <strong>Cloudflare (images):</strong> Trophy images are served from
             Cloudflare’s network at assets.trophyrooms.org. When the website or app loads
             one, Cloudflare receives your IP address and standard request details, like your
