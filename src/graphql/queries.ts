@@ -1108,6 +1108,8 @@ export const GET_MY_SYNC_TIMES = gql`
       id
       steamSyncedAt
       xboxSyncedAt
+      playStationSyncedAt
+      playStationOnlineId
     }
   }
 `;
@@ -1128,6 +1130,24 @@ const CONSOLE_SYNC_GAME_FIELDS = `
       game {
         id
         coverUrl
+      }
+    }
+  }
+`;
+
+// PlayStation sync: the linked account's PS5, PS4, PS3 and Vita titles
+// matched to releases, read with our own PlayStation account and cached for
+// 15 minutes; syncPlayStationGames only accepts those ids.
+export const GET_PLAYSTATION_SYNC_PREVIEW = gql`
+  query PlayStationSyncPreview {
+    playStationSyncPreview {
+      status
+      games {
+        ${CONSOLE_SYNC_GAME_FIELDS}
+      }
+      unmatched {
+        id
+        name
       }
     }
   }

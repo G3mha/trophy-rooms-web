@@ -372,3 +372,54 @@ export const SYNC_XBOX_GAMES = gql`
     }
   }
 `;
+
+// 1 to 10 title ids per call, all from the latest playStationSyncPreview
+export const SYNC_PLAYSTATION_GAMES = gql`
+  mutation SyncPlayStationGames($ids: [String!]!) {
+    syncPlayStationGames(ids: $ids) {
+      ${SYNC_RESULT_FIELDS}
+    }
+  }
+`;
+
+// Linking: a code for the About Me, then a check that it's there
+export const START_PLAYSTATION_LINK = gql`
+  mutation StartPlayStationLink($onlineId: String!) {
+    startPlayStationLink(onlineId: $onlineId) {
+      success
+      code
+      onlineId
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+export const VERIFY_PLAYSTATION_LINK = gql`
+  mutation VerifyPlayStationLink {
+    verifyPlayStationLink {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+export const UNLINK_PLAYSTATION = gql`
+  mutation UnlinkPlayStation {
+    unlinkPlayStation {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
