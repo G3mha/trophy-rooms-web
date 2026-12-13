@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
+import { Gamepad2 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -13,6 +14,7 @@ import { formatTimeAgo } from "@/lib/format";
 // One row per platform the user can bring games and achievements in from
 const PLATFORMS = [
   { provider: "custom:steam", label: "Steam", Logo: SteamLogo, href: "/sync/steam", syncedAt: "steamSyncedAt" },
+  { provider: "custom:xbox", label: "Xbox", Logo: Gamepad2, href: "/sync/xbox", syncedAt: "xboxSyncedAt" },
 ] as const;
 
 export default function SyncPage() {
@@ -22,7 +24,7 @@ export default function SyncPage() {
   const [connecting, setConnecting] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   // Without it the rows just leave the date out
-  const { data, loading } = useQuery<{ me: { id: string; steamSyncedAt: string | null } | null }>(GET_MY_SYNC_TIMES, {
+  const { data, loading } = useQuery<{ me: { id: string; steamSyncedAt: string | null; xboxSyncedAt: string | null } | null }>(GET_MY_SYNC_TIMES, {
     skip: !isSignedIn,
   });
 
