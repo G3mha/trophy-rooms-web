@@ -346,3 +346,29 @@ export const SYNC_STEAM_GAMES = gql`
     }
   }
 `;
+
+// Xbox and PlayStation sync answer with the same result
+const SYNC_RESULT_FIELDS = `
+  success
+  error {
+    code
+    message
+    field
+  }
+  games {
+    id
+    runId
+    ticked
+    trophyEarned
+    error
+  }
+`;
+
+// 1 to 10 title ids per call, all from the latest xboxSyncPreview
+export const SYNC_XBOX_GAMES = gql`
+  mutation SyncXboxGames($ids: [String!]!) {
+    syncXboxGames(ids: $ids) {
+      ${SYNC_RESULT_FIELDS}
+    }
+  }
+`;

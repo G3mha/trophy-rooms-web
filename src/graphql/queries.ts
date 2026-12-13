@@ -1107,6 +1107,46 @@ export const GET_MY_SYNC_TIMES = gql`
     me {
       id
       steamSyncedAt
+      xboxSyncedAt
+    }
+  }
+`;
+
+// Xbox and PlayStation previews share one game shape
+const CONSOLE_SYNC_GAME_FIELDS = `
+  id
+  name
+  lastPlayedAt
+  earned
+  total
+  synced
+  playedSinceSync
+  release {
+    id
+    coverUrl
+    edition {
+      game {
+        id
+        coverUrl
+      }
+    }
+  }
+`;
+
+// Xbox sync: the user's played Xbox games matched to releases. The server
+// reads them with an Xbox token from the last Xbox sign-in (kept an hour) and
+// caches the matches for 15 minutes; syncXboxGames only accepts those ids.
+export const GET_XBOX_SYNC_PREVIEW = gql`
+  query XboxSyncPreview {
+    xboxSyncPreview {
+      status
+      games {
+        ${CONSOLE_SYNC_GAME_FIELDS}
+      }
+      unmatched {
+        id
+        name
+      }
     }
   }
 `;
