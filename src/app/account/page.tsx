@@ -12,6 +12,7 @@ import { AdminConfirmDialog } from "@/components/admin";
 import { GoogleLogo, AppleLogo, SteamLogo, VerificationCodeInput } from "@/components/auth";
 import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, UNBLOCK_USER } from "@/graphql";
 import { getDisplayName } from "@/lib/avatar-utils";
+import { Gamepad2 } from "lucide-react";
 import { userHref } from "@/lib/links";
 import { UserAvatar } from "@/components";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ const PROVIDERS = [
   { id: "google", label: "Google", Logo: GoogleLogo },
   { id: "apple", label: "Apple", Logo: AppleLogo },
   { id: "custom:steam", label: "Steam", Logo: SteamLogo },
+  { id: "custom:xbox", label: "Xbox", Logo: Gamepad2 },
 ] as const;
 
 const MIN_PASSWORD_LENGTH = 8;
