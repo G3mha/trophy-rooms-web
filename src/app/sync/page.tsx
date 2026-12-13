@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { Gamepad2 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Button, CatalogHero, FormAlert, PageShell, PageSkeleton } from "@/components";
 import { SteamLogo } from "@/components/auth";
-import { GET_MY_SYNC_TIMES } from "@/graphql";
+import { GET_MY_SYNC_TIMES, UNLINK_PLAYSTATION } from "@/graphql";
+import { getMutationMessage } from "@/lib/mutation-utils";
 import { formatTimeAgo } from "@/lib/format";
 
 // One row per platform the user can bring games and achievements in from
@@ -24,9 +25,21 @@ export default function SyncPage() {
   const [connecting, setConnecting] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   // Without it the rows just leave the date out
-  const { data, loading } = useQuery<{ me: { id: string; steamSyncedAt: string | null; xboxSyncedAt: string | null } | null }>(GET_MY_SYNC_TIMES, {
+  const { data, loading } = useQuery<{
+    me: {
+      id: string;
+      steamSyncedAt: string | null;
+      xboxSyncedAt: string | null;
+      playStationSyncedAt: string | null;
+      playStationOnlineId: string | null;
+    } | null;
+  }>(GET_MY_SYNC_TIMES, {
     skip: !isSignedIn,
   });
+  const [unlink, { loading: unlinking }] = useMutation<{ unlinkPlayStation: { success: boolean; error: { code: string; message: string; field: string | null } | null } }>(
+    UNLINK_PLAYSTATION,
+    { refetchQueries: [GET_MY_SYNC_TIMES] }
+  );
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -103,6 +116,47 @@ export default function SyncPage() {
             </li>
           );
         })}
+        <li className="flex items-center gap-4 py-4">
+          <span className="flex size-8 shrink-0 items-center justify-center">
+            <Gamepad2 className="size-5" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-sm font-medium">PlayStation</span>
+            <span className="truncate text-sm text-fg-2">
+              {data?.me?.playStationOnlineId ? `Linked as ${data.me.playStationOnlineId}` : "Not linked"}
+            </span>
+            {data?.me?.playStationOnlineId && data.me.playStationSyncedAt && (
+              <span className="text-[13px] tabular-nums text-fg-3">Last synced {formatTimeAgo(data.me.playStationSyncedAt)}</span>
+            )}
+          </div>
+          {data?.me?.playStationOnlineId ? (
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                loading={unlinking}
+                onClick={async () => {
+                  setError(undefined);
+                  try {
+                    const result = (await unlink()).data?.unlinkPlayStation;
+                    if (!result?.success) setError(getMutationMessage(result?.error));
+                  } catch (err) {
+                    setError(getMutationMessage(err as Error));
+                  }
+                }}
+              >
+                Unlink
+              </Button>
+              <Button href="/sync/playstation" variant="secondary" size="sm">
+                Sync
+              </Button>
+            </div>
+          ) : (
+            <Button href="/sync/playstation" variant="secondary" size="sm">
+              Link
+            </Button>
+          )}
+        </li>
       </ul>
       {error && <FormAlert message={error} className="mt-3" />}
     </PageShell>
