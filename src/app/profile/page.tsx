@@ -20,6 +20,7 @@ import {
 import { Button, CatalogHero, FormAlert, PageShell, PageSkeleton, SectionHeading, UserAvatar } from "@/components";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import {
   GET_MY_COLLECTION_GAMES,
@@ -71,13 +72,15 @@ function formSnapshot(
   name: string,
   bio: string,
   handles: Partial<Record<SocialNetwork, string>>,
-  showcases: Record<ShowcaseKey, ShowcaseGame[]>
+  showcases: Record<ShowcaseKey, ShowcaseGame[]>,
+  linkShinyRadar: boolean
 ): string {
   return JSON.stringify([
     name.trim(),
     bio.trim(),
     SOCIAL_NETWORKS.map(({ network }) => (handles[network] ?? "").trim()),
     SHOWCASE_LISTS.map(({ key }) => showcases[key].map((game) => game.id)),
+    linkShinyRadar,
   ]);
 }
 
@@ -107,6 +110,7 @@ export default function EditProfilePage() {
     platinums: [],
     collection: [],
   });
+  const [linkShinyRadar, setLinkShinyRadar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -114,7 +118,7 @@ export default function EditProfilePage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const loadedFor = useRef<string | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState<string>();
-  const snapshot = formSnapshot(name, bio, handles, showcases);
+  const snapshot = formSnapshot(name, bio, handles, showcases, linkShinyRadar);
   const dirty = savedSnapshot !== undefined && snapshot !== savedSnapshot;
 
   useEffect(() => {
@@ -140,12 +144,14 @@ export default function EditProfilePage() {
         platinums: profile.platinums,
         collection: profile.collection,
       },
+      linkShinyRadar: profile.linkShinyRadar,
     };
     setName(loaded.name);
     setBio(loaded.bio);
     setHandles(loaded.handles);
     setShowcases(loaded.showcases);
-    setSavedSnapshot(formSnapshot(loaded.name, loaded.bio, loaded.handles, loaded.showcases));
+    setLinkShinyRadar(loaded.linkShinyRadar);
+    setSavedSnapshot(formSnapshot(loaded.name, loaded.bio, loaded.handles, loaded.showcases, loaded.linkShinyRadar));
   }, [profile]);
 
   if (!isLoaded || (isSignedIn && (loading || !profile))) {
@@ -217,6 +223,7 @@ export default function EditProfilePage() {
           input: {
             name,
             bio,
+            linkShinyRadar,
             socialLinks: SOCIAL_NETWORKS.map(({ network }) => ({
               network,
               handle: handles[network] ?? "",
@@ -346,6 +353,25 @@ export default function EditProfilePage() {
               </FormField>
             ))}
           </div>
+        </section>
+
+        <section aria-labelledby="shiny-radar-heading" className="mt-10">
+          <SectionHeading id="shiny-radar-heading" title="Shiny Radar" />
+          <label className="mt-4 flex items-start gap-3 text-sm text-fg">
+            <Checkbox
+              className="mt-0.5"
+              checked={linkShinyRadar}
+              onCheckedChange={(checked) => setLinkShinyRadar(checked)}
+              disabled={saving}
+            />
+            <span>
+              Link my Shiny Radar profile
+              <span className="mt-1 block text-fg-3">
+                If you’ve published a profile on Shiny Radar, your Trophy Rooms profile will link to it. Anyone who
+                sees the link can tell it’s the same person.
+              </span>
+            </span>
+          </label>
         </section>
 
         {SHOWCASE_LISTS.map(({ key, title }) => (
