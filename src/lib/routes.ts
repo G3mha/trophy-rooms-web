@@ -16,6 +16,7 @@ export const PUBLIC_ROUTES: RegExp[] = [
   /^\/privacy$/,
   /^\/age-rating$/,
   /^\/accessibility$/,
+  /^\/help(\/.*)?$/,
   // Shared profile links (e.g. /users/<id>/buylist) must work signed-out
   /^\/users(\/.*)?$/,
 ];
