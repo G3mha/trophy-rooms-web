@@ -9,13 +9,14 @@ import {
   GoogleButton,
   AppleButton,
   SteamButton,
+  XboxButton,
   EmailForm,
   VerificationCodeInput,
 } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type SignUpStep = "form" | "verification";
-type OAuthProvider = "google" | "apple" | "custom:steam";
+type OAuthProvider = "google" | "apple" | "custom:steam" | "custom:xbox";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -180,6 +181,11 @@ export default function SignUpPage() {
         onClick={() => handleOAuthSignUp("custom:steam")}
         loading={oauthLoading === "custom:steam"}
         label="Continue with Steam"
+      />
+      <XboxButton
+        onClick={() => handleOAuthSignUp("custom:xbox")}
+        loading={oauthLoading === "custom:xbox"}
+        label="Continue with Xbox"
       />
       <AuthDivider />
       <EmailForm

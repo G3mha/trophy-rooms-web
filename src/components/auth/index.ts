@@ -1,6 +1,7 @@
 export { GoogleButton } from "./GoogleButton";
 export { AppleButton } from "./AppleButton";
 export { SteamButton } from "./SteamButton";
+export { XboxButton } from "./XboxButton";
 export { EmailForm } from "./EmailForm";
 export { VerificationCodeInput } from "./VerificationCodeInput";
 export { AuthCard, AuthDivider } from "./AuthCard";
