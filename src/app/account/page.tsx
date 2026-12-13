@@ -9,20 +9,31 @@ import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, VerificationCodeInput } from "@/components/auth";
-import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, UNBLOCK_USER } from "@/graphql";
+import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, VerificationCodeInput } from "@/components/auth";
+import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, GET_MY_SYNC_TIMES, UNBLOCK_USER, UNLINK_PLAYSTATION } from "@/graphql";
+import { formatTimeAgo } from "@/lib/format";
+import { getMutationMessage } from "@/lib/mutation-utils";
 import { getDisplayName } from "@/lib/avatar-utils";
 import { userHref } from "@/lib/links";
 import { UserAvatar } from "@/components";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 
+// Game platforms also sync: their rows link to the sync page and show the last sync
 const PROVIDERS = [
-  { id: "google", label: "Google", Logo: GoogleLogo },
-  { id: "apple", label: "Apple", Logo: AppleLogo },
-  { id: "custom:steam", label: "Steam", Logo: SteamLogo },
-  { id: "custom:xbox", label: "Xbox", Logo: XboxLogo },
+  { id: "google", label: "Google", Logo: GoogleLogo, sync: null },
+  { id: "apple", label: "Apple", Logo: AppleLogo, sync: null },
+  { id: "custom:steam", label: "Steam", Logo: SteamLogo, sync: { href: "/sync/steam", syncedAt: "steamSyncedAt" } },
+  { id: "custom:xbox", label: "Xbox", Logo: XboxLogo, sync: { href: "/sync/xbox", syncedAt: "xboxSyncedAt" } },
 ] as const;
+
+interface SyncTimes {
+  id: string;
+  steamSyncedAt: string | null;
+  xboxSyncedAt: string | null;
+  playStationSyncedAt: string | null;
+  playStationOnlineId: string | null;
+}
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -56,6 +67,12 @@ export default function AccountPage() {
   }>(GET_MY_BLOCKED_USERS, { skip: !isSignedIn });
   const [unblockUser] = useMutation(UNBLOCK_USER, { refetchQueries: [{ query: GET_MY_BLOCKED_USERS }] });
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
+
+  // Last syncs and the linked PlayStation account; without them the rows just leave them out
+  const { data: syncData } = useQuery<{ me: SyncTimes | null }>(GET_MY_SYNC_TIMES, { skip: !isSignedIn, fetchPolicy: "network-only" });
+  const [unlinkPlayStation, { loading: unlinking }] = useMutation<{
+    unlinkPlayStation: { success: boolean; error: { code: string; message: string; field: string | null } | null };
+  }>(UNLINK_PLAYSTATION, { refetchQueries: [{ query: GET_MY_SYNC_TIMES }] });
 
   const handleUnblock = async (userId: string) => {
     setUnblockingId(userId);
@@ -353,10 +370,10 @@ export default function AccountPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="connected-heading" className="mt-10">
+      <section id="connected-accounts" aria-labelledby="connected-heading" className="mt-10 scroll-mt-20">
         <SectionHeading id="connected-heading" title="Connected accounts" />
         <ul className={listClass}>
-          {PROVIDERS.map(({ id, label, Logo }) => {
+          {PROVIDERS.map(({ id, label, Logo, sync }) => {
             const identity = identities.find((i) => i.provider === id);
             // Steam shares no email, so its row shows the Steam name instead
             const identityLabel = (identity?.identity_data?.email ??
@@ -364,6 +381,7 @@ export default function AccountPage() {
               identity?.identity_data?.name) as string | undefined;
             // Supabase refuses to remove the last way to sign in
             const onlySignIn = identities.length < 2;
+            const lastSync = sync && identity ? syncData?.me?.[sync.syncedAt] : null;
             return (
               <li key={id} className={rowClass}>
                 <span className="flex size-8 shrink-0 items-center justify-center">
@@ -374,7 +392,13 @@ export default function AccountPage() {
                   {identity && identityLabel && (
                     <span className="text-sm text-fg-2 break-all">{identityLabel}</span>
                   )}
+                  {lastSync && <span className="text-[13px] tabular-nums text-fg-3">Last synced {formatTimeAgo(lastSync)}</span>}
                 </div>
+                {identity && sync && (
+                  <Button href={sync.href} variant="secondary" size="sm">
+                    Sync
+                  </Button>
+                )}
                 {identity ? (
                   <Button
                     variant="secondary"
@@ -402,6 +426,47 @@ export default function AccountPage() {
               </li>
             );
           })}
+          {/* Not a way to sign in: Sony only offers that to partners, so the account is linked with an About Me code */}
+          <li className={rowClass}>
+            <span className="flex size-8 shrink-0 items-center justify-center">
+              <PlayStationLogo className="size-5" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-sm font-medium">PlayStation</span>
+              {syncData?.me?.playStationOnlineId && <span className="text-sm text-fg-2 break-all">{syncData.me.playStationOnlineId}</span>}
+              {syncData?.me?.playStationOnlineId && syncData.me.playStationSyncedAt && (
+                <span className="text-[13px] tabular-nums text-fg-3">Last synced {formatTimeAgo(syncData.me.playStationSyncedAt)}</span>
+              )}
+            </div>
+            {syncData?.me?.playStationOnlineId ? (
+              <>
+                <Button href="/sync/playstation" variant="secondary" size="sm">
+                  Sync
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={unlinking}
+                  onClick={async () => {
+                    setProviderError(undefined);
+                    try {
+                      const result = (await unlinkPlayStation()).data?.unlinkPlayStation;
+                      if (result?.success) toast.success("Unlinked.");
+                      else setProviderError(getMutationMessage(result?.error));
+                    } catch (err) {
+                      setProviderError(getMutationMessage(err as Error));
+                    }
+                  }}
+                >
+                  Unlink
+                </Button>
+              </>
+            ) : (
+              <Button href="/sync/playstation" variant="secondary" size="sm">
+                Link
+              </Button>
+            )}
+          </li>
         </ul>
         {providerError && <FormAlert message={providerError} className="mt-3" />}
       </section>

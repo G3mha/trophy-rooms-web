@@ -1101,7 +1101,7 @@ export const GET_MY_BLOCKED_USERS = gql`
   }
 `;
 
-// When the signed-in user last synced each platform, for the Sync page
+// When the signed-in user last synced each platform, and their linked PlayStation account, for Connected accounts
 export const GET_MY_SYNC_TIMES = gql`
   query MySyncTimes {
     me {
