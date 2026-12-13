@@ -1099,6 +1099,16 @@ export const GET_MY_BLOCKED_USERS = gql`
   }
 `;
 
+// When the signed-in user last synced each platform, for the Sync page
+export const GET_MY_SYNC_TIMES = gql`
+  query MySyncTimes {
+    me {
+      id
+      steamSyncedAt
+    }
+  }
+`;
+
 // Steam sync: the user's Steam games matched to PC releases. The server reads
 // ownership from Steam and caches it for 15 minutes; syncSteamGames only
 // accepts app ids from that cache.

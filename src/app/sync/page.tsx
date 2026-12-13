@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQuery } from "@apollo/client";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Button, CatalogHero, FormAlert, PageShell, PageSkeleton } from "@/components";
 import { SteamLogo } from "@/components/auth";
+import { GET_MY_SYNC_TIMES } from "@/graphql";
+import { formatTimeAgo } from "@/lib/format";
 
 // One row per platform the user can bring games and achievements in from
-const PLATFORMS = [{ provider: "custom:steam", label: "Steam", Logo: SteamLogo, href: "/sync/steam" }] as const;
+const PLATFORMS = [
+  { provider: "custom:steam", label: "Steam", Logo: SteamLogo, href: "/sync/steam", syncedAt: "steamSyncedAt" },
+] as const;
 
 export default function SyncPage() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -16,6 +21,10 @@ export default function SyncPage() {
   const [user, setUser] = useState<User | null>(null);
   const [connecting, setConnecting] = useState<string | null>(null);
   const [error, setError] = useState<string>();
+  // Without it the rows just leave the date out
+  const { data, loading } = useQuery<{ me: { id: string; steamSyncedAt: string | null } | null }>(GET_MY_SYNC_TIMES, {
+    skip: !isSignedIn,
+  });
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -27,7 +36,7 @@ export default function SyncPage() {
     if (linkError) setError(linkError);
   }, [isSignedIn]);
 
-  if (!isLoaded || (isSignedIn && !user)) {
+  if (!isLoaded || (isSignedIn && (!user || (loading && !data)))) {
     return (
       <PageShell width="reading" className="py-10">
         <PageSkeleton variant="rows" label="Loading sync" count={1} />
@@ -55,8 +64,9 @@ export default function SyncPage() {
     <PageShell width="reading" className="py-10">
       <CatalogHero title="Sync" />
       <ul className="divide-y divide-line pt-4">
-        {PLATFORMS.map(({ provider, label, Logo, href }) => {
+        {PLATFORMS.map(({ provider, label, Logo, href, syncedAt }) => {
           const identity = user.identities?.find((i) => i.provider === provider);
+          const lastSync = data?.me?.[syncedAt];
           const name = (identity?.identity_data?.preferred_username ?? identity?.identity_data?.name) as
             | string
             | undefined;
@@ -70,6 +80,9 @@ export default function SyncPage() {
                 <span className="truncate text-sm text-fg-2">
                   {identity ? (name ? `Connected as ${name}` : "Connected") : "Not connected"}
                 </span>
+                {identity && lastSync && (
+                  <span className="text-[13px] tabular-nums text-fg-3">Last synced {formatTimeAgo(lastSync)}</span>
+                )}
               </div>
               {identity ? (
                 <Button href={href} variant="secondary" size="sm">
