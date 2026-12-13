@@ -202,8 +202,8 @@ export default function SteamSyncPage() {
       <EmptyState
         icon={<Link2 size={48} />}
         title="Connect Steam first"
-        description="Connect your Steam account in account settings, then come back here to bring in your games."
-        action={<Button href="/account">Open account settings</Button>}
+        description="Connect your Steam account on the Sync page, then come back here to bring in your games."
+        action={<Button href="/sync">Open Sync</Button>}
       />
     );
   } else if (preview.status === "NO_GAMES") {
