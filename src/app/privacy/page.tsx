@@ -195,6 +195,8 @@ export default function PrivacyPolicy() {
             you created, and your profile, including the profile picture file itself.
             Replacing or removing a profile picture deletes the old file too. Products you
             added stay in the catalog without your name, and their box photos are deleted.
+            If you also use Shiny Radar, your sign-in and email address stay so you can keep
+            using it, and everything else is still deleted.
           </p>
           <p>
             A block lasts until you remove it or either account is deleted. Reports stay after
