@@ -140,6 +140,11 @@ export default function PrivacyPolicy() {
             Apple account data.
           </p>
           <p>
+            <strong>Sign in with Discord:</strong> If you choose to sign in with Discord, we
+            receive your Discord account ID, username, display name, avatar and email. We
+            don’t see your Discord password, servers, friends or messages.
+          </p>
+          <p>
             <strong>Sign in with Steam:</strong> If you choose to sign in with Steam, Steam
             (Valve) tells us your Steam account ID, and we may read your public Steam display
             name and avatar. Steam doesn’t share your email, and we never see your Steam
