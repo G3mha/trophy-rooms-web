@@ -5,4 +5,4 @@ export { XboxButton } from "./XboxButton";
 export { EmailForm } from "./EmailForm";
 export { VerificationCodeInput } from "./VerificationCodeInput";
 export { AuthCard, AuthDivider } from "./AuthCard";
-export { GoogleLogo, AppleLogo, SteamLogo, XboxLogo } from "./BrandLogos";
+export { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo } from "./BrandLogos";

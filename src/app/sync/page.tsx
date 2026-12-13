@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
-import { Gamepad2 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Button, CatalogHero, FormAlert, PageShell, PageSkeleton } from "@/components";
-import { SteamLogo, XboxLogo } from "@/components/auth";
+import { PlayStationLogo, SteamLogo, XboxLogo } from "@/components/auth";
 import { GET_MY_SYNC_TIMES, UNLINK_PLAYSTATION } from "@/graphql";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import { formatTimeAgo } from "@/lib/format";
@@ -118,7 +117,7 @@ export default function SyncPage() {
         })}
         <li className="flex items-center gap-4 py-4">
           <span className="flex size-8 shrink-0 items-center justify-center">
-            <Gamepad2 className="size-5" />
+            <PlayStationLogo className="size-5" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-sm font-medium">PlayStation</span>
