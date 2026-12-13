@@ -65,8 +65,8 @@ export default function XboxSyncPage() {
             <EmptyState
               icon={<Link2 size={48} />}
               title="Connect Xbox first"
-              description="Connect your Xbox account on the Sync page, then come back here to bring in your games."
-              action={<Button href="/sync">Open Sync</Button>}
+              description="Connect your Xbox account in Connected accounts on your Account page, then come back here to bring in your games."
+              action={<Button href="/account#connected-accounts">Open account</Button>}
             />
           );
         }
