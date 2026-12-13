@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AuthCard, AuthDivider, GoogleButton, AppleButton, SteamButton, XboxButton, EmailForm } from "@/components/auth";
+import { AuthCard, AuthDivider, GoogleButton, AppleButton, SteamButton, XboxButton, DiscordButton, EmailForm } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type OAuthProvider = "google" | "apple" | "custom:steam" | "custom:xbox";
+type OAuthProvider = "google" | "apple" | "custom:steam" | "custom:xbox" | "discord";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -83,6 +83,11 @@ export default function SignInPage() {
         onClick={() => handleOAuthSignIn("custom:xbox")}
         loading={oauthLoading === "custom:xbox"}
         label="Continue with Xbox"
+      />
+      <DiscordButton
+        onClick={() => handleOAuthSignIn("discord")}
+        loading={oauthLoading === "discord"}
+        label="Continue with Discord"
       />
       <AuthDivider />
       <EmailForm
