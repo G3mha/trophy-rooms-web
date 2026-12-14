@@ -102,7 +102,13 @@ export function TrophyToolbar({
             aria-label={revealAll ? "Hide all descriptions" : "Show all descriptions"}
           >
             {revealAll ? <EyeOff size={15} /> : <Eye size={15} />}
-            {revealAll ? "Hide all" : "Show all"}
+            {/* Both phrases share one cell, so the button keeps the longer one's width.
+                Its right side is fixed by the sort menu, so the icon then never moves */}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1">Show all</span>
+              <span aria-hidden className="invisible col-start-1 row-start-1">Hide all</span>
+              <span className="col-start-1 row-start-1">{revealAll ? "Hide all" : "Show all"}</span>
+            </span>
           </button>
         )}
         {onSortChange && (
