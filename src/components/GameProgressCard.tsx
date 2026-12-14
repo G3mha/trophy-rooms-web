@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Trophy } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { CardCover, CardTitle, cardLinkClass, cardSubClass } from "./CardCover";
+import { CardCover, CardTitle, cardSubClass } from "./CardCover";
 
 interface GameProgressCardProps {
   href: string;
@@ -19,6 +19,8 @@ interface GameProgressCardProps {
   percentComplete: number;
   hasTrophy: boolean;
   trophyEarnedAt?: string | null;
+  // A small button at the end of the title row, like cardActionClass's edit pencil
+  action?: ReactNode;
 }
 
 export function GameProgressCard({
@@ -32,14 +34,27 @@ export function GameProgressCard({
   percentComplete,
   hasTrophy,
   trophyEarnedAt,
+  action,
 }: GameProgressCardProps) {
   // The API reports 0 to 1. Round down, so 199 of 200 reads 99% rather than 100%
   const percent = Math.floor(percentComplete * 100);
 
   return (
-    <Link href={href} className={cardLinkClass}>
+    // The title's link stretches over the whole card (z-1 clears the progress bar, which is
+    // positioned), so the cover and lines click through to it. The action, a button that
+    // can't sit inside a link, stays above it
+    <div className="relative min-w-0">
       <CardCover src={gameCoverUrl} title={gameTitle} />
-      <CardTitle title={gameTitle} platforms={platforms} />
+      <div className="flex items-start gap-1">
+        <Link
+          href={href}
+          className="group min-w-0 flex-1 outline-none after:absolute after:inset-0 after:z-1 after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-fg focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-bg"
+        >
+          <CardTitle title={gameTitle} platforms={platforms} />
+        </Link>
+        {/* h-5 matches the title's first line; -mr-1 lines the icon up with the cover's edge */}
+        {action && <div className="relative z-10 -mr-1 mt-2.5 flex h-5 shrink-0 items-center">{action}</div>}
+      </div>
       {lines.filter(Boolean).map((line, i) => (
         <p key={i} className="text-[13px] text-fg-3">
           {line}
@@ -64,6 +79,6 @@ export function GameProgressCard({
           </span>
         </p>
       )}
-    </Link>
+    </div>
   );
 }
