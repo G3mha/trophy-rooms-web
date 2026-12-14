@@ -16,6 +16,7 @@ import {
   CatalogHero,
   PageShell,
   PageSkeleton,
+  PlatformIcons,
   QueryState,
 } from "@/components";
 import type { CopyProduct } from "@/components/AddCopyFlow";
@@ -138,8 +139,10 @@ export default function ProductsPage() {
             <Link key={product.id} href={productHref(product.id)} className={cardLinkClass}>
               <CardCover src={product.frontImageUrl ?? product.releases?.[0]?.coverUrl} title={product.name} />
               <h3 className={cardTitleClass}>{product.name}</h3>
-              <p className={cardSubClass}>{product.platform?.name}</p>
-              <p className={cardSubClass}>{productLine(product)}</p>
+              <p className={cardSubClass}>
+                <PlatformIcons platforms={product.platform ? [product.platform] : []} />
+                {productLine(product)}
+              </p>
             </Link>
           ))}
         </div>

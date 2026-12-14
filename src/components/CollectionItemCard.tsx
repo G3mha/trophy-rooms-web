@@ -6,6 +6,7 @@ import { productHref } from "@/lib/links";
 import { CONDITIONS, mediumLabel, productLine } from "@/lib/product-labels";
 import type { Copy } from "./AddCopyFlow";
 import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
+import { PlatformIcons } from "./PlatformIcon";
 
 /** One copy in the collection grid: its product's art, what came with it, and an edit button */
 export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () => void }) {
@@ -23,8 +24,10 @@ export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () =
         <CardCover src={product.frontImageUrl ?? product.releases[0]?.coverUrl} title={product.name} />
         <h3 className={cardTitleClass}>{product.name}</h3>
       </Link>
-      <p className={cardSubClass}>{product.platform?.name}</p>
-      <p className={cardSubClass}>{productLine(product)}</p>
+      <p className={cardSubClass}>
+        <PlatformIcons platforms={product.platform ? [product.platform] : []} />
+        {productLine(product)}
+      </p>
 
       {(parts.length > 0 || copy.isSealed || copy.condition) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-2">
