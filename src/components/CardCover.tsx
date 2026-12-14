@@ -27,15 +27,18 @@ export const cardTitleClass =
   "mt-2.5 line-clamp-2 text-sm font-medium text-fg decoration-line-strong underline-offset-4 group-hover:underline group-focus-visible:underline";
 export const cardSubClass = "truncate text-[13px] text-fg-3";
 
-/** A card's title with its platform logos beside it. A long title wraps before the logos move. */
+/**
+ * A card's title led by its platform logos. Leading, they stay against the
+ * text however the title wraps, and the two-line clamp never cuts them off.
+ */
 export function CardTitle({ title, platforms = [] }: { title: string; platforms?: { slug: string; name: string }[] }) {
   return (
-    <div className="flex items-start gap-1.5">
-      <h3 className={cardTitleClass}>{title}</h3>
+    <div className="flex items-start">
       {/* mt-3 is the title's mt-2.5 plus 2px, centering 16px logos on its 20px first line */}
       <span className="mt-3 flex shrink-0">
         <PlatformIcons platforms={platforms} />
       </span>
+      <h3 className={cardTitleClass}>{title}</h3>
     </div>
   );
 }
