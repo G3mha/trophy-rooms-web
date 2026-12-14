@@ -16,11 +16,10 @@ import {
   CatalogHero,
   PageShell,
   PageSkeleton,
-  PlatformIcons,
   QueryState,
 } from "@/components";
 import type { CopyProduct } from "@/components/AddCopyFlow";
-import { CardCover, cardLinkClass, cardSubClass, cardTitleClass, coverGridClass } from "@/components/CardCover";
+import { CardCover, CardTitle, cardLinkClass, cardSubClass, coverGridClass } from "@/components/CardCover";
 import { productHref } from "@/lib/links";
 import { productLine } from "@/lib/product-labels";
 
@@ -138,11 +137,8 @@ export default function ProductsPage() {
           {products?.map((product) => (
             <Link key={product.id} href={productHref(product.id)} className={cardLinkClass}>
               <CardCover src={product.frontImageUrl ?? product.releases?.[0]?.coverUrl} title={product.name} />
-              <h3 className={cardTitleClass}>{product.name}</h3>
-              <p className={cardSubClass}>
-                <PlatformIcons platforms={product.platform ? [product.platform] : []} />
-                {productLine(product)}
-              </p>
+              <CardTitle title={product.name} platforms={product.platform ? [product.platform] : []} />
+              <p className={cardSubClass}>{productLine(product)}</p>
             </Link>
           ))}
         </div>

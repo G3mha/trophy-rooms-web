@@ -5,8 +5,7 @@ import { ArrowUp, ArrowRight, ArrowDown, Check, Trash2 } from "lucide-react";
 import { gameHref, productHref } from "@/lib/links";
 import { productLine } from "@/lib/product-labels";
 import type { CopyProduct } from "./AddCopyFlow";
-import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
-import { PlatformIcons } from "./PlatformIcon";
+import { CardCover, CardTitle, cardActionClass, cardLinkClass, cardSubClass } from "./CardCover";
 
 /** A buylist item as BuylistItemFields selects it: exactly one of release and product is set */
 export interface BuylistCardItem {
@@ -29,31 +28,23 @@ const PRIORITIES = {
   LOW: { Icon: ArrowDown, label: "Low priority" },
 };
 
-/** Where the item links, its art and name, and the line under the name */
+/** Where the item links, its art, name and platform, and the line under the name */
 function describe({ release, product }: BuylistCardItem) {
   if (product) {
     return {
       href: productHref(product.id),
       cover: product.frontImageUrl ?? product.releases?.[0]?.coverUrl,
       title: product.name,
-      line: (
-        <>
-          <PlatformIcons platforms={product.platform ? [product.platform] : []} />
-          {productLine(product)}
-        </>
-      ),
+      platforms: product.platform ? [product.platform] : [],
+      line: productLine(product),
     };
   }
   return {
     href: gameHref(release!.edition.game.slug, release!.id),
     cover: release!.coverUrl,
     title: release!.edition.game.title,
-    line: (
-      <>
-        <PlatformIcons platforms={[release!.platform]} />
-        {release!.edition.name}
-      </>
-    ),
+    platforms: [release!.platform],
+    line: release!.edition.name,
   };
 }
 
@@ -68,14 +59,14 @@ export function BuylistItemCard({
   onRemove?: () => void;
   removing?: boolean;
 }) {
-  const { href, cover, title, line } = describe(item);
+  const { href, cover, title, platforms, line } = describe(item);
   const { Icon, label } = PRIORITIES[item.priority];
 
   return (
     <div className="min-w-0">
       <Link href={href} className={cardLinkClass}>
         <CardCover src={cover} title={title} />
-        <h3 className={cardTitleClass}>{title}</h3>
+        <CardTitle title={title} platforms={platforms} />
       </Link>
       <p className={cardSubClass}>{line}</p>
       <p className={`${cardSubClass} flex items-center gap-1 text-fg-2`}>
