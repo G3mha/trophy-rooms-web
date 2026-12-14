@@ -1,39 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AuthCard, AuthDivider, GoogleButton, AppleButton, SteamButton, XboxButton, DiscordButton, EmailForm } from "@/components/auth";
+import { FormAlert } from "@/components";
+import { AuthCard, GoogleButton, AppleButton, SteamButton, XboxButton, DiscordButton, EmailButton } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type OAuthProvider = "google" | "apple" | "custom:steam" | "custom:xbox" | "discord";
 
 export default function SignInPage() {
-  const router = useRouter();
   const [error, setError] = useState<string | undefined>();
-  const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null);
-
-  const handleEmailSignIn = async (email: string, password: string) => {
-    const supabase = getSupabaseBrowserClient();
-
-    setLoading(true);
-    setError(undefined);
-
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (signInError) {
-      setError(signInError.message);
-      setLoading(false);
-      return;
-    }
-
-    router.push("/dashboard");
-    router.refresh();
-  };
 
   const handleOAuthSignIn = async (provider: OAuthProvider) => {
     const supabase = getSupabaseBrowserClient();
@@ -89,13 +66,8 @@ export default function SignInPage() {
         loading={oauthLoading === "discord"}
         label="Continue with Discord"
       />
-      <AuthDivider />
-      <EmailForm
-        onSubmit={handleEmailSignIn}
-        loading={loading}
-        error={error}
-        submitLabel="Sign in"
-      />
+      <EmailButton href="/sign-in/email" />
+      {error && <FormAlert message={error} />}
     </AuthCard>
   );
 }
