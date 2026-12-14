@@ -1,13 +1,15 @@
+import type { ReactNode } from "react";
 import { gameHref } from "@/lib/links";
 import { Button } from "./Button";
 import { coverGridClass } from "./CardCover";
 import { GameProgressCard } from "./GameProgressCard";
+import { PlatformIcons } from "./PlatformIcon";
 import { SectionHeading } from "./SectionHeading";
 
 interface PlayedRelease {
   id: string;
   coverUrl: string | null;
-  platform: { name: string };
+  platform: { slug: string; name: string };
   edition: { game: { id: string; slug: string; title: string; coverUrl: string | null } };
 }
 
@@ -47,7 +49,7 @@ function Card({
   release: PlayedRelease;
   runId?: string;
   progress?: Progress;
-  line: string;
+  line: ReactNode;
   trophyEarnedAt?: string;
 }) {
   const game = release.edition.game;
@@ -99,7 +101,7 @@ export function ProfileGames({
                   release={trophy.release}
                   runId={isOwnProfile ? trophy.run?.id : undefined}
                   progress={trophy.run?.progress}
-                  line={[...new Set(group.map((t) => t.release.platform.name))].join(" · ")}
+                  line={<PlatformIcons platforms={group.map((t) => t.release.platform)} />}
                   trophyEarnedAt={trophy.earnedAt}
                 />
               );
@@ -122,7 +124,12 @@ export function ProfileGames({
                   release={run.release}
                   runId={isOwnProfile ? run.id : undefined}
                   progress={run.progress}
-                  line={[run.release.platform.name, group.length > 1 && `${group.length} runs`].filter(Boolean).join(" · ")}
+                  line={
+                    <>
+                      <PlatformIcons platforms={[run.release.platform]} />
+                      {group.length > 1 && `${group.length} runs`}
+                    </>
+                  }
                 />
               );
             })}
