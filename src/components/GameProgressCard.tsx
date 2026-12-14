@@ -43,7 +43,7 @@ export function GameProgressCard({
     // The title's link stretches over the whole card (z-1 clears the progress bar, which is
     // positioned), so the cover and lines click through to it. The action, a button that
     // can't sit inside a link, stays above it
-    <div className="relative min-w-0">
+    <div className="group/card relative min-w-0">
       <CardCover src={gameCoverUrl} title={gameTitle} />
       <div className="flex items-start gap-1">
         <Link
@@ -52,8 +52,13 @@ export function GameProgressCard({
         >
           <CardTitle title={gameTitle} platforms={platforms} />
         </Link>
-        {/* h-5 matches the title's first line; -mr-1 lines the icon up with the cover's edge */}
-        {action && <div className="relative z-10 -mr-1 mt-2.5 flex h-5 shrink-0 items-center">{action}</div>}
+        {/* h-5 matches the title's first line; -mr-1 lines the icon up with the cover's edge.
+            It shows on hover or focus where a pointer can hover, and always on touch screens */}
+        {action && (
+          <div className="relative z-10 -mr-1 mt-2.5 flex h-5 shrink-0 items-center [@media(hover:hover)]:opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100">
+            {action}
+          </div>
+        )}
       </div>
       {lines.filter(Boolean).map((line, i) => (
         <p key={i} className="text-[13px] text-fg-3">
