@@ -423,3 +423,54 @@ export const UNLINK_PLAYSTATION = gql`
     }
   }
 `;
+
+// 1 to 10 game ids per call, all from the latest retroAchievementsSyncPreview
+export const SYNC_RETROACHIEVEMENTS_GAMES = gql`
+  mutation SyncRetroAchievementsGames($ids: [String!]!) {
+    syncRetroAchievementsGames(ids: $ids) {
+      ${SYNC_RESULT_FIELDS}
+    }
+  }
+`;
+
+// Linking: a code for the Motto, then a check that it's there
+export const START_RETROACHIEVEMENTS_LINK = gql`
+  mutation StartRetroAchievementsLink($username: String!) {
+    startRetroAchievementsLink(username: $username) {
+      success
+      code
+      username
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+export const VERIFY_RETROACHIEVEMENTS_LINK = gql`
+  mutation VerifyRetroAchievementsLink {
+    verifyRetroAchievementsLink {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;
+
+export const UNLINK_RETROACHIEVEMENTS = gql`
+  mutation UnlinkRetroAchievements {
+    unlinkRetroAchievements {
+      success
+      error {
+        code
+        message
+        field
+      }
+    }
+  }
+`;

@@ -1101,7 +1101,7 @@ export const GET_MY_BLOCKED_USERS = gql`
   }
 `;
 
-// When the signed-in user last synced each platform, and their linked PlayStation account, for Connected accounts
+// When the signed-in user last synced each platform, and their linked PlayStation and RetroAchievements accounts, for Connected accounts
 export const GET_MY_SYNC_TIMES = gql`
   query MySyncTimes {
     me {
@@ -1110,6 +1110,8 @@ export const GET_MY_SYNC_TIMES = gql`
       xboxSyncedAt
       playStationSyncedAt
       playStationOnlineId
+      retroAchievementsSyncedAt
+      retroAchievementsUsername
     }
   }
 `;
@@ -1141,6 +1143,24 @@ const CONSOLE_SYNC_GAME_FIELDS = `
 export const GET_PLAYSTATION_SYNC_PREVIEW = gql`
   query PlayStationSyncPreview {
     playStationSyncPreview {
+      status
+      games {
+        ${CONSOLE_SYNC_GAME_FIELDS}
+      }
+      unmatched {
+        id
+        name
+      }
+    }
+  }
+`;
+
+// RetroAchievements sync: the linked account's started games that have a set,
+// matched to releases, read with our own RetroAchievements key and cached for
+// 15 minutes; syncRetroAchievementsGames only accepts those ids.
+export const GET_RETROACHIEVEMENTS_SYNC_PREVIEW = gql`
+  query RetroAchievementsSyncPreview {
+    retroAchievementsSyncPreview {
       status
       games {
         ${CONSOLE_SYNC_GAME_FIELDS}
