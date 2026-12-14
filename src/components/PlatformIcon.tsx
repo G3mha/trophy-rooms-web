@@ -23,3 +23,25 @@ export function PlatformIcon({ slug, name, ...props }: PlatformIconProps) {
     />
   );
 }
+
+/**
+ * Platform logos in place of their names, once each, for a card or row line.
+ * They sit inline, so text after them still truncates and clamps with the line.
+ */
+export function PlatformIcons({ platforms }: { platforms: { slug: string; name: string }[] }) {
+  const unique = [...new Map(platforms.map((platform) => [platform.slug, platform])).values()];
+  return (
+    <>
+      {unique.map(({ slug, name }) => (
+        <PlatformIcon
+          key={slug}
+          slug={slug}
+          name={name}
+          className="mr-1.5 inline-block size-4 align-middle"
+          // A missing icon file falls back to the name, so the platform never silently drops out
+          fallback={<span className="mr-1.5">{name}</span>}
+        />
+      ))}
+    </>
+  );
+}
