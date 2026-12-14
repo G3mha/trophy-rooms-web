@@ -110,6 +110,12 @@ export default function AccountPage() {
     if (linkError) setProviderError(linkError);
   }, [isSignedIn, loadUser]);
 
+  // The skeleton has no sections, so a link to one (#connected-accounts) scrolls once they're in
+  const loaded = Boolean(user);
+  useEffect(() => {
+    if (loaded && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [loaded]);
+
   if (!isLoaded || (isSignedIn && !user)) {
     return (
       <PageShell width="reading" className="py-10">
