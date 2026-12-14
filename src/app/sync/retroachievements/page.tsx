@@ -128,7 +128,7 @@ export default function RetroAchievementsSyncPage() {
       syncMutation={SYNC_RETROACHIEVEMENTS_GAMES}
       syncField="syncRetroAchievementsGames"
       noun={["achievement", "achievements"]}
-      unmatchedNote="They aren’t in our catalog yet, RetroAchievements names them differently from us, or they’re hacks, subsets or on consoles we don’t have."
+      unmatchedNote="They aren’t in our catalog yet, RetroAchievements names them differently from us, or they’re hacks or on consoles we don’t have."
       notReady={(status, retry) => {
         if (status === "NOT_LINKED") return <LinkRetroAchievements onLinked={() => refetch()} />;
         if (status === "KEY_REFUSED") {
