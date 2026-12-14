@@ -1,91 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { FormAlert } from "@/components";
 import {
   AuthCard,
-  AuthDivider,
   GoogleButton,
   AppleButton,
   SteamButton,
   XboxButton,
   DiscordButton,
-  EmailForm,
-  VerificationCodeInput,
+  EmailButton,
 } from "@/components/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type SignUpStep = "form" | "verification";
 type OAuthProvider = "google" | "apple" | "custom:steam" | "custom:xbox" | "discord";
 
 export default function SignUpPage() {
-  const router = useRouter();
-  const [step, setStep] = useState<SignUpStep>("form");
-  const [pendingEmail, setPendingEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
-  const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null);
-  const [verificationLoading, setVerificationLoading] = useState(false);
-
-  const handleEmailSignUp = async (email: string, password: string) => {
-    const supabase = getSupabaseBrowserClient();
-
-    setLoading(true);
-    setError(undefined);
-
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-    });
-
-    if (signUpError) {
-      setError(signUpError.message);
-      setLoading(false);
-      return;
-    }
-
-    // Supabase returns an obfuscated user with no identities when the email
-    // is already registered and confirmed
-    if (data.user && data.user.identities?.length === 0) {
-      setError("An account with this email already exists. Try signing in instead.");
-      setLoading(false);
-      return;
-    }
-
-    setLoading(false);
-
-    if (data.session) {
-      router.push("/dashboard");
-      router.refresh();
-      return;
-    }
-
-    setPendingEmail(email);
-    setStep("verification");
-  };
-
-  const handleVerification = async (code: string) => {
-    const supabase = getSupabaseBrowserClient();
-
-    setVerificationLoading(true);
-    setError(undefined);
-
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      email: pendingEmail,
-      token: code,
-      type: "signup",
-    });
-
-    if (verifyError) {
-      setError(verifyError.message);
-      setVerificationLoading(false);
-      return;
-    }
-
-    router.push("/dashboard");
-    router.refresh();
-  };
 
   const handleOAuthSignUp = async (provider: OAuthProvider) => {
     const supabase = getSupabaseBrowserClient();
@@ -106,51 +39,6 @@ export default function SignUpPage() {
       setOauthLoading(null);
     }
   };
-
-  const handleResendCode = async () => {
-    const supabase = getSupabaseBrowserClient();
-
-    setError(undefined);
-
-    const { error: resendError } = await supabase.auth.resend({
-      type: "signup",
-      email: pendingEmail,
-    });
-
-    if (resendError) {
-      setError(resendError.message);
-    }
-  };
-
-  if (step === "verification") {
-    return (
-      <AuthCard
-        title="Verify your email"
-        subtitle={<>We sent a verification code to {pendingEmail}.</>}
-        footer={
-          <>
-            <p>
-              Didn’t receive a code?{" "}
-              <button type="button" onClick={handleResendCode}>
-                Resend
-              </button>
-            </p>
-            <p>
-              <button type="button" onClick={() => setStep("form")}>
-                Back to sign up
-              </button>
-            </p>
-          </>
-        }
-      >
-        <VerificationCodeInput
-          onComplete={handleVerification}
-          loading={verificationLoading}
-          error={error}
-        />
-      </AuthCard>
-    );
-  }
 
   return (
     <AuthCard
@@ -193,14 +81,8 @@ export default function SignUpPage() {
         loading={oauthLoading === "discord"}
         label="Continue with Discord"
       />
-      <AuthDivider />
-      <EmailForm
-        onSubmit={handleEmailSignUp}
-        loading={loading}
-        error={error}
-        submitLabel="Create account"
-        showPasswordRequirements
-      />
+      <EmailButton href="/sign-up/email" />
+      {error && <FormAlert message={error} />}
     </AuthCard>
   );
 }
