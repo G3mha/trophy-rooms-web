@@ -8,6 +8,7 @@ import { GET_ME, GET_MY_RECENT_TICKS, GET_MY_TROPHIES } from "@/graphql/queries"
 import {
   AppImage,
   PageShell,
+  PlatformIcons,
   SectionHeading,
   SummaryStats,
   AchievementCard,
@@ -21,7 +22,7 @@ import { gameHref } from "@/lib/links";
 interface PlayedRelease {
   id: string;
   coverUrl: string | null;
-  platform: { name: string };
+  platform: { slug: string; name: string };
   edition: { game: { slug: string; title: string; coverUrl: string | null } };
 }
 
@@ -234,7 +235,9 @@ export default function Dashboard() {
                     {/* The platform tells two Platinums of one game apart */}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-[15px] font-medium">{node.release.edition.game.title}</span>
-                      <span className="text-[13px] text-fg-3">{node.release.platform.name}</span>
+                      <span className="text-[13px] text-fg-3">
+                        <PlatformIcons platforms={[node.release.platform]} />
+                      </span>
                     </span>
                     <time
                       dateTime={node.earnedAt}
