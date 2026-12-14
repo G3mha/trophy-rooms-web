@@ -17,6 +17,8 @@ import { getDisplayName } from "@/lib/avatar-utils";
 import { userHref } from "@/lib/links";
 import { UserAvatar } from "@/components";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import posthog from "posthog-js";
 import { FormField } from "@/components/ui/form-field";
 
 // Game platforms also sync: their rows link to the sync page and show the last sync
@@ -58,6 +60,8 @@ export default function AccountPage() {
 
   const [providerError, setProviderError] = useState<string>();
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
+
+  const [sharingUsage, setSharingUsage] = useState(() => posthog.__loaded && !posthog.has_opted_out_capturing());
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
@@ -471,6 +475,30 @@ export default function AccountPage() {
         </ul>
         {providerError && <FormAlert message={providerError} className="mt-3" />}
       </section>
+
+      {posthog.__loaded && (
+        <section aria-labelledby="usage-heading" className="mt-10">
+          <SectionHeading id="usage-heading" title="Usage data" />
+          <label className="mt-4 flex items-start gap-3 text-sm text-fg">
+            <Checkbox
+              className="mt-0.5"
+              checked={sharingUsage}
+              onCheckedChange={(checked) => {
+                if (checked) posthog.opt_in_capturing();
+                else posthog.opt_out_capturing();
+                setSharingUsage(checked);
+              }}
+            />
+            <span>
+              Share how I use Trophy Rooms
+              <span className="mt-1 block text-fg-3">
+                The pages and features you use go to PostHog so we can see what to improve. This
+                setting applies to this browser.
+              </span>
+            </span>
+          </label>
+        </section>
+      )}
 
       <section aria-labelledby="blocked-heading" className="mt-10">
         <SectionHeading id="blocked-heading" title="Blocked people" />
