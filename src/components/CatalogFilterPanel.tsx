@@ -91,7 +91,7 @@ function CatalogSelectField({
   return (
     <div className={cn("relative flex min-w-44 items-center max-md:min-w-full", className)}>
       <select
-        className={cn(fieldBase, "cursor-pointer appearance-none pr-10 pl-4", selectClassName)}
+        className={cn(fieldBase, "appearance-none pr-10 pl-4", selectClassName)}
         {...props}
       >
         {children}

@@ -29,7 +29,7 @@ export function GoogleButton({
         roboto.className,
         "flex h-10 w-full items-center justify-center gap-[10px] rounded-[4px] border border-[#8E918F] bg-[#131314] px-3 text-sm tracking-[0.25px] text-[#E3E3E3] transition-colors duration-150 hover:bg-[#2A2A2B]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-        "disabled:cursor-default disabled:border-[#8E918F]/15 disabled:bg-[#131314]/40 disabled:text-[#E3E3E3]/40 disabled:hover:bg-[#131314]/40"
+        "disabled:border-[#8E918F]/15 disabled:bg-[#131314]/40 disabled:text-[#E3E3E3]/40 disabled:hover:bg-[#131314]/40"
       )}
       onClick={onClick}
       disabled={loading}

@@ -500,7 +500,7 @@ export function ProductForm({
                 type="file"
                 accept={PHOTO_TYPES.join(",")}
                 onChange={(event) => pickPhoto(side, event.target)}
-                className="rounded-md text-sm text-fg-2 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line-strong file:bg-transparent file:px-3 file:py-1.5 file:text-sm file:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="rounded-md text-sm text-fg-2 file:mr-3 file:rounded-md file:border file:border-line-strong file:bg-transparent file:px-3 file:py-1.5 file:text-sm file:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               />
             </FormField>
           ))}

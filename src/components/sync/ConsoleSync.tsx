@@ -207,7 +207,7 @@ export function ConsoleSync({ title, platform, previewQuery, previewField, syncM
             <ul className="mt-1 divide-y divide-line">
               {fresh.map((game) => (
                 <li key={game.id}>
-                  <label className="flex cursor-pointer items-center gap-3 py-3">
+                  <label className="flex items-center gap-3 py-3">
                     <GameRow game={game} noun={noun}>
                       <Checkbox checked={picked.has(game.id)} disabled={syncing} onCheckedChange={(on) => toggle(game.id, on)} />
                     </GameRow>
@@ -231,7 +231,7 @@ export function ConsoleSync({ title, platform, previewQuery, previewField, syncM
         )}
         {preview.unmatched.length > 0 && (
           <details className="mt-10 border-t border-line pt-4">
-            <summary className="cursor-pointer rounded-sm text-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
+            <summary className="rounded-sm text-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
               {plural(preview.unmatched.length, "game")} we couldn’t match
             </summary>
             <p className="mt-3 text-[13px] text-fg-3">{unmatchedNote}</p>

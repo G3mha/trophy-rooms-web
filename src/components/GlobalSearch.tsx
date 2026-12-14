@@ -292,7 +292,7 @@ export function GlobalSearch({
                           role="option"
                           aria-selected={index === selectedIndex}
                           className={cn(
-                            "flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors duration-150",
+                            "flex w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-150",
                             index === selectedIndex && "bg-white/5"
                           )}
                           onMouseDown={(e) => e.preventDefault()}

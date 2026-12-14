@@ -93,7 +93,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none transition-colors focus:bg-white/5 focus:text-fg data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-white/5 data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none transition-colors focus:bg-white/5 focus:text-fg data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-white/5 data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -120,7 +120,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "flex cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none transition-colors focus:bg-white/5 data-inset:pl-8 data-popup-open:bg-white/5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none transition-colors focus:bg-white/5 data-inset:pl-8 data-popup-open:bg-white/5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -166,7 +166,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-sm py-2 pr-8 pl-3 text-sm outline-none transition-colors focus:bg-white/5 data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex items-center gap-2 rounded-sm py-2 pr-8 pl-3 text-sm outline-none transition-colors focus:bg-white/5 data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
       checked={checked}
@@ -207,7 +207,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-sm py-2 pr-8 pl-3 text-sm outline-none transition-colors focus:bg-white/5 data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex items-center gap-2 rounded-sm py-2 pr-8 pl-3 text-sm outline-none transition-colors focus:bg-white/5 data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
       {...props}

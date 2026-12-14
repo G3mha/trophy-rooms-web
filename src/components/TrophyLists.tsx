@@ -165,7 +165,7 @@ export function TrophySet<T extends Trophy>({
     <details className="group border-t border-line" open={defaultOpen}>
       <summary
         className={cn(
-          "flex cursor-pointer list-none items-center gap-2 rounded-sm py-3.5 [&::-webkit-details-marker]:hidden",
+          "flex list-none items-center gap-2 rounded-sm py-3.5 [&::-webkit-details-marker]:hidden",
           "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg focus-visible:outline-none"
         )}
       >

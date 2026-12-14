@@ -211,7 +211,7 @@ export function GameCombobox({
               }
             }}
             className={cn(
-              "flex h-12 w-full cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-transparent px-4 text-left text-base text-fg transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+              "flex h-12 w-full items-center gap-2 rounded-md border border-line-strong bg-transparent px-4 text-left text-base text-fg transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
               selectedGame && "pr-10",
               focusRing
             )}
@@ -270,7 +270,7 @@ export function GameCombobox({
                 role="option"
                 aria-selected={index === active}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2 transition-colors duration-150",
+                  "flex items-center gap-3 rounded-sm px-3 py-2 transition-colors duration-150",
                   index === active && "bg-white/5"
                 )}
                 onMouseEnter={() => setActiveIndex(index)}
