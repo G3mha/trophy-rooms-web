@@ -33,6 +33,8 @@ interface ProfileHeaderProps {
   shinyRadarUrl?: string | null;
   // Beside the name on someone else's profile, e.g. the more menu
   actions?: ReactNode;
+  // Edit mode: each part's editor in its own place, and the buttons beside the name
+  editor?: { avatar: ReactNode; name: ReactNode; bio: ReactNode; links: ReactNode; actions: ReactNode };
 }
 
 const linkClass =
@@ -53,6 +55,7 @@ export function ProfileHeader({
   socialLinks = [],
   shinyRadarUrl,
   actions,
+  editor,
 }: ProfileHeaderProps) {
   const networkOrder = SOCIAL_NETWORKS.map((n) => n.network as string);
   const sortedLinks = [...socialLinks].sort(
@@ -82,32 +85,37 @@ export function ProfileHeader({
   return (
     <section aria-label="Profile" className="border-b border-line pb-8">
       <div className="flex items-center gap-4 sm:gap-6">
-        <div className="relative shrink-0">
-          <UserAvatar
-            name={name}
-            userId={userId}
-            avatarUrl={avatarUrl}
-            className="size-16 text-2xl sm:size-[88px]"
-          />
-          {trophyCount >= 10 && (
-            <span
-              role="img"
-              aria-label="Platinum Master"
-              title="Platinum Master"
-              className="absolute -right-0.5 -bottom-0.5 flex size-[22px] items-center justify-center rounded-full bg-bg text-platinum ring-1 ring-platinum"
-            >
-              <Trophy size={12} aria-hidden />
-            </span>
-          )}
-        </div>
+        {editor?.avatar ?? (
+          <div className="relative shrink-0">
+            <UserAvatar
+              name={name}
+              userId={userId}
+              avatarUrl={avatarUrl}
+              className="size-16 text-2xl sm:size-[88px]"
+            />
+            {trophyCount >= 10 && (
+              <span
+                role="img"
+                aria-label="Platinum Master"
+                title="Platinum Master"
+                className="absolute -right-0.5 -bottom-0.5 flex size-[22px] items-center justify-center rounded-full bg-bg text-platinum ring-1 ring-platinum"
+              >
+                <Trophy size={12} aria-hidden />
+              </span>
+            )}
+          </div>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="min-w-0">
-            <h1 className="heading-display text-[32px] break-words sm:text-[40px]">
-              {getDisplayName(name, userId)}
-            </h1>
+          <div className="min-w-0 sm:flex-1">
+            {editor?.name ?? (
+              <h1 className="heading-display text-[32px] break-words sm:text-[40px]">
+                {getDisplayName(name, userId)}
+              </h1>
+            )}
             <p className="mt-1 text-[13px] text-fg-3">Member since {formattedDate}</p>
           </div>
-          {isOwnProfile && (
+          {editor && <div className="flex shrink-0 gap-2">{editor.actions}</div>}
+          {isOwnProfile && !editor && (
             <div className="flex shrink-0 gap-2">
               <Button variant="secondary" size="sm" href="/profile">
                 <Pencil size={15} aria-hidden /> Edit profile
@@ -124,9 +132,16 @@ export function ProfileHeader({
         </div>
       </div>
 
-      {bio && <p className="mt-6 max-w-[64ch] whitespace-pre-line break-words text-fg-2">{bio}</p>}
+      {editor ? (
+        <>
+          <div className="mt-6 max-w-[64ch]">{editor.bio}</div>
+          <div className="mt-6">{editor.links}</div>
+        </>
+      ) : (
+        bio && <p className="mt-6 max-w-[64ch] whitespace-pre-line break-words text-fg-2">{bio}</p>
+      )}
 
-      {(sortedLinks.length > 0 || shinyRadarUrl) && (
+      {!editor && (sortedLinks.length > 0 || shinyRadarUrl) && (
         <ul className={cn("flex flex-wrap gap-x-6 gap-y-2 text-sm", bio ? "mt-3" : "mt-6")}>
           {sortedLinks.map((link) => (
             <li key={link.id} className="flex min-w-0 items-baseline gap-2">
