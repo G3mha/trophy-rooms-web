@@ -4,6 +4,7 @@ export const SOCIAL_NETWORKS = [
   { network: "XBOX", label: "Xbox", placeholder: "Gamertag" },
   { network: "NINTENDO", label: "Nintendo", placeholder: "SW-1234-5678-9012" },
   { network: "STEAM", label: "Steam", placeholder: "Custom URL name" },
+  { network: "RETROACHIEVEMENTS", label: "RetroAchievements", placeholder: "Username" },
   { network: "DISCORD", label: "Discord", placeholder: "Username" },
   { network: "TWITCH", label: "Twitch", placeholder: "Username" },
   { network: "YOUTUBE", label: "YouTube", placeholder: "@handle" },
