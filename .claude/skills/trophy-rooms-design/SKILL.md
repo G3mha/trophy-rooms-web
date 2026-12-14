@@ -86,23 +86,25 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - `action` sits on the right. `stats` is a row of icon plus label.
   - `classes` is legacy and ignored, so don't pass it.
 - **`SectionHeading`**: `title`, `id?`, `count?: string`, `link?: { href, label }`. The count comes formatted ("12 games"). Pass a count or a link, not both: it renders whatever it gets.
-- **`CardCover`** (`@/components/CardCover`): `src?`, `title`. It draws a 3:4 cover, or the title's first letter when there's no art. Build a card from it and the class strings in the same file:
+- **`CardCover`** (`@/components/CardCover`): `src?`, `title`. It draws a 3:4 cover, or the title's first letter when there's no art. Build a card from it, `CardTitle` and the class strings in the same file:
 
   ```tsx
   <Link href={gameHref(slug)} className={cardLinkClass}>
     <CardCover src={coverUrl} title={title} />
-    <h3 className={cardTitleClass}>{title}</h3>
-    <p className={cardSubClass}>{platform}</p>
+    <CardTitle title={title} platforms={[release.platform]} />
+    <p className={cardSubClass}>{release.edition.name}</p>
   </Link>
   ```
 
+  - `CardTitle`: `title`, `platforms?`. The `h3` with its platform logos beside it. A long title wraps before the logos move.
   - `cardTitleClass` clamps to two lines and underlines on hover and focus.
   - `cardSubClass` is one faint truncated line.
   - `cardActionClass` is for a small icon button on a card.
 - **Links** come from `@/lib/links`: `gameHref(slug, releaseId?, runId?)`, `productHref(id)`, `dlcHref(id, releaseId?)` and `userHref(id)`. A game links by slug, never by id or title.
 - **`PlatformIcon`**: `slug`, `name?`, plus `AppImage` props like `className` and `fallback`. One platform's logo from `/platforms/{slug}.svg`. `name` becomes its alt text and tooltip, so leave it out when text beside it already names the platform.
 - **`PlatformIcons`**: `platforms: { slug, name }[]`. Logos in place of names, once each, sitting inline so text after them still truncates and clamps. A missing logo falls back to the name.
-  - Cards and rows show platforms as logos: game, library, profile, collection, product and buylist cards, and dashboard and journal rows.
+  - Cards and rows show platforms as logos beside the title: library, profile, collection, product and buylist cards through `CardTitle`, and dashboard and journal rows.
+  - A game card lists every platform a game is on, often too many for the title line, so its logos get their own line.
   - Names stay where the platform is picked or read: pickers and filters, release choices, sentences, the Game page's Details and admin pages.
 - **`GameCard`**: `slug`, `title`, `coverUrl?`, `achievementCount`, `releases?: { platform? }[]`. It links to the Game page and shows the releases' platform logos, or the trophy count when there are none.
 - **`FilterTabs`**: `tabs: { label, value, icon?, count? }[]`, `value`, `onChange`, `iconSize?` (16), `className?`, `label?`. These are text tabs with a 1px underline on the active one. `label` names the row for screen readers.
