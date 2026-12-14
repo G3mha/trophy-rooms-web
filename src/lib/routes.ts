@@ -31,7 +31,7 @@ export const PRIVATE_ROUTES: RegExp[] = [
   /^\/journal$/,
   /^\/library$/,
   /^\/profile$/,
-  /^\/sync(\/(steam|xbox|playstation))?$/,
+  /^\/sync(\/(steam|xbox|playstation|retroachievements))?$/,
   /^\/trophy-room$/,
 ];
 
