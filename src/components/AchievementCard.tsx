@@ -83,23 +83,10 @@ export function AchievementCard({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-start gap-1.5">
-          <h4 className={cn("line-clamp-2 text-[15px] font-medium", locked ? "text-fg-2" : "text-fg")}>
-            {title}
-            <span className="sr-only">, {tierInfo.label}</span>
-          </h4>
-          {description && !revealDescription && (
-            <button
-              type="button"
-              className={cn("-my-0.5 shrink-0 rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg-2", focusRing)}
-              onClick={() => setShowDescription((shown) => !shown)}
-              aria-expanded={showDescription}
-              aria-label={showDescription ? "Hide description" : "Show description"}
-            >
-              {showDescription ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          )}
-        </div>
+        <h4 className={cn("line-clamp-2 text-[15px] font-medium", locked ? "text-fg-2" : "text-fg")}>
+          {title}
+          <span className="sr-only">, {tierInfo.label}</span>
+        </h4>
         {description && descriptionShown && <p className="mt-0.5 text-[13px] text-fg-3">{description}</p>}
         {(earnedPercent != null || gameName) && (
           <p className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-fg-3">
@@ -108,6 +95,23 @@ export function AchievementCard({
           </p>
         )}
       </div>
+
+      {/* Its own column, so the list's eyes line up whatever each title's length.
+          A row without a description keeps the slot, so the columns after it line up too */}
+      {!revealDescription &&
+        (description ? (
+          <button
+            type="button"
+            className={cn("shrink-0 rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg-2", focusRing)}
+            onClick={() => setShowDescription((shown) => !shown)}
+            aria-expanded={showDescription}
+            aria-label={showDescription ? `Hide the description of ${title}` : `Show the description of ${title}`}
+          >
+            {showDescription ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        ) : (
+          <span aria-hidden className="size-6 shrink-0" />
+        ))}
 
       <span
         aria-hidden
