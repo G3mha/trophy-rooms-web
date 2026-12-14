@@ -4,13 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
-import { Joystick } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, DiscordLogo, VerificationCodeInput } from "@/components/auth";
+import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, DiscordLogo, RetroAchievementsLogo, VerificationCodeInput } from "@/components/auth";
 import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, GET_MY_SYNC_TIMES, UNBLOCK_USER, UNLINK_PLAYSTATION, UNLINK_RETROACHIEVEMENTS } from "@/graphql";
 import { formatTimeAgo } from "@/lib/format";
 import { getMutationMessage } from "@/lib/mutation-utils";
@@ -481,7 +480,7 @@ export default function AccountPage() {
           {/* Not a way to sign in either: RetroAchievements has no sign-in for other sites, so the account is linked with a Motto code */}
           <li className={rowClass}>
             <span className="flex size-8 shrink-0 items-center justify-center">
-              <Joystick className="size-5" aria-hidden />
+              <RetroAchievementsLogo className="size-5" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-sm font-medium">RetroAchievements</span>
