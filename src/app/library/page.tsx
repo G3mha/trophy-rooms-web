@@ -16,7 +16,6 @@ import {
   CatalogHero,
   GameProgressCard,
   PlatformIcon,
-  PlatformIcons,
   type FilterTab,
 } from "@/components";
 import { cardActionClass, coverGridClass } from "@/components/CardCover";
@@ -136,11 +135,9 @@ export default function LibraryPage() {
                     href={gameHref(game.slug, run.release.id, run.id)}
                     gameTitle={game.title}
                     gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
+                    platforms={[run.release.platform]}
                     lines={[
-                      <>
-                        <PlatformIcons platforms={[run.release.platform]} />
-                        {number}
-                      </>,
+                      number,
                       elsewhere && (
                         <>
                           on{" "}

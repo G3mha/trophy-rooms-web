@@ -1,9 +1,7 @@
-import type { ReactNode } from "react";
 import { gameHref } from "@/lib/links";
 import { Button } from "./Button";
 import { coverGridClass } from "./CardCover";
 import { GameProgressCard } from "./GameProgressCard";
-import { PlatformIcons } from "./PlatformIcon";
 import { SectionHeading } from "./SectionHeading";
 
 interface PlayedRelease {
@@ -43,13 +41,15 @@ function Card({
   release,
   runId,
   progress,
+  platforms,
   line,
   trophyEarnedAt,
 }: {
   release: PlayedRelease;
   runId?: string;
   progress?: Progress;
-  line: ReactNode;
+  platforms: PlayedRelease["platform"][];
+  line?: string | false;
   trophyEarnedAt?: string;
 }) {
   const game = release.edition.game;
@@ -58,6 +58,7 @@ function Card({
       href={gameHref(game.slug, release.id, runId)}
       gameTitle={game.title}
       gameCoverUrl={release.coverUrl ?? game.coverUrl}
+      platforms={platforms}
       lines={[line]}
       earnedCount={progress?.ticked ?? 0}
       totalCount={progress?.total ?? 0}
@@ -101,7 +102,7 @@ export function ProfileGames({
                   release={trophy.release}
                   runId={isOwnProfile ? trophy.run?.id : undefined}
                   progress={trophy.run?.progress}
-                  line={<PlatformIcons platforms={group.map((t) => t.release.platform)} />}
+                  platforms={group.map((t) => t.release.platform)}
                   trophyEarnedAt={trophy.earnedAt}
                 />
               );
@@ -124,12 +125,8 @@ export function ProfileGames({
                   release={run.release}
                   runId={isOwnProfile ? run.id : undefined}
                   progress={run.progress}
-                  line={
-                    <>
-                      <PlatformIcons platforms={[run.release.platform]} />
-                      {group.length > 1 && `${group.length} runs`}
-                    </>
-                  }
+                  platforms={[run.release.platform]}
+                  line={group.length > 1 && `${group.length} runs`}
                 />
               );
             })}

@@ -4,11 +4,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Trophy } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
+import { CardCover, CardTitle, cardLinkClass, cardSubClass } from "./CardCover";
 
 interface GameProgressCardProps {
   href: string;
   gameTitle: string;
+  // Logos beside the title
+  platforms?: { slug: string; name: string }[];
   // Faint lines under the title, such as the platform. Empty ones are skipped
   lines?: ReactNode[];
   gameCoverUrl?: string | null;
@@ -22,6 +24,7 @@ interface GameProgressCardProps {
 export function GameProgressCard({
   href,
   gameTitle,
+  platforms,
   lines = [],
   gameCoverUrl,
   earnedCount,
@@ -36,7 +39,7 @@ export function GameProgressCard({
   return (
     <Link href={href} className={cardLinkClass}>
       <CardCover src={gameCoverUrl} title={gameTitle} />
-      <h3 className={cardTitleClass}>{gameTitle}</h3>
+      <CardTitle title={gameTitle} platforms={platforms} />
       {lines.filter(Boolean).map((line, i) => (
         <p key={i} className="text-[13px] text-fg-3">
           {line}
