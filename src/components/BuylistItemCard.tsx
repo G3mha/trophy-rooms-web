@@ -6,6 +6,7 @@ import { gameHref, productHref } from "@/lib/links";
 import { productLine } from "@/lib/product-labels";
 import type { CopyProduct } from "./AddCopyFlow";
 import { CardCover, cardActionClass, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
+import { PlatformIcons } from "./PlatformIcon";
 
 /** A buylist item as BuylistItemFields selects it: exactly one of release and product is set */
 export interface BuylistCardItem {
@@ -16,7 +17,7 @@ export interface BuylistCardItem {
   release?: {
     id: string;
     coverUrl?: string | null;
-    platform: { name: string };
+    platform: { slug: string; name: string };
     edition: { name: string; game: { slug: string; title: string } };
   } | null;
   product?: CopyProduct | null;
@@ -28,21 +29,31 @@ const PRIORITIES = {
   LOW: { Icon: ArrowDown, label: "Low priority" },
 };
 
-/** Where the item links, its art and name, and the lines under the name */
+/** Where the item links, its art and name, and the line under the name */
 function describe({ release, product }: BuylistCardItem) {
   if (product) {
     return {
       href: productHref(product.id),
       cover: product.frontImageUrl ?? product.releases?.[0]?.coverUrl,
       title: product.name,
-      lines: [product.platform?.name, productLine(product)],
+      line: (
+        <>
+          <PlatformIcons platforms={product.platform ? [product.platform] : []} />
+          {productLine(product)}
+        </>
+      ),
     };
   }
   return {
     href: gameHref(release!.edition.game.slug, release!.id),
     cover: release!.coverUrl,
     title: release!.edition.game.title,
-    lines: [`${release!.platform.name} · ${release!.edition.name}`],
+    line: (
+      <>
+        <PlatformIcons platforms={[release!.platform]} />
+        {release!.edition.name}
+      </>
+    ),
   };
 }
 
@@ -57,7 +68,7 @@ export function BuylistItemCard({
   onRemove?: () => void;
   removing?: boolean;
 }) {
-  const { href, cover, title, lines } = describe(item);
+  const { href, cover, title, line } = describe(item);
   const { Icon, label } = PRIORITIES[item.priority];
 
   return (
@@ -66,11 +77,7 @@ export function BuylistItemCard({
         <CardCover src={cover} title={title} />
         <h3 className={cardTitleClass}>{title}</h3>
       </Link>
-      {lines.filter(Boolean).map((line) => (
-        <p key={line} className={cardSubClass}>
-          {line}
-        </p>
-      ))}
+      <p className={cardSubClass}>{line}</p>
       <p className={`${cardSubClass} flex items-center gap-1 text-fg-2`}>
         <Icon size={13} aria-hidden className="shrink-0" />
         <span className="truncate">{label}</span>
