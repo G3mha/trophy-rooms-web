@@ -62,7 +62,12 @@ Uppercase appears in two places only:
 - **Radius:** `rounded-sm` (4px) on covers and icons, `rounded-md` (6px) on buttons and inputs, `rounded-lg` (8px) on dialogs, menus and popovers. `rounded-xl` and `rounded-2xl` are also 8px in the theme. `rounded-full` is for avatars and small round markers only.
 - **Covers and icons** get `ring-1 ring-white/[0.06]` so dark art doesn't melt into the page.
 - **Shadows** only go under menus, dialogs and popovers: `shadow-[0_12px_32px_rgba(0,0,0,0.5)]`.
-- **Hover** changes color or opacity, never position: `hover:text-fg`, `hover:bg-white/5`, `hover:bg-fg/90`. Use `transition-colors duration-150`. Nothing animates in.
+- **Hover** changes color or opacity, never position: `hover:text-fg`, `hover:bg-white/5`, `hover:bg-fg/90`. Use `transition-colors duration-150`. Nothing animates in, with one exception, edit in place.
+- **Edit in place** keeps every box where it was, so the page turns editable without moving.
+  - Fields have no border, padding or font of their own, and they sit in the container of the text they replace.
+  - An outline drawn outside the text marks each field, and it grows out of the text as edit mode starts (`starting:outline-offset-0 starting:outline-transparent`).
+  - New controls fade in with `starting:opacity-0`.
+  - `motion-reduce:transition-none` turns both off. Leaving edit mode is instant.
 - **Cursor:** `globals.css` gives every clickable control the pointer by what it is: buttons, `summary`, `select`, checkbox and file inputs, checkbox rows' labels and ARIA roles like `option` and `menuitem`. Disabled ones keep the arrow. Don't add `cursor-pointer`. Give a clickable element the right tag or role instead, which screen readers need anyway.
 
 ## Layout
@@ -145,8 +150,9 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 - **`FastestCompletionEntry`**: `rank`, `userId`, `userName`, `gameSlug`, `gameTitle`, `releaseId`, `completionTimeHours`, `completedAt`, `highlight?`.
 - **`ProfileGames`**: `trophies`, `runs`, `isOwnProfile`. A player's Platinums, then the games they're playing, one card per game.
 - **Profile editing** happens in place, on `/trophy-room?edit`. `/profile` redirects there.
-  - `ProfileHeader`'s `editor` prop swaps each part for its editor where it sits: `avatar`, `name`, `bio`, `links` and the `actions` beside the name. The editors are `AvatarEditor`, `NameEditor`, `BioEditor` and `LinksEditor` from `@/components/ProfileEditor`.
-  - `ShowcaseEditors` takes the pinned lists' place and shows all three, empty ones too. `ProfileSaveBar` pins Save to the bottom of the screen.
+  - `ProfileHeader`'s `editor` prop puts each editor inside that part's own box: `avatar`, `name`, `bio`, the links row's `links` items, and the `actions` (Cancel and Save) where Edit profile and Share sat. The editors are `AvatarEditor`, `NameEditor`, `BioEditor` and `LinksEditor` from `@/components/ProfileEditor`.
+  - Links edit in their row: each handle becomes a field with a remove button, and Add link offers the networks not yet there.
+  - `ShowcaseEditors` keeps the pinned lists' cover grid, with move and remove buttons on each cover's corner. It shows all three lists, empty ones too.
   - They all read and write one `useProfileForm(profile, supabaseId, editing)` from `@/lib/use-profile-form`. It fills each time editing starts, and a new picture saves at once.
   - Cancel with unsaved changes asks before it discards them. Save returns to the profile.
 - **`GlobalSearch`**: `placeholder?`, `className?`, `variant?: "hero" | "header"`, `shortcut?`. Results come grouped under Games, Products and DLC, and the arrow keys walk them in that order.
@@ -214,7 +220,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 
 - **Focus:** every interactive element gets `focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg`. Inside a scrolling row, use `focus-visible:ring-inset` instead of the offset, as `FilterTabs` does.
 - **The `outline-none` gotcha:** in Tailwind 4, `outline-none` sets `--tw-outline-style: none`, and `focus-visible:outline-2` reads that variable. Put together, they draw nothing. Use the ring, or an outline without `outline-none`. Before committing, run `grep -n "outline-none" <changed files>` and check none sits beside a `focus-visible:outline-*`. Then press Tab in a real browser.
-- **Labels:** every form control has a visible label tied by `htmlFor` and `id`. Keep existing `autoComplete`, `type`, `required` and `minLength` attributes so password managers keep working.
+- **Labels:** every form control has a visible label tied by `htmlFor` and `id`. Edit-in-place fields that replace a heading or paragraph, like the profile's name and bio, are named by `aria-label` instead, since the text in them is what they edit. Keep existing `autoComplete`, `type`, `required` and `minLength` attributes so password managers keep working.
 - **Comboboxes** work by keyboard:
   - the input is `role="combobox"` with `aria-expanded`, `aria-controls` and `aria-activedescendant`
   - the popup is `role="listbox"` with `role="option"` items
