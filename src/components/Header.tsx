@@ -41,7 +41,7 @@ function UserMenu({ isAdmin }: { isAdmin: boolean }) {
   const menuLinks = [
     ...myStuffLinks,
     ...(isAdmin ? [{ href: "/admin", label: "Admin", Icon: Shield }] : []),
-    { href: "/profile", label: "Edit profile", Icon: UserPen },
+    { href: "/trophy-room?edit", label: "Edit profile", Icon: UserPen },
     { href: "/account", label: "Account", Icon: Settings },
   ];
 
