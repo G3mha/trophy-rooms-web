@@ -82,10 +82,10 @@ export default function AgeSuitability() {
           <h2>Accounts</h2>
           <p>
             An account is required, because everything the app displays is the
-            user’s own data. Accounts can be created with Sign in with Apple, Google, or
-            an email address and password. An account and all of its data can be
-            permanently deleted from inside the app at any time, under Account &rarr; Delete
-            Account.
+            user’s own data. Accounts can be created by signing in with Apple, Google,
+            Steam, Xbox or Discord, or with an email address and password. An account
+            and all of its data can be permanently deleted from inside the app at any
+            time, under Account &rarr; Delete Account.
           </p>
         </section>
 
