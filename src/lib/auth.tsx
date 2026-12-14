@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
+import posthog from "posthog-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface AuthState {
@@ -49,13 +50,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         setState({
           isLoaded: true,
           isSignedIn: session !== null,
           user: session?.user ?? null,
           userId: session?.user.id ?? null,
         });
+        // The Supabase id, same as iOS sends, so one person spans both apps
+        if (posthog.__loaded) {
+          if (session) posthog.identify(session.user.id);
+          else if (event === "SIGNED_OUT") posthog.reset();
+        }
       }
     );
 
