@@ -63,6 +63,7 @@ Uppercase appears in two places only:
 - **Covers and icons** get `ring-1 ring-white/[0.06]` so dark art doesn't melt into the page.
 - **Shadows** only go under menus, dialogs and popovers: `shadow-[0_12px_32px_rgba(0,0,0,0.5)]`.
 - **Hover** changes color or opacity, never position: `hover:text-fg`, `hover:bg-white/5`, `hover:bg-fg/90`. Use `transition-colors duration-150`. Nothing animates in.
+- **Cursor:** `globals.css` gives every clickable control the pointer by what it is: buttons, `summary`, `select`, checkbox and file inputs, checkbox rows' labels and ARIA roles like `option` and `menuitem`. Disabled ones keep the arrow. Don't add `cursor-pointer`. Give a clickable element the right tag or role instead, which screen readers need anyway.
 
 ## Layout
 
