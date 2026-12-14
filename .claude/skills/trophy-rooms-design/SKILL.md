@@ -77,7 +77,7 @@ Uppercase appears in two places only:
 
 Import from `@/components` unless a path is given. Check the file before adding a prop. The catalog session builds on these, so existing props don't change.
 
-The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivity`, `BundleCard`, `AddToCollectionModal`, `MarkAsPurchasedModal`, `PlatformIcon`, `Pagination` and `AdminFeedback`.
+The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivity`, `BundleCard`, `AddToCollectionModal`, `MarkAsPurchasedModal`, `Pagination` and `AdminFeedback`.
 
 - **`PageShell`**: `width?: "standard" | "reading"`, `className?`, `children`. Standard is `max-w-[1240px]`, reading is `max-w-[720px]`. The gutter is `px-[clamp(16px,3vw,40px)]`.
 - **`CatalogHero`**: `title`, `titleMeta?`, `action?`, `stats?: { icon, label }[]`.
@@ -100,7 +100,11 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - `cardSubClass` is one faint truncated line.
   - `cardActionClass` is for a small icon button on a card.
 - **Links** come from `@/lib/links`: `gameHref(slug, releaseId?, runId?)`, `productHref(id)`, `dlcHref(id, releaseId?)` and `userHref(id)`. A game links by slug, never by id or title.
-- **`GameCard`**: `slug`, `title`, `coverUrl?`, `achievementCount`, `releases?: { platform? }[]`. It links to the Game page and shows the releases' platforms, or the trophy count when there are none.
+- **`PlatformIcon`**: `slug`, `name?`, plus `AppImage` props like `className` and `fallback`. One platform's logo from `/platforms/{slug}.svg`. `name` becomes its alt text and tooltip, so leave it out when text beside it already names the platform.
+- **`PlatformIcons`**: `platforms: { slug, name }[]`. Logos in place of names, once each, sitting inline so text after them still truncates and clamps. A missing logo falls back to the name.
+  - Cards and rows show platforms as logos: game, library, profile, collection, product and buylist cards, and dashboard and journal rows.
+  - Names stay where the platform is picked or read: pickers and filters, release choices, sentences, the Game page's Details and admin pages.
+- **`GameCard`**: `slug`, `title`, `coverUrl?`, `achievementCount`, `releases?: { platform? }[]`. It links to the Game page and shows the releases' platform logos, or the trophy count when there are none.
 - **`FilterTabs`**: `tabs: { label, value, icon?, count? }[]`, `value`, `onChange`, `iconSize?` (16), `className?`, `label?`. These are text tabs with a 1px underline on the active one. `label` names the row for screen readers.
 - **`UserAvatar`**: `userId`, `name?`, `avatarUrl?`, `className?` (default `size-8`). It shows initials without a picture. Its image has `alt=""`, so name the person in the text or link around it.
 - **`TierProgress`**: `tiers: { tier: "GOLD" | "SILVER" | "BRONZE", earned, total }[]`, `showEarned`. It draws one bar segment per tier, sized by the tier's share, with per-tier counts under it.
