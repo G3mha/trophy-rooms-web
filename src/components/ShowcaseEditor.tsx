@@ -2,13 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { ArrowDown, ArrowUp, Gamepad2, X } from "lucide-react";
-import { AppImage } from "./AppImage";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "./Button";
+import { ShowcaseCardContent, showcaseGridClass } from "./ProfileShowcases";
 import { SectionHeading } from "./SectionHeading";
 import { GameCombobox } from "./ui/game-combobox";
 import { GET_GAME_AUTOCOMPLETE } from "@/graphql/queries";
 import { SHOWCASE_MAX_GAMES, type ShowcaseGame } from "@/lib/profile";
+
+// Edit mode's controls fade in on their first render (CSS @starting-style), so
+// entering edit mode reads as the profile turning editable, not a new page
+export const appearClass = "transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none";
 
 interface ShowcaseEditorProps {
   id: string;
@@ -48,44 +53,41 @@ export function ShowcaseEditor({
       <SectionHeading id={`${id}-heading`} title={title} count={`${games.length}/${SHOWCASE_MAX_GAMES}`} />
 
       {games.length > 0 && (
-        <ol className="divide-y divide-line">
+        <ol className={showcaseGridClass}>
           {games.map((game, index) => (
-            <li key={game.id} className="flex items-center gap-3 py-4">
-              <span className="w-5 shrink-0 text-sm tabular-nums text-fg-3">{index + 1}</span>
-              <span className="flex aspect-[3/4] w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface text-fg-3 ring-1 ring-white/[0.06]">
-                <AppImage src={game.coverUrl} alt="" className="size-full object-cover" fallback={<Gamepad2 size={18} aria-hidden />} />
-              </span>
-              <span className="min-w-0 flex-1 truncate">{game.title}</span>
-              <div className="flex shrink-0 gap-1">
+            <li key={game.id} className="relative min-w-0">
+              <ShowcaseCardContent game={game} index={index} />
+              {/* On the cover's corner, so the grid keeps the profile's layout */}
+              <div className={cn("absolute top-1.5 right-1.5 flex rounded-md bg-bg ring-1 ring-line-strong", appearClass)}>
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Move ${game.title} up`}
+                  size="icon-xs"
+                  aria-label={`Move ${game.title} earlier`}
                   disabled={disabled || index === 0}
                   onClick={() => move(index, index - 1)}
                 >
-                  <ArrowUp size={16} />
+                  <ArrowLeft size={14} />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Move ${game.title} down`}
+                  size="icon-xs"
+                  aria-label={`Move ${game.title} later`}
                   disabled={disabled || index === games.length - 1}
                   onClick={() => move(index, index + 1)}
                 >
-                  <ArrowDown size={16} />
+                  <ArrowRight size={14} />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-xs"
                   aria-label={`Remove ${game.title}`}
                   disabled={disabled}
                   onClick={() => onChange(games.filter((g) => g.id !== game.id))}
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </Button>
               </div>
             </li>
@@ -93,23 +95,23 @@ export function ShowcaseEditor({
         </ol>
       )}
 
-      {full ? null : candidates === undefined ? (
-        <div className="mt-4">
-          <CatalogGamePicker pickedIds={pickedIds} onPick={add} disabled={disabled} />
-        </div>
-      ) : candidates.length === 0 ? (
-        <p className="mt-4 text-sm text-fg-3">{emptyCandidatesText}</p>
-      ) : (
-        <div className="mt-4">
-          <GameCombobox
-            games={candidates}
-            value=""
-            onChange={(id) => add(candidates.find((game) => game.id === id))}
-            excludeIds={pickedIds}
-            disabled={disabled}
-            placeholder="Add a game..."
-            label="Add a game"
-          />
+      {!full && (
+        <div className={cn(games.length > 0 ? "mt-6" : "mt-4", "max-w-sm", appearClass)}>
+          {candidates === undefined ? (
+            <CatalogGamePicker pickedIds={pickedIds} onPick={add} disabled={disabled} />
+          ) : candidates.length === 0 ? (
+            <p className="text-sm text-fg-3">{emptyCandidatesText}</p>
+          ) : (
+            <GameCombobox
+              games={candidates}
+              value=""
+              onChange={(id) => add(candidates.find((game) => game.id === id))}
+              excludeIds={pickedIds}
+              disabled={disabled}
+              placeholder="Add a game..."
+              label="Add a game"
+            />
+          )}
         </div>
       )}
     </section>
