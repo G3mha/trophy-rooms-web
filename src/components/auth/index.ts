@@ -4,6 +4,7 @@ export { SteamButton } from "./SteamButton";
 export { XboxButton } from "./XboxButton";
 export { DiscordButton } from "./DiscordButton";
 export { EmailForm } from "./EmailForm";
+export { EmailButton } from "./EmailButton";
 export { VerificationCodeInput } from "./VerificationCodeInput";
 export { AuthCard, AuthDivider } from "./AuthCard";
 export { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, DiscordLogo, RetroAchievementsLogo } from "./BrandLogos";
