@@ -23,7 +23,7 @@ import {
   type TrophyFilter,
 } from "@/components";
 import { CardCover } from "@/components/CardCover";
-import type { AchievementTier } from "@/components/AchievementCard";
+import { hasDescription, type AchievementTier } from "@/components/AchievementCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RunPicker, pickerPopup } from "@/components/RunPicker";
 import type { Release, Run } from "@/app/games/[slug]/GameDetail";
@@ -141,7 +141,7 @@ export default function DlcPage({ params }: { params: Promise<{ id: string }> })
 
   // A list ticks only in runs of a release it's linked to
   const sets = dlc?.achievementSets.filter((set) => !release || set.releases.some((r) => r.id === release.id)) ?? [];
-  const hasDescriptions = sets.some((set) => set.achievements.some((a) => a.description));
+  const hasDescriptions = sets.some((set) => set.achievements.some(hasDescription));
   const releaseRuns = runsOf(runs, release?.id);
   const runHoldsTrophy = Boolean(run && myTrophy?.run?.id === run.id);
 

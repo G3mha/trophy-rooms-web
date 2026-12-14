@@ -7,6 +7,10 @@ import { cn } from "@/lib/utils";
 
 export type AchievementTier = "BRONZE" | "SILVER" | "GOLD" | "PLATINUM";
 
+/** Whether a trophy shows a description. The Platinum never does: its one line is "Earn every trophy". */
+export const hasDescription = (a: { description?: string | null; tier?: AchievementTier | null }) =>
+  Boolean(a.description) && a.tier !== "PLATINUM";
+
 interface AchievementCardProps {
   id: string;
   title: string;
@@ -61,6 +65,7 @@ export function AchievementCard({
   disabled = false,
 }: AchievementCardProps) {
   const tierInfo = TIER_STYLES[tier];
+  const shownDescription = hasDescription({ description, tier }) ? description : null;
   // Descriptions can spoil the game, so each one stays hidden until asked for
   const [showDescription, setShowDescription] = useState(false);
   const descriptionShown = revealDescription || showDescription;
@@ -87,7 +92,7 @@ export function AchievementCard({
           {title}
           <span className="sr-only">, {tierInfo.label}</span>
         </h4>
-        {description && descriptionShown && <p className="mt-0.5 text-[13px] text-fg-3">{description}</p>}
+        {shownDescription && descriptionShown && <p className="mt-0.5 text-[13px] text-fg-3">{shownDescription}</p>}
         {(earnedPercent != null || gameName) && (
           <p className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-fg-3">
             {gameName && <span>{gameName}</span>}
@@ -99,7 +104,7 @@ export function AchievementCard({
       {/* Its own column, so the list's eyes line up whatever each title's length.
           A row without a description keeps the slot, so the columns after it line up too */}
       {!revealDescription &&
-        (description ? (
+        (shownDescription ? (
           <button
             type="button"
             className={cn("shrink-0 rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg-2", focusRing)}

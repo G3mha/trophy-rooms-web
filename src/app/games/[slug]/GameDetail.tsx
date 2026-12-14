@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Info, Pencil, Plus } from "lucide-react";
-import { Popover } from "@base-ui/react/popover";
+import { Pencil, Plus } from "lucide-react";
 import {
   AchievementCard,
   AppImage,
@@ -33,7 +32,7 @@ import {
   type TrophySort,
 } from "@/components";
 import { CardCover } from "@/components/CardCover";
-import type { AchievementTier } from "@/components/AchievementCard";
+import { hasDescription, type AchievementTier } from "@/components/AchievementCard";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
 import { RunDialog, playedOn, type RunFields } from "@/components/RunDialog";
 import { RunPicker, pickerPopup } from "@/components/RunPicker";
@@ -267,7 +266,7 @@ export function GameDetail({
     return { tier, total: inTier.length, earned: inTier.filter((a) => a.isCompleted).length };
   });
   const visibleTrophies = sortTrophies(trophies, sort).filter((a) => showsUnderFilter(filter, a));
-  const hasDescriptions = lists?.achievementSets.some((set) => set.achievements.some((a) => a.description));
+  const hasDescriptions = lists?.achievementSets.some((set) => set.achievements.some(hasDescription));
 
   const releaseRuns = runsOf(runs, release?.id);
   const myTrophy = lists?.myTrophy;
@@ -547,28 +546,8 @@ export function GameDetail({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-start gap-1.5">
-                    <p className="heading-display text-[24px] leading-tight">{platinum?.title ?? "Platinum"}</p>
-                    {platinum?.description && (
-                      <Popover.Root>
-                        <Popover.Trigger
-                          openOnHover
-                          delay={100}
-                          className={cn("mt-1 shrink-0 rounded-sm text-fg-3 hover:text-fg-2", focusRing)}
-                          aria-label="About this trophy"
-                        >
-                          <Info size={16} />
-                        </Popover.Trigger>
-                        <Popover.Portal>
-                          <Popover.Positioner side="top" sideOffset={8} className="z-50">
-                            <Popover.Popup className="max-w-64 rounded-lg border border-line bg-surface p-3 text-sm text-fg-2 shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
-                              {platinum.description}
-                            </Popover.Popup>
-                          </Popover.Positioner>
-                        </Popover.Portal>
-                      </Popover.Root>
-                    )}
-                  </div>
+                  {/* No description: the line under it says what the Platinum takes */}
+                  <p className="heading-display text-[24px] leading-tight">{platinum?.title ?? "Platinum"}</p>
                   {platinumLine && <p className="mt-1 text-sm text-fg-2">{platinumLine}</p>}
                 </div>
               </div>
