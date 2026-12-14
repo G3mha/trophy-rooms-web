@@ -130,41 +130,42 @@ export default function LibraryPage() {
               const where = [run.release.platform.name, number].filter(Boolean).join(" · ");
               const elsewhere = playedElsewhere(run);
               return (
-                <div key={run.id} className="min-w-0">
-                  <GameProgressCard
-                    href={gameHref(game.slug, run.release.id, run.id)}
-                    gameTitle={game.title}
-                    gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
-                    platforms={[run.release.platform]}
-                    lines={[
-                      number,
-                      elsewhere && (
-                        <>
-                          on{" "}
-                          <PlatformIcon
-                            slug={elsewhere.device.slug}
-                            name={elsewhere.device.name}
-                            className="inline-block size-4 align-middle"
-                            fallback={elsewhere.device.name}
-                          />
-                          {elsewhere.method && `, ${elsewhere.method}`}
-                        </>
-                      ),
-                    ]}
-                    earnedCount={run.progress.ticked}
-                    totalCount={run.progress.total}
-                    percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
-                    hasTrophy={false}
-                  />
-                  <button
-                    type="button"
-                    className={`${cardActionClass} mt-1 -ml-1`}
-                    onClick={() => setEditing(run)}
-                    aria-label={`Edit ${game.title}, ${where}`}
-                  >
-                    <Pencil size={14} />
-                  </button>
-                </div>
+                <GameProgressCard
+                  key={run.id}
+                  href={gameHref(game.slug, run.release.id, run.id)}
+                  gameTitle={game.title}
+                  gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
+                  platforms={[run.release.platform]}
+                  lines={[
+                    number,
+                    elsewhere && (
+                      <>
+                        on{" "}
+                        <PlatformIcon
+                          slug={elsewhere.device.slug}
+                          name={elsewhere.device.name}
+                          className="inline-block size-4 align-middle"
+                          fallback={elsewhere.device.name}
+                        />
+                        {elsewhere.method && `, ${elsewhere.method}`}
+                      </>
+                    ),
+                  ]}
+                  earnedCount={run.progress.ticked}
+                  totalCount={run.progress.total}
+                  percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
+                  hasTrophy={false}
+                  action={
+                    <button
+                      type="button"
+                      className={cardActionClass}
+                      onClick={() => setEditing(run)}
+                      aria-label={`Edit ${game.title}, ${where}`}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  }
+                />
               );
             })}
           </div>
