@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client";
 import { toast } from "sonner";
+import { Joystick } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { PageSkeleton, FormAlert, Button, CatalogHero, PageShell, SectionHeading } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
 import { GoogleLogo, AppleLogo, SteamLogo, XboxLogo, PlayStationLogo, DiscordLogo, VerificationCodeInput } from "@/components/auth";
-import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, GET_MY_SYNC_TIMES, UNBLOCK_USER, UNLINK_PLAYSTATION } from "@/graphql";
+import { DELETE_MY_ACCOUNT, GET_MY_BLOCKED_USERS, GET_MY_SYNC_TIMES, UNBLOCK_USER, UNLINK_PLAYSTATION, UNLINK_RETROACHIEVEMENTS } from "@/graphql";
 import { formatTimeAgo } from "@/lib/format";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import { getDisplayName } from "@/lib/avatar-utils";
@@ -36,6 +37,8 @@ interface SyncTimes {
   xboxSyncedAt: string | null;
   playStationSyncedAt: string | null;
   playStationOnlineId: string | null;
+  retroAchievementsSyncedAt: string | null;
+  retroAchievementsUsername: string | null;
 }
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -73,11 +76,14 @@ export default function AccountPage() {
   const [unblockUser] = useMutation(UNBLOCK_USER, { refetchQueries: [{ query: GET_MY_BLOCKED_USERS }] });
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
 
-  // Last syncs and the linked PlayStation account; without them the rows just leave them out
+  // Last syncs and the linked PlayStation and RetroAchievements accounts; without them the rows just leave them out
   const { data: syncData } = useQuery<{ me: SyncTimes | null }>(GET_MY_SYNC_TIMES, { skip: !isSignedIn, fetchPolicy: "network-only" });
   const [unlinkPlayStation, { loading: unlinking }] = useMutation<{
     unlinkPlayStation: { success: boolean; error: { code: string; message: string; field: string | null } | null };
   }>(UNLINK_PLAYSTATION, { refetchQueries: [{ query: GET_MY_SYNC_TIMES }] });
+  const [unlinkRetroAchievements, { loading: unlinkingRa }] = useMutation<{
+    unlinkRetroAchievements: { success: boolean; error: { code: string; message: string; field: string | null } | null };
+  }>(UNLINK_RETROACHIEVEMENTS, { refetchQueries: [{ query: GET_MY_SYNC_TIMES }] });
 
   const handleUnblock = async (userId: string) => {
     setUnblockingId(userId);
@@ -468,6 +474,47 @@ export default function AccountPage() {
               </>
             ) : (
               <Button href="/sync/playstation" variant="secondary" size="sm">
+                Link
+              </Button>
+            )}
+          </li>
+          {/* Not a way to sign in either: RetroAchievements has no sign-in for other sites, so the account is linked with a Motto code */}
+          <li className={rowClass}>
+            <span className="flex size-8 shrink-0 items-center justify-center">
+              <Joystick className="size-5" aria-hidden />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-sm font-medium">RetroAchievements</span>
+              {syncData?.me?.retroAchievementsUsername && <span className="text-sm text-fg-2 break-all">{syncData.me.retroAchievementsUsername}</span>}
+              {syncData?.me?.retroAchievementsUsername && syncData.me.retroAchievementsSyncedAt && (
+                <span className="text-[13px] tabular-nums text-fg-3">Last synced {formatTimeAgo(syncData.me.retroAchievementsSyncedAt)}</span>
+              )}
+            </div>
+            {syncData?.me?.retroAchievementsUsername ? (
+              <>
+                <Button href="/sync/retroachievements" variant="secondary" size="sm">
+                  Sync
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={unlinkingRa}
+                  onClick={async () => {
+                    setProviderError(undefined);
+                    try {
+                      const result = (await unlinkRetroAchievements()).data?.unlinkRetroAchievements;
+                      if (result?.success) toast.success("Unlinked.");
+                      else setProviderError(getMutationMessage(result?.error));
+                    } catch (err) {
+                      setProviderError(getMutationMessage(err as Error));
+                    }
+                  }}
+                >
+                  Unlink
+                </Button>
+              </>
+            ) : (
+              <Button href="/sync/retroachievements" variant="secondary" size="sm">
                 Link
               </Button>
             )}
