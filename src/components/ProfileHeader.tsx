@@ -117,7 +117,7 @@ export function ProfileHeader({
           {editor && <div className="flex shrink-0 gap-2">{editor.actions}</div>}
           {isOwnProfile && !editor && (
             <div className="flex shrink-0 gap-2">
-              <Button variant="secondary" size="sm" href="/profile">
+              <Button variant="secondary" size="sm" href="/trophy-room?edit">
                 <Pencil size={15} aria-hidden /> Edit profile
               </Button>
               {onShare && (
