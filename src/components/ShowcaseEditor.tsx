@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { ArrowDown, ArrowUp, Gamepad2, X } from "lucide-react";
-import { AppImage, Button, SectionHeading } from "@/components";
-import { GameCombobox } from "@/components/ui/game-combobox";
+import { AppImage } from "./AppImage";
+import { Button } from "./Button";
+import { SectionHeading } from "./SectionHeading";
+import { GameCombobox } from "./ui/game-combobox";
 import { GET_GAME_AUTOCOMPLETE } from "@/graphql/queries";
 import { SHOWCASE_MAX_GAMES, type ShowcaseGame } from "@/lib/profile";
 
@@ -42,7 +44,7 @@ export function ShowcaseEditor({
   };
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="mt-10">
+    <section aria-labelledby={`${id}-heading`}>
       <SectionHeading id={`${id}-heading`} title={title} count={`${games.length}/${SHOWCASE_MAX_GAMES}`} />
 
       {games.length > 0 && (

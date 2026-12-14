@@ -29,7 +29,7 @@ import {
   SET_PROFILE_SHOWCASE,
   UPDATE_MY_PROFILE,
 } from "@/graphql";
-import { ShowcaseEditor } from "./ShowcaseEditor";
+import { ShowcaseEditor } from "@/components/ShowcaseEditor";
 
 const AVATAR_SIZE = 512;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
