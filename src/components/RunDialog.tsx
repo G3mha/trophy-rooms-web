@@ -91,13 +91,24 @@ interface Result {
 }
 
 /**
- * "on PlayStation 2, backward compatible". Left out for the usual case, the
- * release's own platform played natively, so it only says something new.
+ * The device a run is played on and how, like PlayStation 2 and "backward
+ * compatible". Null for the usual case, the release's own platform played
+ * natively, so it only says something new.
  */
-export const playedOn = (run: { device?: Platform | null; method?: string | null; release: { platform: Platform } }) =>
+export const playedElsewhere = <D extends Platform>(run: {
+  device?: D | null;
+  method?: string | null;
+  release: { platform: Platform };
+}) =>
   run.device && (run.device.id !== run.release.platform.id || run.method !== "NATIVE")
-    ? `on ${run.device.name}${run.method ? `, ${PLAY_METHODS[run.method as PlayMethod] ?? run.method}` : ""}`
+    ? { device: run.device, method: run.method ? (PLAY_METHODS[run.method as PlayMethod] ?? run.method) : null }
     : null;
+
+/** "on PlayStation 2, backward compatible", or null when it's played natively */
+export const playedOn = (run: Parameters<typeof playedElsewhere>[0]) => {
+  const elsewhere = playedElsewhere(run);
+  return elsewhere && `on ${elsewhere.device.name}${elsewhere.method ? `, ${elsewhere.method}` : ""}`;
+};
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
