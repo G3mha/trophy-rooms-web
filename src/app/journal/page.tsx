@@ -484,11 +484,13 @@ export default function JournalPage() {
                           <div className="w-10 aspect-[3/4] shrink-0 rounded-sm bg-surface ring-1 ring-white/[0.06]" />
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-fg">{game.title}</div>
-                          <div className="line-clamp-2 text-[13px] text-fg-3">
-                            <PlatformIcons platforms={[release.platform]} />
-                            {session.notes}
+                          <div className="flex items-center gap-1.5">
+                            <div className="min-w-0 truncate text-fg">{game.title}</div>
+                            <span className="flex shrink-0">
+                              <PlatformIcons platforms={[release.platform]} />
+                            </span>
                           </div>
+                          {session.notes && <div className="line-clamp-2 text-[13px] text-fg-3">{session.notes}</div>}
                         </div>
                         <span className="tabular-nums">{formatMinutes(session.minutes)}</span>
                         <button
