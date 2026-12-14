@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy policy" updated="December 13, 2026">
+    <LegalPage title="Privacy policy" updated="December 14, 2026">
         <section>
           <h2>1. Introduction</h2>
           <p>
@@ -197,6 +197,23 @@ export default function PrivacyPolicy() {
              
             >
               cloudflare.com/privacypolicy
+            </a>{" "}
+            for more information.
+          </p>
+          <p>
+            <strong>PostHog (usage analytics):</strong> The website and the iOS app send PostHog
+            the pages and screens you open, when you open and close the app, the links and
+            buttons you click on the website, your device and browser type, and your IP address,
+            which PostHog uses to estimate your location. When you’re signed in, these events
+            carry your account ID, but not your email or name. We use them to see which features
+            people use. We don’t record your screen. You can turn this off in Account settings,
+            under Usage data, on each browser and device you use. Visit{" "}
+            <a
+              href="https://posthog.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              posthog.com/privacy
             </a>{" "}
             for more information.
           </p>
