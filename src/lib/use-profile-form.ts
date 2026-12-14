@@ -103,7 +103,6 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
   });
   const [linkShinyRadar, setLinkShinyRadar] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string>();
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState<string>();
   const filled = useRef(false);
@@ -137,7 +136,6 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
     setHandles(loaded.handles);
     setShowcases(loaded.showcases);
     setLinkShinyRadar(loaded.linkShinyRadar);
-    setError(undefined);
     setSavedSnapshot(formSnapshot(loaded.name, loaded.bio, loaded.handles, loaded.showcases, loaded.linkShinyRadar));
   }, [editing, profile]);
 
@@ -188,10 +186,9 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
     }
   };
 
-  /** Saves every field. Resolves true on success; on failure `error` says why. */
+  /** Saves every field. Resolves true on success; a failure shows a toast saying why. */
   const save = async () => {
     setSaving(true);
-    setError(undefined);
     try {
       const { data: result } = await updateProfile({
         variables: {
@@ -219,7 +216,7 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
       setSavedSnapshot(snapshot);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn’t save your profile.");
+      toast.error(err instanceof Error ? err.message : "Couldn’t save your profile.");
       return false;
     } finally {
       setSaving(false);
@@ -231,8 +228,15 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
     setName,
     bio,
     setBio,
+    // A network is on the profile while it has a key here, even an empty one
     handles,
     setHandle: (network: SocialNetwork, handle: string) => setHandles((all) => ({ ...all, [network]: handle })),
+    removeHandle: (network: SocialNetwork) =>
+      setHandles((all) => {
+        const next = { ...all };
+        delete next[network];
+        return next;
+      }),
     showcases,
     setShowcase: (key: ShowcaseKey, games: ShowcaseGame[]) => setShowcases((all) => ({ ...all, [key]: games })),
     candidates,
@@ -240,7 +244,6 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
     setLinkShinyRadar,
     dirty,
     saving,
-    error,
     save,
     avatar: { busy: avatarBusy, upload: uploadAvatar, remove: removeAvatar },
   };

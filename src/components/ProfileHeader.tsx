@@ -33,9 +33,20 @@ interface ProfileHeaderProps {
   shinyRadarUrl?: string | null;
   // Beside the name on someone else's profile, e.g. the more menu
   actions?: ReactNode;
-  // Edit mode: each part's editor in its own place, and the buttons beside the name
+  // Edit mode: each part's editor inside that part's own box, so nothing moves.
+  // links are the row's <li> items.
   editor?: { avatar: ReactNode; name: ReactNode; bio: ReactNode; links: ReactNode; actions: ReactNode };
 }
+
+// Shared by each part and its editor, so edit mode keeps every box where it was
+const nameClass = "heading-display text-[32px] break-words sm:text-[40px]";
+const bioClass = "mt-6 max-w-[64ch] whitespace-pre-line break-words text-fg-2";
+const linksRowClass = "flex flex-wrap gap-x-6 gap-y-2 text-sm";
+export const linkItemClass = "flex min-w-0 items-baseline gap-2";
+export const avatarClass = "size-16 text-2xl sm:size-[88px]";
+// The corner badge: Platinum Master on the profile, the camera in edit mode
+export const avatarBadgeClass =
+  "absolute -right-0.5 -bottom-0.5 flex size-[22px] items-center justify-center rounded-full bg-bg ring-1";
 
 const linkClass =
   "rounded-sm text-fg [overflow-wrap:anywhere] decoration-line-strong underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
@@ -85,32 +96,29 @@ export function ProfileHeader({
   return (
     <section aria-label="Profile" className="border-b border-line pb-8">
       <div className="flex items-center gap-4 sm:gap-6">
-        {editor?.avatar ?? (
-          <div className="relative shrink-0">
-            <UserAvatar
-              name={name}
-              userId={userId}
-              avatarUrl={avatarUrl}
-              className="size-16 text-2xl sm:size-[88px]"
-            />
-            {trophyCount >= 10 && (
-              <span
-                role="img"
-                aria-label="Platinum Master"
-                title="Platinum Master"
-                className="absolute -right-0.5 -bottom-0.5 flex size-[22px] items-center justify-center rounded-full bg-bg text-platinum ring-1 ring-platinum"
-              >
-                <Trophy size={12} aria-hidden />
-              </span>
-            )}
-          </div>
-        )}
+        <div className="relative shrink-0">
+          {editor?.avatar ?? (
+            <>
+              <UserAvatar name={name} userId={userId} avatarUrl={avatarUrl} className={avatarClass} />
+              {trophyCount >= 10 && (
+                <span
+                  role="img"
+                  aria-label="Platinum Master"
+                  title="Platinum Master"
+                  className={cn(avatarBadgeClass, "text-platinum ring-platinum")}
+                >
+                  <Trophy size={12} aria-hidden />
+                </span>
+              )}
+            </>
+          )}
+        </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="min-w-0 sm:flex-1">
-            {editor?.name ?? (
-              <h1 className="heading-display text-[32px] break-words sm:text-[40px]">
-                {getDisplayName(name, userId)}
-              </h1>
+            {editor ? (
+              <div className={nameClass}>{editor.name}</div>
+            ) : (
+              <h1 className={nameClass}>{getDisplayName(name, userId)}</h1>
             )}
             <p className="mt-1 text-[13px] text-fg-3">Member since {formattedDate}</p>
           </div>
@@ -134,17 +142,17 @@ export function ProfileHeader({
 
       {editor ? (
         <>
-          <div className="mt-6 max-w-[64ch]">{editor.bio}</div>
-          <div className="mt-6">{editor.links}</div>
+          <div className={bioClass}>{editor.bio}</div>
+          <ul className={cn(linksRowClass, "mt-3")}>{editor.links}</ul>
         </>
       ) : (
-        bio && <p className="mt-6 max-w-[64ch] whitespace-pre-line break-words text-fg-2">{bio}</p>
+        bio && <p className={bioClass}>{bio}</p>
       )}
 
       {!editor && (sortedLinks.length > 0 || shinyRadarUrl) && (
-        <ul className={cn("flex flex-wrap gap-x-6 gap-y-2 text-sm", bio ? "mt-3" : "mt-6")}>
+        <ul className={cn(linksRowClass, bio ? "mt-3" : "mt-6")}>
           {sortedLinks.map((link) => (
-            <li key={link.id} className="flex min-w-0 items-baseline gap-2">
+            <li key={link.id} className={linkItemClass}>
               <span className="text-fg-3">{socialLabel(link.network)}</span>
               {link.url ? (
                 <a className={linkClass} href={link.url} target="_blank" rel="noopener noreferrer nofollow">
@@ -156,7 +164,7 @@ export function ProfileHeader({
             </li>
           ))}
           {shinyRadarUrl && (
-            <li className="flex min-w-0 items-baseline gap-2">
+            <li className={linkItemClass}>
               <span className="text-fg-3">Shiny Radar</span>
               <a className={linkClass} href={shinyRadarUrl} target="_blank" rel="noopener noreferrer">
                 {shinyRadarUrl.replace("https://", "")}

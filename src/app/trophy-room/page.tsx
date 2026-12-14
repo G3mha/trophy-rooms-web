@@ -17,14 +17,7 @@ import {
   ProfileShowcases,
 } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
-import {
-  AvatarEditor,
-  BioEditor,
-  LinksEditor,
-  NameEditor,
-  ProfileSaveBar,
-  ShowcaseEditors,
-} from "@/components/ProfileEditor";
+import { AvatarEditor, BioEditor, LinksEditor, NameEditor, ShowcaseEditors } from "@/components/ProfileEditor";
 import { ProfileGames, type ProfileRun, type ProfileTrophy } from "@/components/ProfileGames";
 
 const loadingState = (
@@ -92,6 +85,11 @@ function TrophyRoom() {
     toast.success("Profile link copied.");
   };
   const stopEditing = () => router.replace("/trophy-room");
+  const save = async () => {
+    if (!(await form.save())) return;
+    toast.success("Profile saved.");
+    stopEditing();
+  };
 
   return (
     <PageShell className="py-10">
@@ -114,18 +112,24 @@ function TrophyRoom() {
             editing && profile
               ? {
                   avatar: <AvatarEditor form={form} name={user.name} userId={user.id} avatarUrl={profile.avatarUrl} />,
-                  name: <NameEditor form={form} />,
+                  name: <NameEditor form={form} userId={user.id} />,
                   bio: <BioEditor form={form} />,
-                  links: <LinksEditor form={form} />,
+                  links: <LinksEditor form={form} shinyRadarUrl={profile.shinyRadarUrl} />,
+                  // Where Edit profile and Share sat
                   actions: (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={form.saving}
-                      onClick={() => (form.dirty ? setDiscarding(true) : stopEditing())}
-                    >
-                      Cancel
-                    </Button>
+                    <>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={form.saving}
+                        onClick={() => (form.dirty ? setDiscarding(true) : stopEditing())}
+                      >
+                        Cancel
+                      </Button>
+                      <Button size="sm" loading={form.saving} disabled={!form.dirty} onClick={save}>
+                        Save
+                      </Button>
+                    </>
                   ),
                 }
               : undefined
@@ -138,15 +142,6 @@ function TrophyRoom() {
           isOwnProfile
         />
       </div>
-      {editing && (
-        <ProfileSaveBar
-          form={form}
-          onSaved={() => {
-            toast.success("Profile saved.");
-            stopEditing();
-          }}
-        />
-      )}
       <AdminConfirmDialog
         open={discarding}
         title="Discard your changes?"
