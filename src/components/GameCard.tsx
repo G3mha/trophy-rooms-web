@@ -3,24 +3,26 @@
 import Link from "next/link";
 import { gameHref } from "@/lib/links";
 import { CardCover, cardLinkClass, cardSubClass, cardTitleClass } from "./CardCover";
+import { PlatformIcons } from "./PlatformIcon";
 
 export interface GameCardProps {
   slug: string;
   title: string;
   coverUrl?: string | null;
   achievementCount: number;
-  releases?: { platform?: { name?: string | null } | null }[] | null;
+  releases?: { platform?: { slug: string; name: string } | null }[] | null;
 }
 
 export function GameCard({ slug, title, coverUrl, achievementCount, releases }: GameCardProps) {
-  // A game has a release per platform and edition, so platforms repeat
-  const platforms = [...new Set(releases?.map((release) => release.platform?.name).filter(Boolean))].join(", ");
+  const platforms = (releases ?? []).flatMap((release) => (release.platform ? [release.platform] : []));
   return (
     <Link href={gameHref(slug)} className={cardLinkClass}>
       <CardCover src={coverUrl} title={title} />
       <h3 className={cardTitleClass}>{title}</h3>
-      {platforms ? (
-        <p className="line-clamp-2 text-[13px] text-fg-3">{platforms}</p>
+      {platforms.length > 0 ? (
+        <p className="line-clamp-2 text-[13px] text-fg-3">
+          <PlatformIcons platforms={platforms} />
+        </p>
       ) : (
         <p className={`${cardSubClass} tabular-nums`}>
           {achievementCount} {achievementCount === 1 ? "trophy" : "trophies"}
