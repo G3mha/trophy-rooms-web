@@ -186,6 +186,18 @@ export default function PrivacyPolicy() {
             your IP address and standard request details.
           </p>
           <p>
+            <strong>RetroAchievements sync:</strong> When you link RetroAchievements, we store
+            your RetroAchievements username and account ID. We read your public profile,
+            including your Motto to check the code you put there, and the games you’ve started
+            with their unlocked achievements, using our own RetroAchievements key. Each request
+            sends RetroAchievements your username or account ID, but nothing about your Trophy
+            Rooms account. You never give us your RetroAchievements password or API key. We keep
+            the games you choose to import, as runs, and their unlocked achievements with dates.
+            Unlinking deletes the username and account ID and keeps the imported games.
+            Achievement badges on RetroAchievements lists load from RetroAchievements’ servers,
+            which receive your IP address and standard request details.
+          </p>
+          <p>
             <strong>Cloudflare (images):</strong> Trophy images are served from
             Cloudflare’s network at assets.trophyrooms.org. When the website or app loads
             one, Cloudflare receives your IP address and standard request details, like your
