@@ -16,7 +16,7 @@ const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" })
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
-  title: "Trophy Rooms - Game Library and Collection Tracker",
+  title: "Trophy Rooms",
   description:
     "Track the games you play and the copies you own, log your play time, and mark trophies as you earn them.",
 };
