@@ -15,19 +15,25 @@ import {
   CatalogFilterPanel,
   CatalogHero,
   GameProgressCard,
+  PlatformIcon,
+  PlatformIcons,
   type FilterTab,
 } from "@/components";
 import { cardActionClass, coverGridClass } from "@/components/CardCover";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
-import { RunDialog, playedOn, type DialogRun } from "@/components/RunDialog";
+import { RunDialog, playedElsewhere, type DialogRun } from "@/components/RunDialog";
 import { runsOf } from "@/lib/runs";
 import { gameHref } from "@/lib/links";
+
+type Platform = { id: string; slug: string; name: string };
 
 interface LibraryRun extends DialogRun {
   startedAt?: string | null;
   progress: { ticked: number; total: number };
+  device?: Platform | null;
   release: DialogRun["release"] & {
     coverUrl: string | null;
+    platform: Platform;
     edition: { name: string; game: { slug: string; title: string; coverUrl: string | null } };
   };
 }
@@ -123,13 +129,31 @@ export default function LibraryPage() {
               const ofRelease = runsOf(runs, run.release.id);
               const number = ofRelease.length > 1 ? `Run ${ofRelease.indexOf(run) + 1}` : null;
               const where = [run.release.platform.name, number].filter(Boolean).join(" · ");
+              const elsewhere = playedElsewhere(run);
               return (
                 <div key={run.id} className="min-w-0">
                   <GameProgressCard
                     href={gameHref(game.slug, run.release.id, run.id)}
                     gameTitle={game.title}
                     gameCoverUrl={run.release.coverUrl ?? game.coverUrl}
-                    lines={[where, playedOn(run)].filter((line): line is string => Boolean(line))}
+                    lines={[
+                      <>
+                        <PlatformIcons platforms={[run.release.platform]} />
+                        {number}
+                      </>,
+                      elsewhere && (
+                        <>
+                          on{" "}
+                          <PlatformIcon
+                            slug={elsewhere.device.slug}
+                            name={elsewhere.device.name}
+                            className="inline-block size-4 align-middle"
+                            fallback={elsewhere.device.name}
+                          />
+                          {elsewhere.method && `, ${elsewhere.method}`}
+                        </>
+                      ),
+                    ]}
                     earnedCount={run.progress.ticked}
                     totalCount={run.progress.total}
                     percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
