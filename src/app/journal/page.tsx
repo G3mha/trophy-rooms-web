@@ -13,6 +13,7 @@ import {
   Button,
   AppImage,
   CatalogHero,
+  PlatformIcons,
   SectionHeading,
   SummaryStats,
   Skeleton,
@@ -33,7 +34,7 @@ interface PlaySessionData {
     release: {
       id: string;
       coverUrl: string | null;
-      platform: { id: string; name: string };
+      platform: { id: string; slug: string; name: string };
       edition: { game: { id: string; title: string; coverUrl: string | null } };
     };
   };
@@ -485,7 +486,8 @@ export default function JournalPage() {
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-fg">{game.title}</div>
                           <div className="line-clamp-2 text-[13px] text-fg-3">
-                            {[release.platform.name, session.notes].filter(Boolean).join(" · ")}
+                            <PlatformIcons platforms={[release.platform]} />
+                            {session.notes}
                           </div>
                         </div>
                         <span className="tabular-nums">{formatMinutes(session.minutes)}</span>
