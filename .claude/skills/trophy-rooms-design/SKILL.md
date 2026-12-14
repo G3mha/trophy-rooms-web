@@ -67,7 +67,7 @@ Uppercase appears in two places only:
 
 ## Layout
 
-- **Frame:** every page renders inside `<PageShell className="py-10">`, and so do its loading, error and not-found states. Forms (account, profile editor) and legal pages use `width="reading"`.
+- **Frame:** every page renders inside `<PageShell className="py-10">`, and so do its loading, error and not-found states. Forms (account) and legal pages use `width="reading"`.
 - **Admin pages** sit in the admin layout's `main`, which supplies the padding. Each one starts with `CatalogHero`.
 - **Sections** are split by `border-line` hairlines and whitespace. Boxes on `surface` only appear in overlays. Never put a card inside a card.
 - **Lists are rows:** `divide-y divide-line`, with `py-3` on each row.
@@ -144,6 +144,11 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
 - **`ActivityFeedEntry`**: `entry`, `highlight?`. `entry` is a run or trophy row with `gameSlug` and `releaseId`. `highlight` marks the viewer's own.
 - **`FastestCompletionEntry`**: `rank`, `userId`, `userName`, `gameSlug`, `gameTitle`, `releaseId`, `completionTimeHours`, `completedAt`, `highlight?`.
 - **`ProfileGames`**: `trophies`, `runs`, `isOwnProfile`. A player's Platinums, then the games they're playing, one card per game.
+- **Profile editing** happens in place, on `/trophy-room?edit`. `/profile` redirects there.
+  - `ProfileHeader`'s `editor` prop swaps each part for its editor where it sits: `avatar`, `name`, `bio`, `links` and the `actions` beside the name. The editors are `AvatarEditor`, `NameEditor`, `BioEditor` and `LinksEditor` from `@/components/ProfileEditor`.
+  - `ShowcaseEditors` takes the pinned lists' place and shows all three, empty ones too. `ProfileSaveBar` pins Save to the bottom of the screen.
+  - They all read and write one `useProfileForm(profile, supabaseId, editing)` from `@/lib/use-profile-form`. It fills each time editing starts, and a new picture saves at once.
+  - Cancel with unsaved changes asks before it discards them. Save returns to the profile.
 - **`GlobalSearch`**: `placeholder?`, `className?`, `variant?: "hero" | "header"`, `shortcut?`. Results come grouped under Games, Products and DLC, and the arrow keys walk them in that order.
 - **`EmptyState`**: `title`, `icon?`, `description?`, `action?`, `className?`. The icon is a Lucide icon, drawn at 32px.
 - **`ErrorState`**: `title?`, `description?`, `action?`.
