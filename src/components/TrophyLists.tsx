@@ -98,9 +98,11 @@ export function TrophyToolbar({
             type="button"
             className="flex items-center gap-1.5 rounded-sm text-fg-2 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             onClick={() => onRevealAllChange(!revealAll)}
+            // The visible words lead the name, so voice control still finds "Show all"
+            aria-label={revealAll ? "Hide all descriptions" : "Show all descriptions"}
           >
             {revealAll ? <EyeOff size={15} /> : <Eye size={15} />}
-            {revealAll ? "Hide descriptions" : "Show descriptions"}
+            {revealAll ? "Hide all" : "Show all"}
           </button>
         )}
         {onSortChange && (
