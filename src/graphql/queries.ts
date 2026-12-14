@@ -1156,7 +1156,7 @@ export const GET_PLAYSTATION_SYNC_PREVIEW = gql`
 `;
 
 // RetroAchievements sync: the linked account's started games that have a set,
-// matched to releases, read with our own RetroAchievements key and cached for
+// matched to releases, read with the person's own web API key and cached for
 // 15 minutes; syncRetroAchievementsGames only accepts those ids.
 export const GET_RETROACHIEVEMENTS_SYNC_PREVIEW = gql`
   query RetroAchievementsSyncPreview {

@@ -433,26 +433,12 @@ export const SYNC_RETROACHIEVEMENTS_GAMES = gql`
   }
 `;
 
-// Linking: a code for the Motto, then a check that it's there
-export const START_RETROACHIEVEMENTS_LINK = gql`
-  mutation StartRetroAchievementsLink($username: String!) {
-    startRetroAchievementsLink(username: $username) {
+// Linking: the username and the person's own web API key, checked with RetroAchievements
+export const LINK_RETROACHIEVEMENTS = gql`
+  mutation LinkRetroAchievements($username: String!, $apiKey: String!) {
+    linkRetroAchievements(username: $username, apiKey: $apiKey) {
       success
-      code
       username
-      error {
-        code
-        message
-        field
-      }
-    }
-  }
-`;
-
-export const VERIFY_RETROACHIEVEMENTS_LINK = gql`
-  mutation VerifyRetroAchievementsLink {
-    verifyRetroAchievementsLink {
-      success
       error {
         code
         message
