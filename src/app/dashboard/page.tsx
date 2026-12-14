@@ -233,11 +233,9 @@ export default function Dashboard() {
                       />
                     </div>
                     {/* The platform tells two Platinums of one game apart */}
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[15px] font-medium">{node.release.edition.game.title}</span>
-                      <span className="text-[13px] text-fg-3">
-                        <PlatformIcons platforms={[node.release.platform]} />
-                      </span>
+                    <span className="min-w-0 flex-1 text-[15px] font-medium">
+                      {node.release.edition.game.title}{" "}
+                      <PlatformIcons platforms={[node.release.platform]} />
                     </span>
                     <time
                       dateTime={node.earnedAt}
