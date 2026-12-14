@@ -104,8 +104,15 @@ export default function LibraryPage() {
           <EmptyState
             icon={<Library size={48} />}
             title="Your library is empty"
-            description="Browse games and add them to your library to track your gaming journey."
-            action={<Button href="/games">Browse games</Button>}
+            description="Add games from the catalog, or sync them from Steam, Xbox, PlayStation or RetroAchievements."
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button href="/games">Browse games</Button>
+                <Button href="/account#connected-accounts" variant="secondary">
+                  Sync games
+                </Button>
+              </div>
+            }
           />
         ) : shown.length === 0 ? (
           <EmptyState icon={<StatusIcon size={48} />} title={`No ${label.toLowerCase()} runs`} />
