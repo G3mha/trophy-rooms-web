@@ -21,13 +21,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import posthog from "posthog-js";
 import { FormField } from "@/components/ui/form-field";
 
-// Game platforms also sync: their rows link to the sync page and show the last sync
+// Game platforms also sync: their rows link to the sync page and show the last sync.
+// Marks take their brand color; Apple's and Steam's are black, so they stay the text color.
 const PROVIDERS = [
-  { id: "google", label: "Google", Logo: GoogleLogo, sync: null },
-  { id: "apple", label: "Apple", Logo: AppleLogo, sync: null },
-  { id: "custom:steam", label: "Steam", Logo: SteamLogo, sync: { href: "/sync/steam", syncedAt: "steamSyncedAt" } },
-  { id: "custom:xbox", label: "Xbox", Logo: XboxLogo, sync: { href: "/sync/xbox", syncedAt: "xboxSyncedAt" } },
-  { id: "discord", label: "Discord", Logo: DiscordLogo, sync: null },
+  { id: "google", label: "Google", Logo: GoogleLogo, color: "", sync: null },
+  { id: "apple", label: "Apple", Logo: AppleLogo, color: "", sync: null },
+  { id: "custom:steam", label: "Steam", Logo: SteamLogo, color: "", sync: { href: "/sync/steam", syncedAt: "steamSyncedAt" } },
+  { id: "custom:xbox", label: "Xbox", Logo: XboxLogo, color: "text-[#107C10]", sync: { href: "/sync/xbox", syncedAt: "xboxSyncedAt" } },
+  { id: "discord", label: "Discord", Logo: DiscordLogo, color: "text-[#5865F2]", sync: null },
 ] as const;
 
 interface SyncTimes {
@@ -383,7 +384,7 @@ export default function AccountPage() {
       <section id="connected-accounts" aria-labelledby="connected-heading" className="mt-10 scroll-mt-20">
         <SectionHeading id="connected-heading" title="Connected accounts" />
         <ul className={listClass}>
-          {PROVIDERS.map(({ id, label, Logo, sync }) => {
+          {PROVIDERS.map(({ id, label, Logo, color, sync }) => {
             const identity = identities.find((i) => i.provider === id);
             // Steam shares no email, so its row shows the Steam name instead
             const identityLabel = (identity?.identity_data?.email ??
@@ -395,7 +396,7 @@ export default function AccountPage() {
             return (
               <li key={id} className={rowClass}>
                 <span className="flex size-8 shrink-0 items-center justify-center">
-                  <Logo className="size-5" />
+                  <Logo className={`size-5 ${color}`} />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-sm font-medium">{label}</span>
@@ -439,7 +440,7 @@ export default function AccountPage() {
           {/* Not a way to sign in: Sony only offers that to partners, so the account is linked with an About Me code */}
           <li className={rowClass}>
             <span className="flex size-8 shrink-0 items-center justify-center">
-              <PlayStationLogo className="size-5" />
+              <PlayStationLogo className="size-5 text-[#0070D1]" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-sm font-medium">PlayStation</span>
@@ -480,7 +481,7 @@ export default function AccountPage() {
           {/* Not a way to sign in either: RetroAchievements has no sign-in for other sites, so the account is linked with a Motto code */}
           <li className={rowClass}>
             <span className="flex size-8 shrink-0 items-center justify-center">
-              <RetroAchievementsLogo className="size-5" />
+              <RetroAchievementsLogo className="size-5 text-[#1065DF]" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-sm font-medium">RetroAchievements</span>
