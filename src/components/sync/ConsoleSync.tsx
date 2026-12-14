@@ -43,8 +43,8 @@ interface SyncResult {
   games: GameResult[];
 }
 
-// The API takes at most 10 titles per call
-const BATCH = 10;
+// One title per call (the API takes up to 10), so the counter moves after every game, about every 2 seconds
+const BATCH = 1;
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
