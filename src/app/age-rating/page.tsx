@@ -85,7 +85,8 @@ export default function AgeSuitability() {
             user’s own data. Accounts can be created by signing in with Apple, Google,
             Steam, Xbox or Discord, or with an email address and password. An account
             and all of its data can be permanently deleted from inside the app at any
-            time, under Account &rarr; Delete Account.
+            time, under Account &rarr; Delete Account. If the same sign-in is also used
+            for Shiny Radar, only the sign-in stays, so it keeps working there.
           </p>
         </section>
 
