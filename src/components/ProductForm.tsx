@@ -14,7 +14,7 @@ import { GameCombobox } from "@/components/ui/game-combobox";
 import { Input } from "@/components/ui/input";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getMutationMessage } from "@/lib/mutation-utils";
-import { FORMATS, REGIONS } from "@/lib/product-labels";
+import { FORMATS, REGION_OPTIONS } from "@/lib/product-labels";
 import { AppImage } from "./AppImage";
 import { CatalogSelectField } from "./CatalogFilterPanel";
 
@@ -364,7 +364,7 @@ export function ProductForm({
               onChange={(event) => setRegion(event.target.value)}
             >
               <option value="">Pick a region</option>
-              {Object.entries(REGIONS).map(([value, label]) => (
+              {Object.entries(REGION_OPTIONS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

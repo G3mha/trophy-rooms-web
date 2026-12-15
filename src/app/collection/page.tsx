@@ -19,7 +19,7 @@ import {
 } from "@/components";
 import { AddCopyFlow, type Copy } from "@/components/AddCopyFlow";
 import { coverGridClass } from "@/components/CardCover";
-import { REGIONS } from "@/lib/product-labels";
+import { REGION_CODES } from "@/lib/product-labels";
 
 type Kind = "ALL" | "SEALED" | "COMPLETE";
 
@@ -60,12 +60,12 @@ export default function CollectionPage() {
   }
   const regionTabs: FilterTab<string>[] = [
     { label: "All", value: "ALL" },
-    ...Object.entries(REGIONS)
+    ...Object.entries(REGION_CODES)
       .filter(([value]) => regionCounts.has(value))
       .map(([value, label]) => ({ label, value, count: regionCounts.get(value) })),
   ];
   const kindTabs: FilterTab<Kind>[] = [
-    { label: "All copies", value: "ALL" },
+    { label: "All", value: "ALL" },
     { label: "Sealed", value: "SEALED", count: copies.filter((copy) => copy.isSealed).length },
     { label: "Complete", value: "COMPLETE", count: copies.filter(isComplete).length },
   ];

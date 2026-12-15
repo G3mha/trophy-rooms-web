@@ -22,7 +22,8 @@ import { CardCover, cardLinkClass, cardSubClass, cardTitleClass, coverGridClass 
 import { ProductForm, type EditableProduct } from "@/components/ProductForm";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { dlcHref, gameHref } from "@/lib/links";
-import { CONDITIONS, mediumLabel, productLine } from "@/lib/product-labels";
+import { REGION_OPTIONS, mediumLabel, productLine } from "@/lib/product-labels";
+import { CopyLine } from "@/components/CopyLine";
 import { cn, formatReleaseDate } from "@/lib/utils";
 
 interface ProductData extends Omit<EditableProduct, "includedDlcs"> {
@@ -37,23 +38,6 @@ interface ProductData extends Omit<EditableProduct, "includedDlcs"> {
 const blockLabel = "pb-3.5 pt-5 text-xs font-semibold uppercase tracking-[0.1em] text-fg-3";
 const rowLink =
   "rounded-sm text-fg decoration-line-strong underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
-
-/** "Cartridge, box and manual · Near mint" */
-function copyLine(copy: Copy) {
-  const parts = [
-    copy.hasDisc && mediumLabel(copy.product.format).toLowerCase(),
-    copy.hasBox && "box",
-    copy.hasManual && "manual",
-    copy.hasExtras && "extras",
-  ].filter(Boolean) as string[];
-  const has = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
-  return [
-    copy.isSealed ? "Sealed" : has.charAt(0).toUpperCase() + has.slice(1),
-    copy.condition && CONDITIONS[copy.condition],
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -84,6 +68,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
     ? ([
         ["Serial", product.serial],
         ["Barcode", product.barcode],
+        ["Region", product.region && REGION_OPTIONS[product.region]],
         ["Released", product.releaseDate && formatReleaseDate(product.releaseDate)],
         [`${mediumLabel(product.format)}s`, product.mediaCount && product.mediaCount > 1 && product.mediaCount],
         ["Contents", product.contents?.length ? product.contents.join(", ") : null],
@@ -208,7 +193,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                       {copies.map((copy, index) => (
                         <li key={copy.id} className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-fg">{copyLine(copy) || `Copy ${index + 1}`}</p>
+                            <p className="text-fg">
+                              <CopyLine copy={copy} format={copy.product.format} fallback={`Copy ${index + 1}`} />
+                            </p>
                             {copy.notes && <p className="line-clamp-2 text-fg-3">{copy.notes}</p>}
                           </div>
                           <Button
