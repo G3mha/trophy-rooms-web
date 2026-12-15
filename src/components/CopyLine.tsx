@@ -31,3 +31,23 @@ export function CopyLine({ copy, format, fallback }: CopyLineProps) {
     </>
   );
 }
+
+/**
+ * A copy's shorthand as a tag on its cover's bottom-left corner, as on iOS: "CIB", "Boxed", "Sealed",
+ * or a loose copy's medium icon. The condition stays as text under the title. A plain dark fill with a
+ * hairline, so it reads on any art without glass.
+ */
+export function CopyTag({ copy, format }: Omit<CopyLineProps, "fallback">) {
+  const { loose, text, spoken } = completeness(copy, format);
+  if (!loose && !text) return null;
+  const Icon = mediumIcon(format);
+  return (
+    <span className="inline-flex items-center gap-1 rounded-sm bg-bg/85 px-1.5 py-0.5 text-[11px] font-semibold text-fg ring-1 ring-line-strong">
+      <span aria-hidden className="inline-flex items-center gap-1">
+        {loose && <Icon size={12} className="shrink-0" />}
+        {text}
+      </span>
+      <span className="sr-only">{spoken}</span>
+    </span>
+  );
+}

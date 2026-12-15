@@ -1,10 +1,13 @@
 import { AppImage } from "./AppImage";
 import { PlatformIcons } from "./PlatformIcon";
 
-/** 3:4 cover with a hairline ring. Without art it shows the title's first letter. */
-export function CardCover({ src, title }: { src?: string | null; title: string }) {
+/**
+ * 3:4 cover with a hairline ring. Without art it shows the title's first letter. `tag` sits on its
+ * bottom-left corner, like a copy's CopyTag.
+ */
+export function CardCover({ src, title, tag }: { src?: string | null; title: string; tag?: React.ReactNode }) {
   return (
-    <div className="aspect-[3/4] overflow-hidden rounded-sm bg-surface ring-1 ring-white/[0.06]">
+    <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-surface ring-1 ring-white/[0.06]">
       <AppImage
         src={src}
         alt=""
@@ -15,6 +18,7 @@ export function CardCover({ src, title }: { src?: string | null; title: string }
           </div>
         }
       />
+      {tag && <div className="absolute bottom-1.5 left-1.5">{tag}</div>}
     </div>
   );
 }
