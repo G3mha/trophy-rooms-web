@@ -113,6 +113,9 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - A game card lists every platform a game is on, often too many for the title line, so its logos get their own line.
   - Names stay where the platform is picked or read: pickers and filters, release choices, sentences, the Game page's Details and admin pages.
 - **`GameCard`**: `slug`, `title`, `coverUrl?`, `achievementCount`, `releases?: { platform? }[]`. It links to the Game page and shows the releases' platform logos, or the trophy count when there are none.
+- **Copies and regions** read as collectors write them, the same on iOS (`@/lib/product-labels`):
+  - `CopyLine` (`@/components/CopyLine`): `copy`, `format`, `fallback?`. "Sealed", "CIB", "Boxed", "Box only" and so on, with "+ extras" after, then the condition ("CIB · Good"). A loose copy is its medium's icon (`Disc`, `CardSim`, `Ticket`), and screen readers hear "Loose disc, Good". The logic is `completeness()`.
+  - Cards, rows and filter tabs show `REGION_CODES` (NTSC-U, NTSC-J, PAL, PAL-AU, NTSC-K, NTSC-C, BR, Region free) through `productLine`, which leaves the format out. Pickers and product details use `REGION_OPTIONS`, "North America (NTSC-U)".
 - **`FilterTabs`**: `tabs: { label, value, icon?, count? }[]`, `value`, `onChange`, `iconSize?` (16), `className?`, `label?`. These are text tabs with a 1px underline on the active one. `label` names the row for screen readers.
 - **`UserAvatar`**: `userId`, `name?`, `avatarUrl?`, `className?` (default `size-8`). It shows initials without a picture. Its image has `alt=""`, so name the person in the text or link around it.
 - **`TierProgress`**: `tiers: { tier: "GOLD" | "SILVER" | "BRONZE", earned, total }[]`, `showEarned`. It draws one bar segment per tier, sized by the tier's share, with per-tier counts under it.
