@@ -3,10 +3,11 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
+import { signInPicture } from "shared-account";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { userHref } from "@/lib/links";
-import { signInPicture, useProfileForm } from "@/lib/use-profile-form";
+import { useProfileForm } from "@/lib/use-profile-form";
 import { GET_ME, GET_MY_TROPHIES, GET_MY_RUNS, GET_MY_PROFILE } from "@/graphql/queries";
 import {
   Button,

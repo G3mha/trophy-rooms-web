@@ -5,9 +5,10 @@
 // useProfileForm.
 import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { Camera, Plus, X } from "lucide-react";
+import { BIO_MAX_LENGTH, NAME_MAX_LENGTH, PICTURE_TYPES, SOCIAL_NETWORKS, type SocialNetwork } from "shared-account";
 import { getDisplayName } from "@/lib/avatar-utils";
-import { BIO_MAX_LENGTH, NAME_MAX_LENGTH, SHOWCASE_LISTS, SOCIAL_NETWORKS, type ShowcaseKey, type SocialNetwork } from "@/lib/profile";
-import { AVATAR_TYPES, type ProfileForm } from "@/lib/use-profile-form";
+import { SHOWCASE_LISTS, type ShowcaseKey } from "@/lib/profile";
+import type { ProfileForm } from "@/lib/use-profile-form";
 import { cn } from "@/lib/utils";
 import { avatarBadgeClass, avatarClass, linkItemClass } from "./ProfileHeader";
 import { appearClass, ShowcaseEditor } from "./ShowcaseEditor";
@@ -114,7 +115,7 @@ export function AvatarEditor({
       <input
         ref={fileInput}
         type="file"
-        accept={AVATAR_TYPES.join(",")}
+        accept={PICTURE_TYPES.join(",")}
         className="sr-only"
         tabIndex={-1}
         aria-hidden

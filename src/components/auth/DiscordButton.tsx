@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { DiscordLogo } from "./BrandLogos";
+import { DiscordLogo } from "shared-account";
 
 interface DiscordButtonProps {
   onClick: () => void;

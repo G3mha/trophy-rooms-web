@@ -4,7 +4,7 @@ import { Roboto } from "next/font/google";
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { GoogleLogo } from "./BrandLogos";
+import { GoogleLogo } from "shared-account";
 
 const roboto = Roboto({ weight: "500", subsets: ["latin"] });
 

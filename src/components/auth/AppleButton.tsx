@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { AppleLogo } from "./BrandLogos";
+import { AppleLogo } from "shared-account";
 
 interface AppleButtonProps {
   onClick: () => void;

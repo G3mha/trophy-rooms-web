@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { XboxLogo } from "./BrandLogos";
+import { XboxLogo } from "shared-account";
 
 interface XboxButtonProps {
   onClick: () => void;
