@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { GlobalSearch } from "./GlobalSearch";
 import { PageShell } from "./PageShell";
+import { UserAvatar } from "./UserAvatar";
 
 const navLinks = [
   { href: "/games", label: "Games" },
@@ -35,7 +36,14 @@ const myStuffLinks = [
   { href: "/collection", label: "My collection", Icon: Disc },
 ];
 
-function UserMenu({ isAdmin }: { isAdmin: boolean }) {
+interface Me {
+  id: string;
+  name?: string | null;
+  avatarUrl?: string | null;
+  role: string;
+}
+
+function UserMenu({ me, isAdmin }: { me?: Me | null; isAdmin: boolean }) {
   const { user } = useAuth();
   const pathname = usePathname();
   const menuLinks = [
@@ -44,11 +52,6 @@ function UserMenu({ isAdmin }: { isAdmin: boolean }) {
     { href: "/trophy-room?edit", label: "Edit profile", Icon: UserPen },
     { href: "/account", label: "Account", Icon: Settings },
   ];
-
-  const metadata = user?.user_metadata ?? {};
-  const avatarUrl = metadata.avatar_url ?? metadata.picture;
-  const displayName = metadata.full_name ?? metadata.name ?? user?.email ?? "";
-  const initial = displayName.charAt(0).toUpperCase() || "?";
 
   const handleSignOut = async () => {
     await getSupabaseBrowserClient().auth.signOut();
@@ -60,14 +63,10 @@ function UserMenu({ isAdmin }: { isAdmin: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account"
-        className="flex size-[30px] items-center justify-center overflow-hidden rounded-full bg-surface ring-1 ring-line-strong text-sm font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        className="flex size-[30px] rounded-full bg-surface ring-1 ring-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
       >
-        {avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatarUrl} alt="" className="size-full object-cover" />
-        ) : (
-          initial
-        )}
+        {/* The profile's own picture and name, so you see what everyone else sees. Blank until they load */}
+        {me && <UserAvatar name={me.name} userId={me.id} avatarUrl={me.avatarUrl} className="size-full ring-0" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="min-w-56">
         <p className="truncate px-3 py-2 text-xs text-fg-3">{user?.email}</p>
@@ -146,7 +145,7 @@ export function Header() {
               </Button>
             </div>
           )}
-          {isSignedIn && <UserMenu isAdmin={isAdmin} />}
+          {isSignedIn && <UserMenu me={data?.me} isAdmin={isAdmin} />}
         </div>
       </PageShell>
     </header>
