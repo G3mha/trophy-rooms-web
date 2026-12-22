@@ -56,17 +56,19 @@ function GrowingTextarea({ value, className, ...props }: ComponentProps<"textare
   );
 }
 
-/** The picture, which opens a file picker (or a menu, when there's a picture to remove) */
+/** The picture, which opens a file picker (or a menu, when there's one to remove or a sign-in picture to use) */
 export function AvatarEditor({
   form,
   name,
   userId,
   avatarUrl,
+  signInPicture,
 }: {
   form: ProfileForm;
   name?: string | null;
   userId: string;
   avatarUrl?: string | null;
+  signInPicture: string | null;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const pick = () => fileInput.current?.click();
@@ -83,19 +85,24 @@ export function AvatarEditor({
 
   return (
     <>
-      {avatarUrl ? (
+      {avatarUrl || signInPicture ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <button type="button" disabled={form.avatar.busy} aria-busy={form.avatar.busy} className={buttonClass}>
                 {face}
-                <span className="sr-only">Profile picture</span>
+                <span className="sr-only">{avatarUrl ? "Profile picture" : "Add a profile picture"}</span>
               </button>
             }
           />
           <DropdownMenuContent align="start">
-            <DropdownMenuItem onClick={pick}>Upload a new picture</DropdownMenuItem>
-            <DropdownMenuItem onClick={form.avatar.remove}>Remove picture</DropdownMenuItem>
+            <DropdownMenuItem onClick={pick}>{avatarUrl ? "Upload a new picture" : "Upload a picture"}</DropdownMenuItem>
+            {signInPicture && (
+              <DropdownMenuItem onClick={() => form.avatar.copySignInPicture(signInPicture)}>
+                Use my sign-in picture
+              </DropdownMenuItem>
+            )}
+            {avatarUrl && <DropdownMenuItem onClick={form.avatar.remove}>Remove picture</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
