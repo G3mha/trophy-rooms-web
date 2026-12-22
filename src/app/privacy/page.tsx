@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy policy" updated="December 14, 2026">
+    <LegalPage title="Privacy policy" updated="December 22, 2026">
         <section>
           <h2>1. Introduction</h2>
           <p>
@@ -25,7 +25,7 @@ export default function PrivacyPolicy() {
         <section>
           <h2>2. Information we collect</h2>
           <p>
-            We collect information that you provide directly to us, as well as information
+            We collect user data: information that you provide directly to us, and information
             collected automatically when you use our service.
           </p>
           <p>
@@ -123,10 +123,19 @@ export default function PrivacyPolicy() {
             >
               supabase.com/privacy
             </a>{" "}
-            for more information. Your sign-in is shared with Shiny Radar, made by the
-            same person. Your Trophy Rooms data isn’t shared with it. If you turn on “Link my Shiny
-            Radar profile” in your profile settings, your public profile links to your Shiny
-            Radar profile.
+            for more information.
+          </p>
+          <p>
+            <strong>Shiny Radar (shared account):</strong> Shiny Radar is made by the same
+            person, and the two apps share one account. Your email and password, the accounts you
+            connect to sign in, your display name, profile picture, bio and social network handles
+            are the same in both, and a change in one shows in the other. If you turn on a public
+            profile in Shiny Radar, it shows your picture and bio beside your Shiny Radar username,
+            so someone could tell that the two profiles are yours. It doesn’t show your display
+            name or handles. Each app can also tell whether you use the other. The rest of your
+            Trophy Rooms data isn’t shared with Shiny Radar. If you turn on “Link my Shiny Radar
+            profile” in your profile settings, your public profile links to your Shiny Radar
+            profile.
           </p>
           <p>
             <strong>Google OAuth:</strong> If you choose to sign in with Google, we receive
@@ -257,8 +266,9 @@ export default function PrivacyPolicy() {
             you created, and your profile, including the profile picture file itself.
             Replacing or removing a profile picture deletes the old file too. Products you
             added stay in the catalog without your name, and their box photos are deleted.
-            If you also use Shiny Radar, your sign-in and email address stay so you can keep
-            using it, and everything else is still deleted.
+            If you also use Shiny Radar, your sign-in, email address and shared profile (display
+            name, picture, bio and handles) stay so you can keep using it, and everything else is
+            still deleted. Deleting your Shiny Radar account as well removes them.
           </p>
           <p>
             A block lasts until you remove it or either account is deleted. Reports stay after
