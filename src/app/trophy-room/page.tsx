@@ -6,7 +6,7 @@ import { useQuery } from "@apollo/client";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { userHref } from "@/lib/links";
-import { useProfileForm } from "@/lib/use-profile-form";
+import { signInPicture, useProfileForm } from "@/lib/use-profile-form";
 import { GET_ME, GET_MY_TROPHIES, GET_MY_RUNS, GET_MY_PROFILE } from "@/graphql/queries";
 import {
   Button,
@@ -36,7 +36,7 @@ export default function TrophyRoomPage() {
 }
 
 function TrophyRoom() {
-  const { isSignedIn, isLoaded, userId: supabaseId } = useAuth();
+  const { isSignedIn, isLoaded, user: login, userId: supabaseId } = useAuth();
   const router = useRouter();
   // ?edit turns the profile into its editor, in place
   const editing = useSearchParams().has("edit");
@@ -111,7 +111,15 @@ function TrophyRoom() {
           editor={
             editing && profile
               ? {
-                  avatar: <AvatarEditor form={form} name={user.name} userId={user.id} avatarUrl={profile.avatarUrl} />,
+                  avatar: (
+                    <AvatarEditor
+                      form={form}
+                      name={user.name}
+                      userId={user.id}
+                      avatarUrl={profile.avatarUrl}
+                      signInPicture={signInPicture(login)}
+                    />
+                  ),
                   name: <NameEditor form={form} userId={user.id} />,
                   bio: <BioEditor form={form} />,
                   links: <LinksEditor form={form} shinyRadarUrl={profile.shinyRadarUrl} />,
