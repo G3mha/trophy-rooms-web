@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { SteamLogo } from "./BrandLogos";
+import { SteamLogo } from "shared-account";
 
 interface SteamButtonProps {
   onClick: () => void;

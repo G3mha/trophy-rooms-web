@@ -2,22 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
-import type { User } from "@supabase/supabase-js";
+import { fetchPicture, SOCIAL_NETWORKS, uploadPicture, type SocialNetwork } from "shared-account";
 import { toast } from "sonner";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getMutationMessage } from "@/lib/mutation-utils";
 import {
   SHOWCASE_LISTS,
-  SOCIAL_NETWORKS,
   type ShowcaseGame,
   type ShowcaseKey,
   type SocialLink,
-  type SocialNetwork,
 } from "@/lib/profile";
 import { GET_MY_COLLECTION_GAMES, GET_MY_TROPHIES, SET_PROFILE_SHOWCASE, UPDATE_MY_PROFILE } from "@/graphql";
-
-export const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const AVATAR_SIZE = 512;
 
 /** The viewer's profile as GET_MY_PROFILE gives it */
 export type EditableProfile = {
@@ -37,31 +32,6 @@ const gamesOf = (releases: PlayedRelease[]): ShowcaseGame[] =>
   [...new Map(releases.map(({ edition: { game } }) => [game.id, game])).values()].sort((a, b) =>
     a.title.localeCompare(b.title)
   );
-
-/** The picture Google, Discord, Steam or Xbox gave at sign-in. Nobody else sees it until it's copied into the profile. */
-export function signInPicture(user: User | null): string | null {
-  const url: unknown = user?.user_metadata.avatar_url ?? user?.user_metadata.picture;
-  // Google hands over a 96px copy, and the size is part of its address
-  return typeof url === "string" ? url.replace(/=s\d+-c$/, `=s${AVATAR_SIZE}-c`) : null;
-}
-
-// Center-crops to a square and scales down, so phone photos fit the
-// bucket's 2 MB limit and every avatar is the same size.
-async function toAvatarBlob(file: Blob): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const side = Math.min(bitmap.width, bitmap.height);
-  const size = Math.min(side, AVATAR_SIZE);
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  canvas
-    .getContext("2d")!
-    .drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn’t read that image."))), "image/webp", 0.85)
-  );
-}
 
 // What Save would send, to tell whether anything changed
 function formSnapshot(
@@ -159,38 +129,17 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
     }
   };
 
-  const uploadAvatar = async (file: Blob | undefined) => {
-    if (!file || !supabaseId) return;
-    if (!AVATAR_TYPES.includes(file.type)) {
-      toast.error("Use a JPEG, PNG or WebP image.");
-      return;
-    }
+  const setAvatar = async (picture: () => Promise<Blob>) => {
+    if (!supabaseId) return;
     setAvatarBusy(true);
     try {
-      const blob = await toAvatarBlob(file);
-      const path = `${supabaseId}/${crypto.randomUUID()}.webp`;
-      const { error: uploadError } = await getSupabaseBrowserClient()
-        .storage.from("avatars")
-        .upload(path, blob, { contentType: "image/webp" });
-      if (uploadError) throw new Error(uploadError.message);
-      await saveAvatar(path);
+      await saveAvatar(await uploadPicture(getSupabaseBrowserClient(), supabaseId, await picture()));
       toast.success("Profile picture updated.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn’t upload that picture.");
     } finally {
       setAvatarBusy(false);
     }
-  };
-
-  const copySignInPicture = async (url: string) => {
-    setAvatarBusy(true);
-    const picture = await fetch(url).then(
-      (response) => (response.ok ? response.blob() : undefined),
-      () => undefined
-    );
-    setAvatarBusy(false);
-    if (picture) await uploadAvatar(picture);
-    else toast.error("Couldn’t load your sign-in picture.");
   };
 
   const removeAvatar = async () => {
@@ -264,7 +213,14 @@ export function useProfileForm(profile: EditableProfile | undefined, supabaseId:
     dirty,
     saving,
     save,
-    avatar: { busy: avatarBusy, upload: uploadAvatar, copySignInPicture, remove: removeAvatar },
+    avatar: {
+      busy: avatarBusy,
+      upload: async (file: Blob | undefined) => {
+        if (file) await setAvatar(async () => file);
+      },
+      copySignInPicture: (url: string) => setAvatar(() => fetchPicture(url)),
+      remove: removeAvatar,
+    },
   };
 }
 

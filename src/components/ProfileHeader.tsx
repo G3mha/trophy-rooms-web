@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { Trophy, Share2, Pencil } from "lucide-react";
 import { getDisplayName } from "@/lib/avatar-utils";
-import { SOCIAL_NETWORKS, socialLabel, type SocialLink } from "@/lib/profile";
+import { SOCIAL_NETWORKS } from "shared-account";
+import { socialLabel, type SocialLink } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { TIER_STYLES, type AchievementTier } from "./AchievementCard";
 import { Button } from "./Button";
