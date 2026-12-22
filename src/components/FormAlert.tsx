@@ -2,7 +2,7 @@ import { TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface FormAlertProps {
-  message: string;
+  message: React.ReactNode;
   className?: string;
 }
 
