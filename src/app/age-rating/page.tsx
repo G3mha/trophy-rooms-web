@@ -94,8 +94,8 @@ export default function AgeSuitability() {
           <h2>Questions</h2>
           <p>
             Contact us at{" "}
-            <a href="mailto:support@trophyrooms.org">
-              support@trophyrooms.org
+            <a href="mailto:me@enriccogemha.dev">
+              me@enriccogemha.dev
             </a>
             .
           </p>

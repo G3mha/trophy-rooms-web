@@ -159,8 +159,8 @@ export default function TermsOfService() {
           <h2>12. Contact us</h2>
           <p>
             If you have any questions about these Terms of Service, please contact us at:{" "}
-            <a href="mailto:legal@trophyrooms.app">
-              legal@trophyrooms.app
+            <a href="mailto:me@enriccogemha.dev">
+              me@enriccogemha.dev
             </a>
           </p>
           <p>
