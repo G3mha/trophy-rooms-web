@@ -91,8 +91,8 @@ export default function Accessibility() {
           <p>
             If something in Trophy Rooms is difficult or impossible to use, we want to
             hear about it. Email us at{" "}
-            <a href="mailto:support@trophyrooms.org">
-              support@trophyrooms.org
+            <a href="mailto:me@enriccogemha.dev">
+              me@enriccogemha.dev
             </a>
             . It helps if you can include:
           </p>

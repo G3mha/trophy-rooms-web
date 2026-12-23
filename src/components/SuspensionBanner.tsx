@@ -22,10 +22,10 @@ export function SuspensionBanner() {
         <p className="text-fg-2">
           Contact{" "}
           <a
-            href="mailto:legal@trophyrooms.app"
+            href="mailto:me@enriccogemha.dev"
             className="rounded-sm text-fg underline decoration-line-strong underline-offset-4 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
-            legal@trophyrooms.app
+            me@enriccogemha.dev
           </a>
         </p>
         <Link

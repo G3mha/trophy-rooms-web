@@ -312,8 +312,8 @@ export default function PrivacyPolicy() {
           <h2>9. Contact us</h2>
           <p>
             If you have any questions about this Privacy Policy, please contact us at:{" "}
-            <a href="mailto:privacy@trophyrooms.app">
-              privacy@trophyrooms.app
+            <a href="mailto:me@enriccogemha.dev">
+              me@enriccogemha.dev
             </a>
           </p>
         </section>
