@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfService() {
   return (
-    <LegalPage title="Terms of service" updated="December 12, 2026">
+    <LegalPage title="Terms of service" updated="December 26, 2026">
         <section>
           <h2>1. Acceptance of terms</h2>
           <p>
@@ -87,6 +87,10 @@ export default function TermsOfService() {
             Game titles, logos, and trophy data displayed on Trophy Rooms are the property
             of their respective owners. Trophy Rooms does not claim ownership of third-party
             intellectual property.
+          </p>
+          <p>
+            The platform icons come from IGN, except the ones for Steam Deck, Analogue Pocket and
+            MiSTer. The platforms they stand for belong to their respective owners.
           </p>
         </section>
 
