@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { Layers, Plus, Trash2 } from "lucide-react";
 import { GET_GAMES_ADMIN } from "@/graphql/admin_queries";
 import { DELETE_GAME } from "@/graphql/admin_mutations";
-import { AppImage, Button, CatalogHero, CatalogSearchField, EmptyState, PageSkeleton, QueryState } from "@/components";
+import { AppImage, Button, CatalogHero, CatalogSearchField, EmptyState, Facts, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog, GameEditModal } from "@/components/admin";
 import { useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { useAdminParams } from "@/components/admin/game-picker";
@@ -122,10 +122,8 @@ function GameList() {
                     >
                       {game.title}
                     </Link>
-                    <p className="truncate text-[13px] text-fg-3">
-                      {[game.type !== "BASE_GAME" && GAME_TYPES[game.type], platforms.join(", ") || "No releases"]
-                        .filter(Boolean)
-                        .join(" · ")}
+                    <p className="text-[13px] text-fg-3">
+                      <Facts facts={[game.type !== "BASE_GAME" && GAME_TYPES[game.type], platforms.join(", ") || "No releases"]} />
                     </p>
                   </div>
                   <Button variant="ghost" size="icon-sm" aria-label={`Delete ${game.title}`} onClick={() => setDeleting(game)}>

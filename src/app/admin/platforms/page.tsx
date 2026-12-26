@@ -13,7 +13,7 @@ import {
   UPDATE_PLATFORM,
   UPDATE_PLATFORM_RELEASE,
 } from "@/graphql/admin_mutations";
-import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
+import { Button, CatalogHero, CatalogSelectField, EmptyState, Facts, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog } from "@/components/admin";
 import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { LAUNCH_REGIONS, PLATFORM_KINDS, fromDateInput, toDateInput } from "@/components/admin/labels";
@@ -110,9 +110,7 @@ export default function AdminPlatformsPage() {
                       <span className="min-w-0">
                         <span className="block text-sm font-medium text-fg">{platform.name}</span>
                         <span className="block text-[13px] text-fg-3">
-                          {[PLATFORM_KINDS[platform.kind], !platform.hasReleases && "Plays other platforms’ releases"]
-                            .filter(Boolean)
-                            .join(" · ")}
+                          <Facts facts={[PLATFORM_KINDS[platform.kind], !platform.hasReleases && "Plays other platforms’ releases"]} />
                         </span>
                       </span>
                     </button>
@@ -397,8 +395,12 @@ function Compatibility({ platform, platforms, onChanged }: { platform: Platform;
         <ul className="divide-y divide-line text-sm">
           {platform.compatibleWith.map((row) => (
             <li key={`${row.platform.id}-${row.method}`} className="py-2">
-              <span className="text-fg">{row.platform.name}</span>
-              <span className="text-fg-3"> · {capitalized(PLAY_METHODS[row.method])}</span>
+              <Facts
+                facts={[
+                  <span key="platform" className="text-fg">{row.platform.name}</span>,
+                  <span key="method" className="text-fg-3">{capitalized(PLAY_METHODS[row.method])}</span>,
+                ]}
+              />
               {row.note && <span className="block text-[13px] text-fg-3">{row.note}</span>}
             </li>
           ))}

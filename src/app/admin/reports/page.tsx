@@ -6,7 +6,7 @@ import { Flag } from "lucide-react";
 import { toast } from "sonner";
 import { GET_REPORT_OWNER, GET_REPORT_QUEUE, GET_REPORTS_FOR } from "@/graphql/admin_queries";
 import { DELETE_ACHIEVEMENT_SET, DELETE_PRODUCT, MODERATE } from "@/graphql/admin_mutations";
-import { AppImage, Button, CatalogHero, EmptyState, PageSkeleton, QueryState } from "@/components";
+import { AppImage, Button, CatalogHero, EmptyState, Facts, PageSkeleton, QueryState } from "@/components";
 import { reasonLabel } from "@/components/ReportDialog";
 import { AdminConfirmDialog } from "@/components/admin";
 import { ProductDialog } from "@/components/admin/ProductDialog";
@@ -126,8 +126,13 @@ function ReportRow({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{group.title}</p>
           <p className="text-[13px] text-fg-3">
-            {group.count} {group.count === 1 ? "report" : "reports"} · {group.reasons.map(reasonLabel).join(", ")}
-            {group.ownerSuspended && " · Suspended"}
+            <Facts
+              facts={[
+                `${group.count} ${group.count === 1 ? "report" : "reports"}`,
+                group.reasons.map(reasonLabel).join(", "),
+                group.ownerSuspended && "Suspended",
+              ]}
+            />
           </p>
         </div>
         <Button
@@ -210,12 +215,15 @@ function ReportDetail({ group, href, onChanged }: { group: Group; href: string |
           {(data?.reportsFor ?? []).map((report) => (
             <li key={report.id} className="py-2.5 text-sm">
               <p className="text-fg">
-                {reasonLabel(report.reason)}
-                <span className="text-fg-3">
-                  {" · "}
-                  {report.reporter?.name?.trim() || "Someone"}
-                  {report.createdAt && ` · ${new Date(report.createdAt).toLocaleDateString()}`}
-                </span>
+                <Facts
+                  facts={[
+                    reasonLabel(report.reason),
+                    <span key="reporter" className="text-fg-3">{report.reporter?.name?.trim() || "Someone"}</span>,
+                    report.createdAt && (
+                      <span className="text-fg-3">{new Date(report.createdAt).toLocaleDateString()}</span>
+                    ),
+                  ]}
+                />
               </p>
               {report.details && <p className="mt-1 whitespace-pre-line break-words text-fg-2">{report.details}</p>}
             </li>

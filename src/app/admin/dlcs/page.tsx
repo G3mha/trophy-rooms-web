@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { Pencil, Plus, Puzzle, Trash2 } from "lucide-react";
 import { GET_ADMIN_GAME } from "@/graphql/admin_queries";
 import { CREATE_DLC, DELETE_DLC, UPDATE_DLC } from "@/graphql/admin_mutations";
-import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
+import { Button, CatalogHero, CatalogSelectField, EmptyState, Facts, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog, CoverPreview } from "@/components/admin";
 import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import { AdminGamePicker, useAdminParams } from "@/components/admin/game-picker";
@@ -107,7 +107,7 @@ export default function AdminDlcsPage() {
                       {dlc.name}
                     </Link>
                     <p className="text-[13px] text-fg-3">
-                      {[DLC_TYPES[dlc.type], [...new Set(platformsOf(dlc))].join(", ")].filter(Boolean).join(" · ")}
+                      <Facts facts={[DLC_TYPES[dlc.type], [...new Set(platformsOf(dlc))].join(", ")]} />
                     </p>
                   </div>
                   <Button variant="ghost" size="icon-sm" aria-label={`Edit ${dlc.name}`} onClick={() => setEditing(dlc)}>

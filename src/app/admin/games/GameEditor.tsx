@@ -16,7 +16,7 @@ import {
   UPDATE_EDITION,
   UPDATE_RELEASE,
 } from "@/graphql/admin_mutations";
-import { Button, CatalogHero, CatalogSelectField, EmptyState, PageSkeleton, QueryState } from "@/components";
+import { Button, CatalogHero, CatalogSelectField, EmptyState, Facts, PageSkeleton, QueryState } from "@/components";
 import { AdminConfirmDialog, CoverPreview, GameCloneModal, GameEditModal } from "@/components/admin";
 import { AdminFormDialog, useFocusAfterRemove } from "@/components/admin/admin-form-dialog";
 import type { AdminGameDetails } from "@/components/admin/GameEditModal";
@@ -62,8 +62,8 @@ type Open =
   | { kind: "release"; release: Release }
   | { kind: "delete"; what: "game" | "edition" | "release"; id: string; name: string };
 
-const datesLine = (release: Release) =>
-  release.releaseDates.map((d) => `${REGIONS[d.region] ?? d.region} ${formatReleaseDate(d.date)}`).join(" · ");
+const datesOf = (release: Release) =>
+  release.releaseDates.map((d) => `${REGIONS[d.region] ?? d.region} ${formatReleaseDate(d.date)}`);
 
 /** One game's details, editions, releases and relations */
 export function GameEditor({ id }: { id: string }) {
@@ -163,8 +163,9 @@ export function GameEditor({ id }: { id: string }) {
                   <li key={edition.id} className="py-4">
                     <div className="flex items-center gap-2">
                       <h3 className="min-w-0 flex-1 text-sm font-medium text-fg">
-                        {edition.name}
-                        {edition.isDefault && <span className="font-normal text-fg-3"> · Default</span>}
+                        <Facts
+                          facts={[edition.name, edition.isDefault && <span className="font-normal text-fg-3">Default</span>]}
+                        />
                       </h3>
                       <Button
                         variant="ghost"
@@ -204,7 +205,9 @@ export function GameEditor({ id }: { id: string }) {
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm text-fg">{release.platform.name}</p>
                                 {release.releaseDates.length > 0 && (
-                                  <p className="text-[13px] tabular-nums text-fg-3">{datesLine(release)}</p>
+                                  <p className="text-[13px] tabular-nums text-fg-3">
+                                    <Facts facts={datesOf(release)} />
+                                  </p>
                                 )}
                               </div>
                               <Button

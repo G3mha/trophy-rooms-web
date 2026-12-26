@@ -11,6 +11,7 @@ import {
   CatalogHero,
   CatalogSearchField,
   CatalogSelectField,
+  Facts,
   EmptyState,
   PageSkeleton,
   QueryState,
@@ -161,15 +162,15 @@ export default function AdminTrophyListsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-fg">{list.title}</p>
                   <p className="text-[13px] text-fg-3">
-                    {[
-                      list.game.title,
-                      list.dlc?.name,
-                      LIST_TYPES[list.type],
-                      list.visibility === "PRIVATE" && "Private",
-                      `${list.achievementCount} ${list.achievementCount === 1 ? "trophy" : "trophies"}`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    <Facts
+                      facts={[
+                        list.game.title,
+                        list.dlc?.name,
+                        LIST_TYPES[list.type],
+                        list.visibility === "PRIVATE" && "Private",
+                        `${list.achievementCount} ${list.achievementCount === 1 ? "trophy" : "trophies"}`,
+                      ]}
+                    />
                   </p>
                 </div>
                 <Button
