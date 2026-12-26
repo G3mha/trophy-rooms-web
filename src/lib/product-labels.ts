@@ -56,9 +56,9 @@ export const CONDITIONS: Record<string, string> = {
   POOR: "Poor",
 };
 
-/** "PAL · Nintendo Selects". The medium shows as its icon on a loose copy, so it isn't spelled out. */
+/** "PAL, Nintendo Selects". The medium shows as its icon on a loose copy, so it isn't spelled out. */
 export const productLine = (product: { region?: string | null; variant?: string | null }) =>
-  [product.region && REGION_CODES[product.region], product.variant].filter(Boolean).join(" · ");
+  [product.region && REGION_CODES[product.region], product.variant].filter(Boolean).join(", ");
 
 /** The icon for what holds the game, shown alone for a loose copy */
 export const MEDIUM_ICONS: Record<string, LucideIcon> = { CARTRIDGE: CardSim, CARD: CardSim, DOWNLOAD_CODE: Ticket };

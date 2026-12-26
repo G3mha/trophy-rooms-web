@@ -29,7 +29,7 @@ import { productLine } from "@/lib/product-labels";
 const PAGE = 48;
 
 const coverOf = (product: CopyProduct) => product.frontImageUrl ?? product.releases?.[0]?.coverUrl;
-const lineOf = (product: CopyProduct) => [product.platform?.name, productLine(product)].filter(Boolean).join(" · ");
+const lineOf = (product: CopyProduct) => [product.platform?.name, productLine(product)].filter(Boolean).join(", ");
 
 export default function AdminProductsPage() {
   const client = useApolloClient();

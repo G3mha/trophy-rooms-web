@@ -79,7 +79,7 @@ const SIDES = [
 type Side = (typeof SIDES)[number]["side"];
 
 export const releaseLabel = (release: ProductRelease) =>
-  `${release.edition.game.title} · ${release.platform.name} · ${release.edition.name}`;
+  `${release.edition.game.title}, ${release.platform.name}, ${release.edition.name}`;
 
 const encode = (canvas: HTMLCanvasElement, type: string) =>
   new Promise<Blob>((resolve, reject) =>
@@ -443,7 +443,7 @@ export function ProductForm({
                   >
                     {addable.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.platform.name} · {r.edition.name}
+                        {r.platform.name}, {r.edition.name}
                       </option>
                     ))}
                   </CatalogSelectField>

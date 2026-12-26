@@ -116,7 +116,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               <div className="min-w-0 self-end">
                 <h1 className="heading-display break-words text-[32px] sm:text-[40px]">{product.name}</h1>
                 <p className="mt-3.5 text-sm text-fg-2">
-                  {[product.platform.name, productLine(product)].filter(Boolean).join(" · ")}
+                  {[product.platform.name, productLine(product)].filter(Boolean).join(", ")}
                 </p>
               </div>
               <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:col-start-2">
@@ -154,7 +154,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                         />
                         <h3 className={cardTitleClass}>{release.edition.game.title}</h3>
                         <p className={cardSubClass}>
-                          {release.platform.name} · {release.edition.name}
+                          {release.platform.name}, {release.edition.name}
                         </p>
                       </Link>
                     ))}

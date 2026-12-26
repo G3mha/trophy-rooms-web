@@ -74,7 +74,7 @@ function ProductList({ products, onPick }: { products: CopyProduct[]; onPick: (p
           <button type="button" className={productRowClass} onClick={() => onPick(product)}>
             <span className="text-sm text-fg">{product.name}</span>
             <span className="text-[13px] text-fg-3">
-              {[product.platform?.name, productLine(product)].filter(Boolean).join(" · ")}
+              {[product.platform?.name, productLine(product)].filter(Boolean).join(", ")}
             </span>
           </button>
         </li>
@@ -283,7 +283,7 @@ export function AddCopyFlow({
           </DialogTitle>
           {step === "details" && product && (
             <DialogDescription>
-              {[product.name, product.platform?.name, productLine(product)].filter(Boolean).join(" · ")}
+              {[product.name, product.platform?.name, productLine(product)].filter(Boolean).join(", ")}
             </DialogDescription>
           )}
         </DialogHeader>
