@@ -11,6 +11,7 @@ export { GameCard } from "./GameCard";
 export { AchievementCard } from "./AchievementCard";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
+export { Facts } from "./Facts";
 export { FormAlert } from "./FormAlert";
 export { Button } from "./Button";
 export { ProfileHeader } from "./ProfileHeader";
