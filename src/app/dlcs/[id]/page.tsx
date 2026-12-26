@@ -77,7 +77,7 @@ interface ReleaseTrophy {
 
 const TYPE_LABELS: Record<DlcData["type"], string> = { DLC: "DLC", EXPANSION: "Expansion", FREE_UPDATE: "Free update" };
 
-const releaseLabel = (release?: DlcRelease) => (release ? `${release.platform.name} · ${release.edition.name}` : "");
+const releaseLabel = (release?: DlcRelease) => (release ? `${release.platform.name}, ${release.edition.name}` : "");
 
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });

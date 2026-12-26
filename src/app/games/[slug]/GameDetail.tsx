@@ -13,6 +13,7 @@ import {
   FilterEmpty,
   FilterTabs,
   PageShell,
+  Facts,
   PageSkeleton,
   PlatformIcon,
   RunStatusControl,
@@ -240,7 +241,7 @@ export function GameDetail({
 
   const releases = game.editions.flatMap((edition) => edition.releases);
   const editionOf = new Map(game.editions.flatMap((edition) => edition.releases.map((r) => [r.id, edition.name])));
-  const releaseLabel = (r?: Release) => (r ? `${r.platform.name} · ${editionOf.get(r.id)}` : "");
+  const releaseLabel = (r?: Release) => (r ? `${r.platform.name}, ${editionOf.get(r.id)}` : "");
 
   // Without the viewer's runs a tick would start a second run, so the page shows no ticks at all
   const ticking = isSignedIn && !runsFailed;
@@ -344,12 +345,7 @@ export function GameDetail({
             <h1 className="heading-display break-words text-[32px] sm:text-[50px]">{game.title}</h1>
             {meta.length > 0 && (
               <p className="mt-3.5 text-sm text-fg-2">
-                {meta.map((part, index) => (
-                  <span key={index}>
-                    {index > 0 && <span className="px-2 text-fg-3">·</span>}
-                    {part}
-                  </span>
-                ))}
+                <Facts facts={meta} />
               </p>
             )}
           </div>
@@ -588,7 +584,7 @@ export function GameDetail({
                   {runs.map((r) => {
                     const ofRelease = runsOf(runs, r.release.id);
                     const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(r) + 1}`;
-                    const name = [r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(" · ");
+                    const name = [r.release.platform.name, r.release.edition.name, number].filter(Boolean).join(", ");
                     const elsewhere = playedOn(r);
                     // Only the selected release's trophy is loaded, and the Platinum block already dates the selected run's
                     const trophy = r.id !== run?.id && myTrophy?.run?.id === r.id && myTrophy.earnedAt;
@@ -596,7 +592,7 @@ export function GameDetail({
                       <li key={r.id} className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-fg">{name}</p>
-                          <p className="text-fg-2">{[RUN_STATUS[r.status].label, elsewhere].filter(Boolean).join(" · ")}</p>
+                          <p className="text-fg-2">{[RUN_STATUS[r.status].label, elsewhere].filter(Boolean).join(" ")}</p>
                           {trophy && <p className="text-fg-2">Trophy earned {shortDate(trophy)}</p>}
                         </div>
                         <Button variant="ghost" size="icon-sm" aria-label={`Edit ${name}`} onClick={() => setDialogRun(r)}>

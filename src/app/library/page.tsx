@@ -127,7 +127,7 @@ export default function LibraryPage() {
               const game = run.release.edition.game;
               const ofRelease = runsOf(runs, run.release.id);
               const number = ofRelease.length > 1 ? `Run ${ofRelease.indexOf(run) + 1}` : null;
-              const where = [run.release.platform.name, number].filter(Boolean).join(" · ");
+              const where = [run.release.platform.name, number].filter(Boolean).join(", ");
               const elsewhere = playedElsewhere(run);
               return (
                 <GameProgressCard

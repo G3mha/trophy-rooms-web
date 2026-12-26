@@ -16,8 +16,9 @@ interface PickerRun {
 const startDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+// "Run 2 on Nintendo Switch, started Mar 3, 2026"
 const runLabel = (run: PickerRun, number: number) =>
-  [`Run ${number}`, run.startedAt && `started ${startDate(run.startedAt)}`, run.device?.name].filter(Boolean).join(" · ");
+  `Run ${number}${run.device ? ` on ${run.device.name}` : ""}${run.startedAt ? `, started ${startDate(run.startedAt)}` : ""}`;
 
 /** Which of a release's runs, oldest first as runsOf gives them, the ticks go to */
 export function RunPicker({

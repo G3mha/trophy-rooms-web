@@ -214,7 +214,7 @@ export default function JournalPage() {
   const runLabel = (run: JournalRun) => {
     const ofRelease = runsOf(runs, run.release.id);
     const number = ofRelease.length > 1 && `Run ${ofRelease.indexOf(run) + 1}`;
-    return [run.release.edition.game.title, run.release.platform.name, number].filter(Boolean).join(" · ");
+    return [run.release.edition.game.title, run.release.platform.name, number].filter(Boolean).join(", ");
   };
 
   const handleDelete = async (id: string) => {
@@ -267,7 +267,7 @@ export default function JournalPage() {
           >
             {editing ? (
               <p className="text-sm text-fg-2">
-                {editing.run.release.edition.game.title} · {editing.run.release.platform.name}
+                {editing.run.release.edition.game.title}, {editing.run.release.platform.name}
               </p>
             ) : !runsData ? (
               // Until the runs load, "Start a run" could start a duplicate of one that hasn't shown up yet

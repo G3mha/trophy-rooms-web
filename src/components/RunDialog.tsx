@@ -309,7 +309,7 @@ export function RunDialog({
             <DialogTitle>{run ? "Edit run" : "Start a run"}</DialogTitle>
             {release && !searching && (
               <DialogDescription>
-                {release.edition.game.title} · {release.platform.name}
+                {release.edition.game.title}, {release.platform.name}
               </DialogDescription>
             )}
           </DialogHeader>
@@ -348,7 +348,7 @@ export function RunDialog({
                           {pickedGame.releases.length === 0 && <option value="">No releases yet</option>}
                           {pickedGame.releases.map((r) => (
                             <option key={r.id} value={r.id}>
-                              {r.platform.name} · {r.edition.name}
+                              {r.platform.name}, {r.edition.name}
                             </option>
                           ))}
                         </CatalogSelectField>
