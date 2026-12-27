@@ -927,6 +927,7 @@ export const ACTIVITY_ENTRY_FIELDS = gql`
     userName
     gameSlug
     gameTitle
+    coverUrl
     releaseId
     runStatus
     happenedAt

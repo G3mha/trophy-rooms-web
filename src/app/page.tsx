@@ -77,7 +77,7 @@ export default function HomePage() {
     variables: { first: 100 },
     skip: !isSignedIn,
   });
-  const { data: activityData } = useQuery(GET_RECENT_TROPHY_ACTIVITY, { variables: { limit: 5 } });
+  const { data: activityData } = useQuery(GET_RECENT_TROPHY_ACTIVITY, { variables: { limit: 3 } });
   const { data: popularData } = useQuery(GET_POPULAR_GAMES, { variables: { limit: 6 } });
 
   const covers: WallCover[] = useMemo(() => {
