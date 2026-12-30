@@ -46,8 +46,6 @@ export function CardTitle({ title, platforms = [] }: { title: string; platforms?
     </div>
   );
 }
-export const cardActionClass =
-  "rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 /**
  * One round button on the cover's corner, like the pencil that edits a card. The card is
