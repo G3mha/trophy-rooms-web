@@ -189,9 +189,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 {copies.length > 0 && (
                   <section className="border-b border-line pb-6">
                     <h2 className={blockLabel}>Your copies</h2>
-                    <ul className="flex flex-col gap-2.5 text-sm">
+                    <ul className="flex flex-col gap-3 text-sm">
                       {copies.map((copy, index) => (
-                        <li key={copy.id} className="flex items-start justify-between gap-3">
+                        <li key={copy.id} className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <p className="text-fg">
                               <CopyLine copy={copy} format={copy.product.format} fallback={`Copy ${index + 1}`} />
@@ -199,12 +199,12 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                             {copy.notes && <p className="line-clamp-2 text-fg-3">{copy.notes}</p>}
                           </div>
                           <Button
-                            variant="ghost"
-                            size="icon-sm"
+                            variant="secondary"
+                            size="icon-round"
                             aria-label={`Edit copy ${index + 1}`}
                             onClick={() => setEditingCopy(copy)}
                           >
-                            <Pencil size={14} />
+                            <Pencil />
                           </Button>
                         </li>
                       ))}
