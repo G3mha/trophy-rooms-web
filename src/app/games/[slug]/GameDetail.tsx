@@ -589,14 +589,14 @@ export function GameDetail({
                     // Only the selected release's trophy is loaded, and the Platinum block already dates the selected run's
                     const trophy = r.id !== run?.id && myTrophy?.run?.id === r.id && myTrophy.earnedAt;
                     return (
-                      <li key={r.id} className="flex items-start justify-between gap-3">
+                      <li key={r.id} className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-fg">{name}</p>
                           <p className="text-fg-2">{[RUN_STATUS[r.status].label, elsewhere].filter(Boolean).join(" ")}</p>
                           {trophy && <p className="text-fg-2">Trophy earned {shortDate(trophy)}</p>}
                         </div>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Edit ${name}`} onClick={() => setDialogRun(r)}>
-                          <Pencil size={14} />
+                        <Button variant="secondary" size="icon-round" aria-label={`Edit ${name}`} onClick={() => setDialogRun(r)}>
+                          <Pencil />
                         </Button>
                       </li>
                     );
