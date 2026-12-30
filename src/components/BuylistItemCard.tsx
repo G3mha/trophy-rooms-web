@@ -5,7 +5,8 @@ import { ArrowUp, ArrowRight, ArrowDown, Check, Trash2 } from "lucide-react";
 import { gameHref, productHref } from "@/lib/links";
 import { productLine } from "@/lib/product-labels";
 import type { CopyProduct } from "./AddCopyFlow";
-import { CardCover, CardTitle, cardActionClass, cardLinkClass, cardSubClass } from "./CardCover";
+import { CardCover, CardTitle, cardLinkClass, cardSubClass } from "./CardCover";
+import { Button } from "./ui/button";
 
 /** A buylist item as BuylistItemFields selects it: exactly one of release and product is set */
 export interface BuylistCardItem {
@@ -79,21 +80,16 @@ export function BuylistItemCard({
       {item.notes && <p className="mt-1 line-clamp-2 text-[13px] text-fg-3">{item.notes}</p>}
 
       {(onPurchased || onRemove) && (
-        <div className="mt-1 -ml-1 flex gap-1">
+        <div className="mt-2 flex gap-3">
           {onPurchased && (
-            <button className={cardActionClass} onClick={onPurchased} aria-label={`Mark ${title} as purchased`}>
-              <Check size={14} />
-            </button>
+            <Button variant="secondary" size="icon-round" onClick={onPurchased} aria-label={`Mark ${title} as purchased`}>
+              <Check />
+            </Button>
           )}
           {onRemove && (
-            <button
-              className={`${cardActionClass} disabled:opacity-50`}
-              onClick={onRemove}
-              disabled={removing}
-              aria-label={`Remove ${title}`}
-            >
-              <Trash2 size={14} />
-            </button>
+            <Button variant="secondary" size="icon-round" onClick={onRemove} disabled={removing} aria-label={`Remove ${title}`}>
+              <Trash2 />
+            </Button>
           )}
         </div>
       )}
