@@ -147,7 +147,7 @@ function Account() {
     myBlockedUsers: { id: string; name?: string | null; avatarUrl?: string | null }[];
   }>(GET_MY_BLOCKED_USERS);
   const [unblockUser] = useMutation(UNBLOCK_USER, { refetchQueries: [{ query: GET_MY_BLOCKED_USERS }] });
-  const [unblockingId, setUnblockingId] = useState<string | null>(null);
+  const [unblocking, setUnblocking] = useState<{ id: string; name: string } | null>(null);
 
   // Last syncs and the linked PlayStation and RetroAchievements accounts; without them the rows just leave them out
   const { data: syncData } = useQuery<{ me: SyncTimes | null }>(GET_MY_SYNC_TIMES, { fetchPolicy: "network-only" });
@@ -160,14 +160,12 @@ function Account() {
   const synced = syncData?.me;
 
   const handleUnblock = async (userId: string) => {
-    setUnblockingId(userId);
     try {
       const { data } = await unblockUser({ variables: { userId } });
-      if (!data?.unblockUser?.success) throw new Error(data?.unblockUser?.error?.message ?? "Couldn’t unblock this person.");
+      return data?.unblockUser?.success ? null : (data?.unblockUser?.error?.message ?? "Couldn’t unblock this person.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn’t unblock this person.");
+      return err instanceof Error ? err.message : "Couldn’t unblock this person.";
     }
-    setUnblockingId(null);
   };
 
   const handleDeleteAccount = async () => {
@@ -269,23 +267,37 @@ function Account() {
           <p className="py-4 text-sm text-fg-3">You haven’t blocked anyone.</p>
         )}
         <ul className="divide-y divide-line">
-          {blockedData?.myBlockedUsers.map((person) => (
-            <li key={person.id} className={rowClass}>
-              <UserAvatar userId={person.id} name={person.name} avatarUrl={person.avatarUrl} className="size-8" />
-              <Link href={userHref(person.id)} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
-                {getDisplayName(person.name, person.id)}
-              </Link>
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={unblockingId === person.id}
-                onClick={() => handleUnblock(person.id)}
-              >
-                Unblock
-              </Button>
-            </li>
-          ))}
+          {blockedData?.myBlockedUsers.map((person) => {
+            const name = getDisplayName(person.name, person.id);
+            return (
+              <li key={person.id} className={rowClass}>
+                <UserAvatar userId={person.id} name={person.name} avatarUrl={person.avatarUrl} className="size-8" />
+                <Link href={userHref(person.id)} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
+                  {name}
+                </Link>
+                <Button
+                  variant="secondary"
+                  size="icon-round"
+                  aria-label={`Unblock ${name}`}
+                  title={`Unblock ${name}`}
+                  onClick={() => setUnblocking({ id: person.id, name })}
+                >
+                  <X />
+                </Button>
+              </li>
+            );
+          })}
         </ul>
+        {unblocking && (
+          <RemoveDialog
+            ui={accountUI}
+            title={`Unblock ${unblocking.name}?`}
+            action="Unblock"
+            kind="primary"
+            onConfirm={() => handleUnblock(unblocking.id)}
+            onClose={() => setUnblocking(null)}
+          />
+        )}
       </section>
 
       <section aria-labelledby="delete-heading" className="mt-10">
