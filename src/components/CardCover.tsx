@@ -48,3 +48,15 @@ export function CardTitle({ title, platforms = [] }: { title: string; platforms?
 }
 export const cardActionClass =
   "rounded-sm p-1 text-fg-3 transition-colors duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+
+/**
+ * One round button on the cover's corner, like the pencil that edits a card. The card is
+ * `group/card relative`. It shows on hover or focus where a pointer can hover, and always on touch screens.
+ */
+export function CardAction({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="absolute top-2 right-2 z-10 rounded-full bg-bg [@media(hover:hover)]:opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100">
+      {children}
+    </div>
+  );
+}

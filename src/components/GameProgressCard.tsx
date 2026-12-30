@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Trophy } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { CardCover, CardTitle, cardSubClass } from "./CardCover";
+import { CardAction, CardCover, CardTitle, cardSubClass } from "./CardCover";
 
 interface GameProgressCardProps {
   href: string;
@@ -19,7 +19,7 @@ interface GameProgressCardProps {
   percentComplete: number;
   hasTrophy: boolean;
   trophyEarnedAt?: string | null;
-  // A small button at the end of the title row, like cardActionClass's edit pencil
+  // Goes in a CardAction, like the library's edit pencil
   action?: ReactNode;
 }
 
@@ -45,21 +45,13 @@ export function GameProgressCard({
     // can't sit inside a link, stays above it
     <div className="group/card relative min-w-0">
       <CardCover src={gameCoverUrl} title={gameTitle} />
-      <div className="flex items-start gap-1">
-        <Link
-          href={href}
-          className="group min-w-0 flex-1 outline-none after:absolute after:inset-0 after:z-1 after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-fg focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-bg"
-        >
-          <CardTitle title={gameTitle} platforms={platforms} />
-        </Link>
-        {/* h-5 matches the title's first line; -mr-1 lines the icon up with the cover's edge.
-            It shows on hover or focus where a pointer can hover, and always on touch screens */}
-        {action && (
-          <div className="relative z-10 -mr-1 mt-2.5 flex h-5 shrink-0 items-center [@media(hover:hover)]:opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100">
-            {action}
-          </div>
-        )}
-      </div>
+      <Link
+        href={href}
+        className="group block outline-none after:absolute after:inset-0 after:z-1 after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-fg focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-bg"
+      >
+        <CardTitle title={gameTitle} platforms={platforms} />
+      </Link>
+      {action && <CardAction>{action}</CardAction>}
       {lines.filter(Boolean).map((line, i) => (
         <p key={i} className="text-[13px] text-fg-3">
           {line}

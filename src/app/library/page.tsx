@@ -18,7 +18,7 @@ import {
   PlatformIcon,
   type FilterTab,
 } from "@/components";
-import { cardActionClass, coverGridClass } from "@/components/CardCover";
+import { coverGridClass } from "@/components/CardCover";
 import { RUN_STATUS, type RunStatus } from "@/components/RunStatusControl";
 import { RunDialog, playedElsewhere, type DialogRun } from "@/components/RunDialog";
 import { runsOf } from "@/lib/runs";
@@ -156,14 +156,14 @@ export default function LibraryPage() {
                   percentComplete={run.progress.total ? run.progress.ticked / run.progress.total : 0}
                   hasTrophy={false}
                   action={
-                    <button
-                      type="button"
-                      className={cardActionClass}
+                    <Button
+                      variant="secondary"
+                      size="icon-round"
                       onClick={() => setEditing(run)}
                       aria-label={`Edit ${game.title}, ${where}`}
                     >
-                      <Pencil size={14} />
-                    </button>
+                      <Pencil />
+                    </Button>
                   }
                 />
               );

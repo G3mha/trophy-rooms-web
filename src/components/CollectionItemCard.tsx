@@ -5,15 +5,16 @@ import { Pencil } from "lucide-react";
 import { productHref } from "@/lib/links";
 import { CONDITIONS, productLine } from "@/lib/product-labels";
 import type { Copy } from "./AddCopyFlow";
-import { CardCover, CardTitle, cardActionClass, cardLinkClass, cardSubClass } from "./CardCover";
+import { CardAction, CardCover, CardTitle, cardLinkClass, cardSubClass } from "./CardCover";
 import { CopyTag } from "./CopyLine";
+import { Button } from "./ui/button";
 
 /** One copy in the collection grid: its product's art, what came with it, and an edit button */
 export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () => void }) {
   const { product } = copy;
 
   return (
-    <div className="min-w-0">
+    <div className="group/card relative min-w-0">
       <Link href={productHref(product.id)} className={cardLinkClass}>
         <CardCover
           src={product.frontImageUrl ?? product.releases[0]?.coverUrl}
@@ -29,11 +30,11 @@ export function CollectionItemCard({ copy, onEdit }: { copy: Copy; onEdit?: () =
       {copy.notes && <p className={`${cardSubClass} mt-1 line-clamp-2 whitespace-normal`}>{copy.notes}</p>}
 
       {onEdit && (
-        <div className="mt-1 -ml-1 flex gap-1">
-          <button className={cardActionClass} onClick={onEdit} aria-label={`Edit your copy of ${product.name}`}>
-            <Pencil size={14} />
-          </button>
-        </div>
+        <CardAction>
+          <Button variant="secondary" size="icon-round" onClick={onEdit} aria-label={`Edit your copy of ${product.name}`}>
+            <Pencil />
+          </Button>
+        </CardAction>
       )}
     </div>
   );
