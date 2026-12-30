@@ -59,7 +59,7 @@ Uppercase appears in two places only:
 
 ## Shape and depth
 
-- **Radius:** `rounded-sm` (4px) on covers and icons, `rounded-md` (6px) on buttons and inputs, `rounded-lg` (8px) on dialogs, menus and popovers. `rounded-xl` and `rounded-2xl` are also 8px in the theme. `rounded-full` is for avatars and small round markers only.
+- **Radius:** `rounded-sm` (4px) on covers and icons, `rounded-md` (6px) on buttons and inputs, `rounded-lg` (8px) on dialogs, menus and popovers. `rounded-xl` and `rounded-2xl` are also 8px in the theme. `rounded-full` is for avatars, small round markers and the `icon-round` button only.
 - **Covers and icons** get `ring-1 ring-white/[0.06]` so dark art doesn't melt into the page.
 - **Shadows** only go under menus, dialogs and popovers: `shadow-[0_12px_32px_rgba(0,0,0,0.5)]`.
 - **Hover** changes color or opacity, never position: `hover:text-fg`, `hover:bg-white/5`, `hover:bg-fg/90`. Use `transition-colors duration-150`. Nothing animates in, with one exception, edit in place.
@@ -105,7 +105,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - `CardTitle`: `title`, `platforms?`. The `h3` led by its platform logos, so they stay against the text however it wraps and the clamp never cuts them.
   - `cardTitleClass` clamps to two lines and underlines on hover and focus.
   - `cardSubClass` is one faint truncated line.
-  - `cardActionClass` is for a small icon button on a card.
+  - `CardAction` holds one `icon-round` button on the cover's top-right corner, like the pencil that edits a library or collection card. It shows when the card is hovered or holds focus, and always on touch screens, which can't hover. The card's root is `group/card relative`.
 - **Links** come from `@/lib/links`: `gameHref(slug, releaseId?, runId?)`, `productHref(id)`, `dlcHref(id, releaseId?)` and `userHref(id)`. A game links by slug, never by id or title.
 - **`PlatformIcon`**: `slug`, `name?`, plus `AppImage` props like `className` and `fallback`. One platform's logo from `/platforms/{slug}.svg`. `name` becomes its alt text and tooltip, so leave it out when text beside it already names the platform.
 - **`PlatformIcons`**: `platforms: { slug, name }[]`. Logos in place of names, once each, sitting inline so text after them still truncates and clamps. A missing logo falls back to the name.
@@ -125,7 +125,7 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - Never pass `onToggle` for the Platinum.
   - Pass `disabled` while its tick saves: `disabled={pending.has(id)}` with `useRunTick`.
 - **`TrophySet`**: `title`, `note?`, `achievements`, `filter`, `isSignedIn`, `defaultOpen?`, `sort?`, `renderAchievement`. One list, folded behind its name and count. `note` is a faint line under the title, like why the list doesn't count.
-- **`GameProgressCard`**: `href`, `gameTitle`, `platforms?`, `lines?`, `gameCoverUrl?`, `earnedCount`, `totalCount`, `percentComplete`, `hasTrophy`, `trophyEarnedAt?`, `action?`. `href` is usually `gameHref(slug, releaseId)`. `lines` are faint lines under the title, like "Run 2". `action` is a small `cardActionClass` button, like the library's edit pencil, at the end of the title row. It shows when the card is hovered or holds focus, and always on touch screens, which can't hover. The title's link stretches over the whole card, so the rest of the card still opens the game.
+- **`GameProgressCard`**: `href`, `gameTitle`, `platforms?`, `lines?`, `gameCoverUrl?`, `earnedCount`, `totalCount`, `percentComplete`, `hasTrophy`, `trophyEarnedAt?`, `action?`. `href` is usually `gameHref(slug, releaseId)`. `lines` are faint lines under the title, like "Run 2". `action` is an `icon-round` button, like the library's edit pencil. The card puts it in a `CardAction`. The title's link stretches over the whole card, so the rest of the card still opens the game.
 - **`RunStatusControl`**: `run?: { id, status }`, `onStart?`, `onDeleted?`. It replaced `GameStatusSelector` and has no `size`.
   - It changes one run's status in place, and deletes the run.
   - With no run it offers "Add to library", and picking a status calls `onStart(status)`, usually `useStartRun`'s start.
@@ -169,7 +169,8 @@ The catalog port deleted `GameStatusSelector`, `GroupedGameCard`, `RecentActivit
   - Pass `label` unless a visible label already sits beside it.
   - With `onSearchChange`, `games` is the server's result list for the typed term.
 - **`AdminConfirmDialog`** (`@/components/admin`) and **`AdminFormDialog`** (`@/components/admin/admin-form-dialog`) take `finalFocus?`, where focus goes when they close. After a delete or merge removes the row whose button opened the dialog, use `useFocusAfterRemove()` from the form dialog's file: put `target` on the list, call `removed()` once the write went through, and pass its `finalFocus`.
-- **`Button`**: `variant` is `primary` (the default), `secondary`, `ghost`, `destructive` or `link`. `outline` looks the same as `secondary`. `size` is `sm`, `md`, `lg`, `icon`, `icon-sm` or `icon-xs`. `href` makes it a link, and `loading` adds a spinner. `destructive` belongs in confirm dialogs only.
+- **`Button`**: `variant` is `primary` (the default), `secondary`, `ghost`, `destructive` or `link`. `outline` looks the same as `secondary`. `size` is `sm`, `md`, `lg`, `icon`, `icon-sm`, `icon-xs` or `icon-round`. `href` makes it a link, and `loading` adds a spinner. `destructive` belongs in confirm dialogs only.
+  - `variant="secondary" size="icon-round"` is for an icon that shares a row or a card with other content: edit, delete, merge, mark as purchased. It's the web's match for iOS's `.buttonStyle(.icon)`. The circle is 32px, it sizes its own icon, and clicks count out to 44px, so keep 12px (`gap-3`) between two of them. Always give it an `aria-label` that names the thing, like "Edit Hades, PlayStation 5".
 
 ## State patterns
 
