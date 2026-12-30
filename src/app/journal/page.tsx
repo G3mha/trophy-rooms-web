@@ -19,7 +19,6 @@ import {
   Skeleton,
 } from "@/components";
 import { CatalogSelectField } from "@/components/CatalogFilterPanel";
-import { cardActionClass } from "@/components/CardCover";
 import { Input } from "@/components/ui/input";
 import { RunDialog } from "@/components/RunDialog";
 import { runsOf } from "@/lib/runs";
@@ -493,22 +492,22 @@ export default function JournalPage() {
                           {session.notes && <div className="line-clamp-2 text-[13px] text-fg-3">{session.notes}</div>}
                         </div>
                         <span className="tabular-nums">{formatMinutes(session.minutes)}</span>
-                        <button
-                          type="button"
-                          className={cardActionClass}
+                        <Button
+                          variant="secondary"
+                          size="icon-round"
                           onClick={() => startEditing(session)}
                           aria-label={`Edit ${game.title} session from ${group.label}`}
                         >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className={cardActionClass}
+                          <Pencil />
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="icon-round"
                           onClick={() => handleDelete(session.id)}
                           aria-label={`Delete ${game.title} session from ${group.label}`}
                         >
-                          <Trash2 size={15} />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </li>
                     );
                   })}
