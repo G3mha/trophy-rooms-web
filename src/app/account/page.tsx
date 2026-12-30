@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client";
 import posthog from "posthog-js";
-import { AccountRow, SharedAccount } from "shared-account";
+import { Link as LinkIcon, RefreshCw, X } from "lucide-react";
+import { AccountRow, RemoveDialog, SharedAccount } from "shared-account";
 import { toast } from "sonner";
 import { useAuth, RedirectToSignIn } from "@/lib/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -36,6 +37,13 @@ const rowClass = "flex flex-wrap items-center gap-x-4 gap-y-3 py-4";
 const LastSynced = ({ at }: { at?: string | null }) =>
   at && <span className="text-[13px] tabular-nums text-fg-3">Last synced {formatTimeAgo(at)}</span>;
 
+/** The round button to a page that syncs or links an account. `label` names it for screen readers, and in its tooltip. */
+const RoundLink = ({ href, label, children }: { href: string; label: string; children: ReactNode }) => (
+  <Button href={href} variant="secondary" size="icon-round" aria-label={label} title={label}>
+    {children}
+  </Button>
+);
+
 /**
  * An account that's linked with a code, for its trophies. It isn't a way to
  * sign in: Sony only offers that to partners, and RetroAchievements has none
@@ -47,6 +55,7 @@ function LinkedRow({
   href,
   username,
   syncedAt,
+  deletes,
   unlink,
 }: {
   logo: ReactNode;
@@ -54,19 +63,20 @@ function LinkedRow({
   href: string;
   username?: string | null;
   syncedAt?: string | null;
+  /** What unlinking removes, as the privacy policy lists it */
+  deletes: string;
   unlink: () => Promise<UnlinkResult | undefined>;
 }) {
-  const [unlinking, setUnlinking] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const handleUnlink = async () => {
-    setUnlinking(true);
     try {
       const result = await unlink();
-      if (result?.success) toast.success("Unlinked.");
-      else toast.error(getMutationMessage(result?.error));
+      if (!result?.success) return getMutationMessage(result?.error);
     } catch (err) {
-      toast.error(getMutationMessage(err as Error));
+      return getMutationMessage(err as Error);
     }
-    setUnlinking(false);
+    toast.success("Unlinked.");
+    return null;
   };
 
   return (
@@ -82,13 +92,30 @@ function LinkedRow({
         )
       }
     >
-      <Button href={href} variant="secondary" size="sm">
-        {username ? "Sync" : "Link"}
-      </Button>
+      <RoundLink href={href} label={`${username ? "Sync" : "Link"} ${label}`}>
+        {username ? <RefreshCw /> : <LinkIcon />}
+      </RoundLink>
       {username && (
-        <Button variant="secondary" size="sm" loading={unlinking} onClick={handleUnlink}>
-          Unlink
+        <Button
+          variant="secondary"
+          size="icon-round"
+          aria-label={`Unlink ${label}`}
+          title={`Unlink ${label}`}
+          onClick={() => setConfirming(true)}
+        >
+          <X />
         </Button>
+      )}
+      {confirming && (
+        <RemoveDialog
+          ui={accountUI}
+          title={`Unlink ${label}?`}
+          action="Unlink"
+          onConfirm={handleUnlink}
+          onClose={() => setConfirming(false)}
+        >
+          This deletes {deletes} from Trophy Rooms. The games you imported stay.
+        </RemoveDialog>
       )}
     </AccountRow>
   );
@@ -178,15 +205,15 @@ function Account() {
           connected={(id) => {
             const sync =
               id === "custom:steam"
-                ? { href: "/sync/steam", at: synced?.steamSyncedAt }
-                : id === "custom:xbox" && { href: "/sync/xbox", at: synced?.xboxSyncedAt };
+                ? { href: "/sync/steam", label: "Sync Steam", at: synced?.steamSyncedAt }
+                : id === "custom:xbox" && { href: "/sync/xbox", label: "Sync Xbox", at: synced?.xboxSyncedAt };
             if (!sync) return {};
             return {
               detail: <LastSynced at={sync.at} />,
               action: (
-                <Button href={sync.href} variant="secondary" size="sm">
-                  Sync
-                </Button>
+                <RoundLink href={sync.href} label={sync.label}>
+                  <RefreshCw />
+                </RoundLink>
               ),
             };
           }}
@@ -197,6 +224,7 @@ function Account() {
             href="/sync/playstation"
             username={synced?.playStationOnlineId}
             syncedAt={synced?.playStationSyncedAt}
+            deletes="your Online ID and account ID"
             unlink={async () => (await unlinkPlayStation()).data?.unlinkPlayStation}
           />
           <LinkedRow
@@ -205,6 +233,7 @@ function Account() {
             href="/sync/retroachievements"
             username={synced?.retroAchievementsUsername}
             syncedAt={synced?.retroAchievementsSyncedAt}
+            deletes="your username, account ID and key"
             unlink={async () => (await unlinkRetroAchievements()).data?.unlinkRetroAchievements}
           />
         </SharedAccount>

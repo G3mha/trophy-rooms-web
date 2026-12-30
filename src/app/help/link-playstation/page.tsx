@@ -23,8 +23,8 @@ export default function LinkPlayStationGuide() {
         <h2>Link your account</h2>
         <ol className="mb-4 list-decimal pl-6 text-fg-2">
           <li>
-            Open <Link href="/account#connected-accounts">Connected accounts</Link> on your Account page and choose Link
-            next to PlayStation.
+            Open <Link href="/account#connected-accounts">Connected accounts</Link> on your Account page and choose the
+            link button next to PlayStation.
           </li>
           <li>
             Enter your Online ID, the name other players see on PlayStation, and choose Get a code. You get a code like

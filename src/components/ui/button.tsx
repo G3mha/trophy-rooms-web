@@ -76,6 +76,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           href={href}
           className={cn(buttonVariants({ variant, size, className }))}
           aria-label={props["aria-label"]}
+          title={props.title}
         >
           {content}
         </Link>
