@@ -133,13 +133,13 @@ export function GameEditor({ id }: { id: string }) {
                 </Button>
               ))}
               <Button
-                variant="ghost"
-                size="icon-sm"
+                variant="secondary"
+                size="icon-round"
                 className="ml-auto"
                 aria-label={`Delete ${game.title}`}
                 onClick={() => setOpen({ kind: "delete", what: "game", id: game.id, name: game.title })}
               >
-                <Trash2 size={16} />
+                <Trash2 />
               </Button>
             </div>
 
@@ -161,36 +161,36 @@ export function GameEditor({ id }: { id: string }) {
               <ul className="divide-y divide-line">
                 {game.editions.map((edition) => (
                   <li key={edition.id} className="py-4">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <h3 className="min-w-0 flex-1 text-sm font-medium text-fg">
                         <Facts
                           facts={[edition.name, edition.isDefault && <span className="font-normal text-fg-3">Default</span>]}
                         />
                       </h3>
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
+                        variant="secondary"
+                        size="icon-round"
                         aria-label={`Add releases to ${edition.name}`}
                         onClick={() => setOpen({ kind: "releases", edition })}
                       >
-                        <Plus size={16} />
+                        <Plus />
                       </Button>
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
+                        variant="secondary"
+                        size="icon-round"
                         aria-label={`Edit ${edition.name}`}
                         onClick={() => setOpen({ kind: "edition", edition })}
                       >
-                        <Pencil size={16} />
+                        <Pencil />
                       </Button>
                       {!edition.isDefault && (
                         <Button
-                          variant="ghost"
-                          size="icon-sm"
+                          variant="secondary"
+                          size="icon-round"
                           aria-label={`Delete ${edition.name}`}
                           onClick={() => setOpen({ kind: "delete", what: "edition", id: edition.id, name: edition.name })}
                         >
-                          <Trash2 size={16} />
+                          <Trash2 />
                         </Button>
                       )}
                     </div>
@@ -201,7 +201,7 @@ export function GameEditor({ id }: { id: string }) {
                         {edition.releases.map((release) => {
                           const name = `${edition.name} on ${release.platform.name}`;
                           return (
-                            <li key={release.id} className="flex items-center gap-2 py-2">
+                            <li key={release.id} className="flex items-center gap-3 py-2">
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm text-fg">{release.platform.name}</p>
                                 {release.releaseDates.length > 0 && (
@@ -211,20 +211,20 @@ export function GameEditor({ id }: { id: string }) {
                                 )}
                               </div>
                               <Button
-                                variant="ghost"
-                                size="icon-sm"
+                                variant="secondary"
+                                size="icon-round"
                                 aria-label={`Edit ${name}`}
                                 onClick={() => setOpen({ kind: "release", release })}
                               >
-                                <Pencil size={16} />
+                                <Pencil />
                               </Button>
                               <Button
-                                variant="ghost"
-                                size="icon-sm"
+                                variant="secondary"
+                                size="icon-round"
                                 aria-label={`Delete ${name}`}
                                 onClick={() => setOpen({ kind: "delete", what: "release", id: release.id, name })}
                               >
-                                <Trash2 size={16} />
+                                <Trash2 />
                               </Button>
                             </li>
                           );

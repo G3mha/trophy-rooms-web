@@ -134,20 +134,20 @@ export default function AdminTrophiesPage() {
                       )}
                     </div>
                     <Button
-                      variant="ghost"
-                      size="icon-sm"
+                      variant="secondary"
+                      size="icon-round"
                       aria-label={`Edit ${achievement.title}`}
                       onClick={() => setEditing(achievement)}
                     >
-                      <Pencil size={16} />
+                      <Pencil />
                     </Button>
                     <Button
-                      variant="ghost"
-                      size="icon-sm"
+                      variant="secondary"
+                      size="icon-round"
                       aria-label={`Delete ${achievement.title}`}
                       onClick={() => setDeleting(achievement)}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 />
                     </Button>
                   </li>
                 );

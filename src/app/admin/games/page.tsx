@@ -126,8 +126,8 @@ function GameList() {
                       <Facts facts={[game.type !== "BASE_GAME" && GAME_TYPES[game.type], platforms.join(", ") || "No releases"]} />
                     </p>
                   </div>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${game.title}`} onClick={() => setDeleting(game)}>
-                    <Trash2 size={16} />
+                  <Button variant="secondary" size="icon-round" aria-label={`Delete ${game.title}`} onClick={() => setDeleting(game)}>
+                    <Trash2 />
                   </Button>
                 </li>
               );

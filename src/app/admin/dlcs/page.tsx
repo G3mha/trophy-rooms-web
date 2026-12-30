@@ -110,11 +110,11 @@ export default function AdminDlcsPage() {
                       <Facts facts={[DLC_TYPES[dlc.type], [...new Set(platformsOf(dlc))].join(", ")]} />
                     </p>
                   </div>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Edit ${dlc.name}`} onClick={() => setEditing(dlc)}>
-                    <Pencil size={16} />
+                  <Button variant="secondary" size="icon-round" aria-label={`Edit ${dlc.name}`} onClick={() => setEditing(dlc)}>
+                    <Pencil />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${dlc.name}`} onClick={() => setDeleting(dlc)}>
-                    <Trash2 size={16} />
+                  <Button variant="secondary" size="icon-round" aria-label={`Delete ${dlc.name}`} onClick={() => setDeleting(dlc)}>
+                    <Trash2 />
                   </Button>
                 </li>
               ))}

@@ -114,11 +114,11 @@ export default function AdminPlatformsPage() {
                         </span>
                       </span>
                     </button>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Edit ${platform.name}`} onClick={() => setEditing(platform)}>
-                      <Pencil size={16} />
+                    <Button variant="secondary" size="icon-round" aria-label={`Edit ${platform.name}`} onClick={() => setEditing(platform)}>
+                      <Pencil />
                     </Button>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Delete ${platform.name}`} onClick={() => setDeleting(platform)}>
-                      <Trash2 size={16} />
+                    <Button variant="secondary" size="icon-round" aria-label={`Delete ${platform.name}`} onClick={() => setDeleting(platform)}>
+                      <Trash2 />
                     </Button>
                   </div>
                   {open && (
@@ -355,13 +355,13 @@ function LaunchDateRow({
         Save
       </Button>
       <Button
-        variant="ghost"
-        size="icon-sm"
+        variant="secondary"
+        size="icon-round"
         disabled={busy}
         aria-label={`Delete ${platformName}’s ${region} launch date, ${formatReleaseDate(launch.date)}`}
         onClick={onDelete}
       >
-        <Trash2 size={16} />
+        <Trash2 />
       </Button>
     </li>
   );

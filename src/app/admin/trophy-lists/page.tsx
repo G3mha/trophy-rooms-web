@@ -175,17 +175,17 @@ export default function AdminTrophyListsPage() {
                 </div>
                 <Button
                   href={`/admin/trophies?game=${list.game.id}&list=${list.id}`}
-                  variant="ghost"
-                  size="icon-sm"
+                  variant="secondary"
+                  size="icon-round"
                   aria-label={`Trophies in ${list.title}`}
                 >
-                  <ListChecks size={16} />
+                  <ListChecks />
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${list.title}`} onClick={() => setEditing(list)}>
-                  <Pencil size={16} />
+                <Button variant="secondary" size="icon-round" aria-label={`Edit ${list.title}`} onClick={() => setEditing(list)}>
+                  <Pencil />
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${list.title}`} onClick={() => setDeleting(list)}>
-                  <Trash2 size={16} />
+                <Button variant="secondary" size="icon-round" aria-label={`Delete ${list.title}`} onClick={() => setDeleting(list)}>
+                  <Trash2 />
                 </Button>
               </li>
             ))}

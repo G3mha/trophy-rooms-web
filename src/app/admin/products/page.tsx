@@ -167,19 +167,19 @@ export default function AdminProductsPage() {
                   </Link>
                   <p className="text-[13px] text-fg-3">{lineOf(product)}</p>
                 </div>
-                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product)}>
-                  <Pencil size={16} />
+                <Button variant="secondary" size="icon-round" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product)}>
+                  <Pencil />
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="icon-sm"
+                  variant="secondary"
+                  size="icon-round"
                   aria-label={`Merge ${product.name} into another product`}
                   onClick={() => setMerging(product)}
                 >
-                  <GitMerge size={16} />
+                  <GitMerge />
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${product.name}`} onClick={() => setDeleting(product)}>
-                  <Trash2 size={16} />
+                <Button variant="secondary" size="icon-round" aria-label={`Delete ${product.name}`} onClick={() => setDeleting(product)}>
+                  <Trash2 />
                 </Button>
               </li>
             ))}
