@@ -28,6 +28,8 @@ const buttonVariants = cva(
         icon: "h-10 w-10 rounded-md",
         "icon-sm": "h-7 w-7 rounded-md",
         "icon-xs": "h-6 w-6 rounded-md",
+        // A small circle for an icon that shares a row or a card. Its unseen edge takes clicks out to 44px
+        "icon-round": "relative h-8 w-8 shrink-0 rounded-full after:absolute after:-inset-[7px] [&_svg]:size-3.5",
       },
     },
     defaultVariants: {
